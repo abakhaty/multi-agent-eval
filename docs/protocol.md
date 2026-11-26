@@ -1,0 +1,369 @@
+# Protocol: what should agents share, and can we tell which messages mattered?
+
+**Version 0.1, committed 2026-11-26, before any environment code or data exists.**
+
+Status of everything in this document: **planned**. No task has been generated, no model
+call has been made, and no result exists. Hypotheses below are predictions, not findings.
+
+## 1. Research question
+
+A small team of language-model agents holds different pieces of the evidence needed to
+answer a question. Each agent may pass only a limited number of findings to the agent
+that decides.
+
+1. Which shared findings causally change the team's answer, and how do findings combine
+   (help each other, duplicate each other, or mislead)?
+2. How far do the model's own choices about what to share fall short of the best possible
+   choice under the same limit, and why?
+3. Given a fixed budget of extra model calls, which way of scoring each finding's
+   contribution best identifies the findings worth sharing?
+
+The study is a **measurement** study. It does not train model weights. A learning stage
+is described in section 12 as optional later work and is not part of this commitment.
+
+## 2. Why this question
+
+Verified by reading the sources on 2026-11-26 unless marked otherwise.
+
+- Several 2026 papers train LLM teams with counterfactual credit:
+  [C3](https://arxiv.org/abs/2603.06859) replaces one message and re-runs the rest;
+  [MCPG](https://arxiv.org/abs/2604.22785v3) handles a router that deploys one of several
+  proposals; [CCPO](https://arxiv.org/abs/2603.21563) and
+  [COSAC](https://arxiv.org/abs/2604.17693) build cheaper counterfactual signals
+  (abstracts only). Their tasks are mostly maths problems that one model can solve alone,
+  and the portions read report no single-agent baseline at equal compute. None studies
+  what to share when information is split and the channel is limited.
+- [HiddenBench](https://arxiv.org/abs/2505.11556v3) (search summary only) studies split
+  information without training or credit analysis.
+- Anthropic's [Worse Together](https://alignment.anthropic.com/2026/worse-together/)
+  reports coordination failures in teams using conditional comparisons, not randomized
+  message ablation.
+- The credit methods above validate their signals against a higher-budget version of the
+  same estimate. No ground truth exists in those tasks. Here the value of every finding
+  is known by construction, and for a subset of tasks every on/off combination is run.
+
+This study does not claim a new credit-assignment method. Its intended contribution is an
+environment with known ground truth, a randomized design, and an audit of existing
+credit scores against that ground truth.
+
+## 3. Environment
+
+### 3.1 Task
+
+Each task is a synthetic investigation: a business metric moved, and exactly one of
+`M = 6` candidate causes is true (`c*`). Evidence is a set of atomic **facts**, each
+rendered as one short passage with a passage ID.
+
+Each fact `f` has an **elimination set** `E(f)`: the candidate causes it rules out.
+
+| Role | Definition |
+|---|---|
+| Unique eliminator | Rules out at least one false cause. Appears in one reader's private documents only. |
+| Common eliminator | Rules out at least one false cause. Appears in a document both readers hold. |
+| Substitute pair | Two unique eliminators, one per reader, with the same elimination set. |
+| Distractor | Rules out nothing. On topic and plausible. |
+| Misleading fact | Appears to rule out the true cause. Held by one reader. |
+| Resolver | Discredits the misleading fact. Held by the other reader. |
+
+### 3.2 Ideal value of a set of findings
+
+For a set `S` of delivered facts, let `R(S)` be the causes not ruled out by `S`, where a
+misleading fact counts only if its resolver is absent from `S`.
+
+```
+v*(S) = 1 / |R(S)|   if c* is in R(S)
+v*(S) = 0            otherwise
+```
+
+This is the accuracy of a reasoner that takes delivered facts at face value and guesses
+uniformly among the causes that remain. It is computable exactly for every subset, so
+ideal contributions and interactions are known without any model call.
+
+### 3.3 Structure families
+
+Tasks are drawn from at least four structure families, fixed in code before generation:
+
+- **AND**: every unique eliminator is needed to isolate `c*`.
+- **SUB**: contains a substitute pair.
+- **DOM**: the common eliminator is dominated (its eliminations are covered by others).
+- **CONF**: contains a misleading fact and its resolver, held by different readers.
+
+Structure (roles, elimination sets, family) is sampled separately from surface text
+(domain, names, numbers, wording).
+
+### 3.4 Agents and one run
+
+1. **Readers A and B.** Each receives its own documents, the question, and the candidate
+   list. Each writes a list of findings. Every finding must cite exactly one passage ID,
+   so each finding maps mechanically to one fact. No model judges this mapping.
+2. **Channel.** A sharing rule (section 4) decides which findings are delivered.
+3. **Lead.** Receives only the delivered findings, the question, and the candidate list.
+   It returns one cause ID and a confidence. It never sees the documents.
+
+Reader extraction runs **once per task** and is then frozen. All sharing rules for that
+task operate on the same frozen findings. Effects are therefore conditional on one
+extraction; reader extraction recall is reported separately.
+
+The protocol has one round and one direction. Readers do not see each other's findings.
+
+### 3.5 Task generation and validation
+
+- Structure is generated by code. Passage text is written by a generator model from the
+  structured specification.
+- A deterministic checker confirms that every fact appears in the right documents.
+- **Single-passage probe:** a model reading one passage alone must rule out exactly
+  `E(f)`. Tasks with ambiguous passages are discarded before any study run.
+- **Leak check:** the Lead with zero findings must score at chance (`1/6`) across tasks.
+- Validation happens before the study runs a task. There are no exclusions afterwards.
+
+## 4. Conditions
+
+### 4.1 Sharing rules for the team
+
+| Rule | What is delivered | Purpose |
+|---|---|---|
+| None | Nothing | Leak check; chance reference |
+| Full | Every finding | Ceiling for the team with no limit |
+| Randomized | Each finding independently, probability 1/2 | Identifies effects of sharing |
+| Model-chosen | Each reader picks at most `k` of its findings | What the model does by itself |
+| Oracle | The `k` per reader that maximize `v*` | Best possible under the limit |
+
+Model-chosen sharing is run under two instructions: no information about the other
+reader, and a **coverage note** stating which documents the other reader holds.
+
+### 4.2 Reference conditions
+
+| Condition | Definition |
+|---|---|
+| One agent, everything | One agent reads all documents and answers |
+| One agent, matched tokens | Majority answer of repeated one-agent runs, up to the team's token use |
+| One agent, half | One agent with only reader A's or only reader B's documents |
+| Independent agents, combined | Each reader answers from its own half; the more confident answer is taken, ties broken at random |
+
+In this environment one agent with every document will usually use fewer tokens than the
+team. The study does not claim teams beat a single agent. It measures how much of the
+gap between "half the evidence" and "all the evidence" a limited channel recovers, per
+token, in settings where evidence cannot be centralized.
+
+### 4.3 Randomization
+
+Randomized independently per task: position of `c*` in the candidate list, order of
+candidates, which reader is A, and order of delivered findings. Sharing patterns in the
+randomized rule are independent fair coin flips per finding.
+
+## 5. Outcomes
+
+- **Primary:** Lead's answer equals `c*` (0 or 1). Exact match on a cause ID.
+- **Secondary:** tokens in and out per call (including thinking tokens), cost in dollars,
+  reader extraction recall, composition of chosen findings by role, duplicate sends.
+- Unparseable or refused outputs count as incorrect and their rate is reported.
+
+## 6. Estimands
+
+All are averages over tasks, with `Y(S)` the Lead's accuracy when set `S` is delivered.
+
+- **E1, effect of sharing a finding.** `E[Y(S ∪ {j}) − Y(S \ {j})]`, where every other
+  finding is in or out by fair coin flip. Reported by role. With fair coins this equals
+  the Banzhaf value of finding `j` under the system's actual value function.
+- **E2, pairwise interaction.** `E[Y(both) − Y(j only) − Y(l only) + Y(neither)]`, others
+  by fair coin flip. Positive means the pair helps each other; negative means duplication.
+- **E3, integration gap.** `Y(S) − v*(S)`: how the Lead's accuracy differs from the ideal
+  reasoner given identical delivered findings.
+- **E4, sharing gap.** `Y(oracle sharing) − Y(model-chosen sharing)` at the same `k`.
+- **E5, estimator quality.** For a credit estimator and a budget of `b` Lead calls per
+  task: the reference accuracy of the findings it would select under the limit `k`.
+
+### What these do and do not establish
+
+- E1 and E2 are **total effects in the system as run**: this model, these prompts, this
+  one-round protocol, this distribution of tasks. They are not fixed properties of a
+  finding.
+- Withholding a finding intervenes on the channel, not on what the reader knows.
+- Because the protocol has one round, no later message mediates an effect. Results do
+  not extend to multi-round exchanges, where withholding a message changes later ones.
+- Fair-coin averaging is one choice of weighting. Shapley weighting would give different
+  numbers; both are reported for audit tasks.
+
+## 7. Hypotheses
+
+### H1. Structure and distraction
+
+- **H1a (manipulation check).** E1 is positive for unique eliminators. E2 is negative
+  for substitute pairs and positive between a misleading fact and its resolver. If H1a
+  fails, the environment is not working as designed and H2 and H3 are not interpreted.
+- **H1b (confirmatory).** E1 for distractors is negative: delivering an irrelevant
+  finding lowers accuracy. One-sided test.
+- **H1c (descriptive).** E3 by number and role of delivered findings.
+
+### H2. Sharing gap
+
+- **H2a (confirmatory).** E4 is at least 10 percentage points without the coverage note,
+  with the lower end of the 95% interval above zero.
+- **H2b (secondary).** The coverage note reduces duplicate sends of common-document
+  findings.
+- **H2c (descriptive).** The gap is decomposed into slots spent on distractors,
+  duplicates, dominated findings, and misleading findings sent without a resolver.
+
+If the model's choices are close to the oracle, that is reported as the result.
+
+### H3. Estimator audit
+
+Estimators compared at equal budget: leave-one-out from the full set; add-one-in from
+the empty set; random patterns with difference in means; random patterns with
+main-effects regression; random patterns with pairwise-interaction regression;
+permutation-sampled Shapley.
+
+- **H3a (confirmatory).** In the SUB family at `b = 36`, selecting by random-pattern
+  main effects achieves higher reference accuracy than selecting by leave-one-out.
+  Mechanism: removing one of two substitutes costs nothing, so leave-one-out scores both
+  near zero and drops the fact entirely.
+- **H3b (secondary).** In the AND family, leave-one-out is at least as good as
+  random-pattern main effects at the same budget.
+- **H3c (descriptive).** Reference accuracy against budget for every estimator, including
+  the budget at which interaction modelling starts to pay for itself.
+
+The direction of H3a follows from the definitions for an ideal reasoner. The empirical
+content is its size with a noisy model and the budget at which it appears.
+
+## 8. Design and sample size
+
+- **Standard tasks:** 16 random sharing patterns and 3 replicates per pattern, plus all
+  other conditions. Target 150 tasks, balanced across families.
+- **Audit tasks:** every on/off combination of findings, 6 replicates per combination.
+  Three replicates feed the estimators; the other three form the reference. An estimator
+  never sees the replicates used to score it. Target 30 tasks.
+- **Showcase tasks** for the public demo are a subset of audit tasks, so every toggle in
+  the demo corresponds to recorded runs.
+- A replicate is an independent call at default sampling settings. The study model does
+  not accept a temperature or seed setting.
+- Final task counts are set from pilot variance so the 95% interval on role-level E1 has
+  half-width at most 4 percentage points, within a floor of 120 and a ceiling of 300
+  standard tasks.
+
+Expected volume is about 60,000 model calls.
+
+## 9. Analysis
+
+- The unit of resampling is the **task**. All intervals are 95% intervals from a
+  task-level cluster bootstrap with 10,000 draws.
+- Confirmatory tests: H1b, H2a, H3a, with Holm correction across the three.
+- Estimator comparisons use the difference in achieved reference accuracy between two
+  estimators on the same tasks, so the unknown best-possible value cancels.
+- Every result is reported by structure family and overall.
+- Analysis code is committed before the main run starts.
+
+## 10. Models, compute and cost
+
+- **Study model:** `claude-haiku-5-5` for readers and Lead. The model ID returned by the
+  API and the run dates are logged for every call. The main run is completed in one
+  short window.
+- **Generator model:** a different, larger Claude model writes passage text.
+- **Accounting:** tokens and dollars are logged per call and reported in total, including
+  the pilot, generation, validation, and the extra calls used by each credit estimator.
+- **Budget:** expected 30 to 50 US dollars. Hard stop at 100 US dollars for the
+  measurement study.
+
+## 11. Pilot, tunable settings and gates
+
+The pilot uses about 20 tasks that are then discarded. Pilot data are never used to test
+a hypothesis.
+
+Settings the pilot may change, frozen in an amendment commit before the main run:
+findings per reader (4 to 6), the limit `k`, distractor plausibility, passage length,
+model effort setting, and task counts.
+
+| Gate | Requirement | If not met |
+|---|---|---|
+| Leak | Lead with no findings is within 5 points of chance | Fix generation |
+| Signal | Full sharing beats one agent with half by at least 20 points | Harden tasks |
+| Headroom | One agent with everything scores between 70% and 95% | Adjust difficulty |
+| Room to fail | Oracle sharing beats no sharing by at least 20 points at the chosen `k` | Change `k` |
+| Harness | Unparseable outputs under 2% | Fix prompts or schema |
+
+## 12. Later work, not part of this commitment
+
+- Learn a sharing policy from the randomized logs and test it on held-out structure
+  families.
+- A small weight-training run on an open model, capped at about 50 US dollars.
+- A two-round protocol, where withheld findings change later messages.
+- Replication on public split-information tasks.
+
+## 13. Threats to validity
+
+- **Circularity.** Planted structure will show up as structure. H1a is treated only as a
+  check. The findings of interest are departures from `v*` (E3), the sharing gap (E4),
+  and estimator behaviour (E5).
+- **Synthetic tasks.** Results may reflect templates. Mitigations: separate structure
+  from surface, several families, results by family, a different generator model.
+- **Same model family.** Generator, probe, and study model are all Claude models.
+- **Selection by the probe.** Keeping only tasks with unambiguous passages isolates
+  sharing and integration from reading comprehension, and narrows the task distribution.
+- **One round, one direction, two readers.** No claim about larger or interactive teams.
+- **Model drift.** A hosted model can change. Model ID and dates are logged.
+- **Ceiling or floor effects.** Handled by the gates in section 11.
+
+## 14. Reporting commitments
+
+- Every hypothesis above is reported whether or not it holds.
+- Deviations from this protocol are listed in section 15 with date and reason.
+- The public demo labels every panel as one of: **recorded run**, **live inference**, or
+  **illustration**. Aggregate claims come only from recorded runs.
+- Code, task generator, prompts, and run logs are released.
+
+## 15. Amendments and deviations
+
+Sections 1 to 14 are left as first committed. Where an amendment conflicts with them,
+the amendment governs.
+
+### Amendment 1, 2026-11-26. Made while writing the environment, before any model call.
+
+**A1. Structure families (replaces the list in 3.3).** Working through exact values
+showed the original list did not force a real choice under the limit. The four families
+are now:
+
+| Family | What the best sharing requires |
+|---|---|
+| AND | All four unique eliminators. The common fact adds nothing. |
+| SUB | Two unique eliminators plus either one of a substitute pair. The common fact adds nothing. |
+| COM | The common fact, sent by at least one reader. One unique fact per reader adds nothing. |
+| CONF | All four unique eliminators, and not the misleading fact. |
+
+Every reader holds exactly four findings, eight in total, and the default limit is
+`k = 2`. In every family the oracle reaches `v* = 1` under that limit. Exact definitions
+are in `src/teamshare/structure.py`. The former DOM family is absorbed into AND and SUB.
+
+**A2. Readers write one finding per passage (refines 3.4).** A reader must return
+exactly one finding for each passage it holds. This fixes the set of findings at eight
+per task, so every sharing pattern is defined for every task. "Extraction recall" is
+replaced by **reader interpretation accuracy**: whether the causes a reader says a
+passage rules out match that passage's elimination set.
+
+**A3. Rule-based sharing benchmark (adds a condition to 4.1).** Exact values showed
+that part of the gap between model-chosen and oracle sharing is unavoidable, because the
+oracle uses information no reader has. Without the coverage note, a reader in the AND
+family cannot tell which of three equally strong findings is redundant, and a reader in
+the CONF family cannot know its fact is misleading. A perfect reader working only from
+its own documents would score an ideal 2/3 in AND without the note and 1/2 in CONF.
+
+A new condition, **rule-based sharing**, forwards what such a reader would forward
+(defined in `local_rule_mask`), run under both instructions. It splits the sharing gap
+into two parts:
+
+- **Information gap:** oracle minus rule-based. Not a failure of the model.
+- **Choice gap:** rule-based minus model-chosen, under the same instruction.
+
+**A4. H2a is restated against the fair benchmark (replaces H2a in section 7).**
+H2a (confirmatory): without the coverage note, the choice gap is at least 10 percentage
+points, with the lower end of the 95% interval above zero. The gap to the oracle (E4 as
+first written) is still reported, overall and by family, as a descriptive quantity.
+This makes H2a harder to satisfy: as first written it would have been met partly by
+construction.
+
+**A5. Oracle ties.** Among patterns with the same ideal value, the oracle forwards the
+fewest findings.
+
+**A6. Pilot reporting.** The pilot report computes only the gates in section 11 and
+cost. It does not compute model-chosen or rule-based accuracy, so that tuning cannot be
+steered toward a hypothesis.
+
+**A7. Calls per standard task** rise from 88 to 94 because of A3.
