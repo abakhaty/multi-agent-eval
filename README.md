@@ -3,9 +3,10 @@
 A measurement study of what language-model agents should share when each holds part of
 the evidence, and of which credit scores identify the messages that mattered.
 
-**Status (2026-11-26): environment built, nothing run.** No model has been called and
-there are no results. The only checks so far are unit tests on exact arithmetic and a
-wiring test that uses a stand-in for the model.
+**Status (2026-11-26): environment built, first pilot run, no study results.** A
+20-task pilot ran against the live API to check the design. Two of five gates failed:
+the task is too easy for the study model when the needed evidence is delivered. The
+design is being revised before any main run. See the pilot record in the protocol.
 
 - [Protocol and pre-specified hypotheses](docs/protocol.md), committed before any data,
   with dated amendments in section 15.

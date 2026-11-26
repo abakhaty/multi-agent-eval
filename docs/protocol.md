@@ -367,3 +367,39 @@ cost. It does not compute model-chosen or rule-based accuracy, so that tuning ca
 steered toward a hypothesis.
 
 **A7. Calls per standard task** rise from 88 to 94 because of A3.
+
+### Pilot 1 record, 2026-11-26. First run against the live API.
+
+Run by commit `a567e62`: 20 tasks (5 per family), 2,011 calls, 1.27 US dollars by the
+harness's own arithmetic (plus 0.11 for a 2-task smoke run). No harness change was
+needed. One task produced no results because a reader omitted a passage on all three
+attempts, so accuracy figures cover 19 tasks. Pilot tasks are discarded.
+
+| Gate | Result | Passed |
+|---|---|---|
+| Leak: Lead with no findings within 5 points of chance | 28.1% against 16.7% | No |
+| Signal: full sharing beats one agent with half by 20 points | 63 points (95% interval 46 to 79) | Yes |
+| Headroom: one agent with everything between 70% and 95% | 98.9% | No |
+| Room to fail: oracle beats no sharing by 20 points | 72 points (53 to 89) | Yes |
+| Harness: invalid outputs under 2% | 0% | Yes |
+
+Full sharing and oracle sharing both scored 100%.
+
+Reading of the two failures:
+
+- **Headroom.** The task is at ceiling for this model whenever the needed evidence is
+  delivered. As designed, the study would mostly confirm planted structure. Difficulty
+  must be raised before a main run.
+- **Leak.** With no findings the Lead chose the first-listed cause in 37 of 57 answers.
+  Given that default and where the true cause happened to sit, 18.9% was expected; a
+  permutation test of the 28.1% observed against that default gives p = 0.10. One task
+  accounts for most of the excess. This looks like a position default plus small-sample
+  noise, not answer text leaking. The gate's 5-point tolerance was too tight for 19
+  tasks and did not anticipate a position default.
+
+Other observations from the run: readers often state the conclusion outright and
+sometimes name cause IDs in their findings, including for distractors; when a document
+held a single passage, a reader twice skipped it, and retrying with an identical prompt
+did not help; generation accounts for 64% of cost.
+
+No quantity for model-chosen or rule-based sharing was computed or inspected.
