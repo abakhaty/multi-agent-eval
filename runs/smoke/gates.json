@@ -1,0 +1,86 @@
+{
+  "tasks": 2,
+  "accuracy": {
+    "none": 0.0,
+    "full": 1.0,
+    "oracle": 1.0,
+    "solo_all": 1.0,
+    "solo_half_A": 0.0,
+    "solo_half_B": 0.3333333333333333
+  },
+  "gates": {
+    "leak": {
+      "value": 0.0,
+      "passed": false,
+      "rule": "Lead with no findings within 5 points of chance (16.7%)"
+    },
+    "signal": {
+      "value": 0.8333333333333334,
+      "interval": [
+        0.6666666666666667,
+        1.0
+      ],
+      "passed": true,
+      "rule": "Full sharing beats one agent with half by at least 20 points"
+    },
+    "headroom": {
+      "value": 1.0,
+      "passed": false,
+      "rule": "One agent with everything scores between 70% and 95%"
+    },
+    "room_to_fail": {
+      "value": 1.0,
+      "interval": [
+        1.0,
+        1.0
+      ],
+      "passed": true,
+      "rule": "Oracle sharing beats no sharing by at least 20 points"
+    },
+    "harness": {
+      "value": 0.0,
+      "passed": true,
+      "rule": "Unparseable or refused outputs under 2%"
+    }
+  },
+  "usage_by_role": {
+    "generator": {
+      "calls": 2,
+      "input_tokens": 2521,
+      "output_tokens": 5637,
+      "cost_usd": 0.0614
+    },
+    "probe": {
+      "calls": 14,
+      "input_tokens": 10486,
+      "output_tokens": 1527,
+      "cost_usd": 0.0018
+    },
+    "reader": {
+      "calls": 4,
+      "input_tokens": 4822,
+      "output_tokens": 2787,
+      "cost_usd": 0.0019
+    },
+    "lead": {
+      "calls": 138,
+      "input_tokens": 142549,
+      "output_tokens": 33777,
+      "cost_usd": 0.0311
+    },
+    "sender": {
+      "calls": 24,
+      "input_tokens": 31074,
+      "output_tokens": 6629,
+      "cost_usd": 0.0064
+    },
+    "solo": {
+      "calls": 22,
+      "input_tokens": 23191,
+      "output_tokens": 7068,
+      "cost_usd": 0.0059
+    }
+  },
+  "total_cost_usd": 0.1085,
+  "rejected_generation_attempts": 0
+}
