@@ -28,7 +28,7 @@ wiring test that uses a stand-in for the model.
 pip install -e ".[dev]"
 pytest                                           # no model calls
 python -m teamshare.pilot --tasks 20 --dry-run   # plan only, no model calls
-export ANTHROPIC_API_KEY=...                     # needed for anything below
+export TEAMSHARE_API_KEY=...                     # or ANTHROPIC_API_KEY; needed below
 python -m teamshare.pilot --tasks 20 --out runs/pilot --budget 5
 ```
 

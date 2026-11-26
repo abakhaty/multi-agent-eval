@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import time
 from pathlib import Path
 
@@ -18,6 +19,21 @@ PRICES = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (2.00, 10.00),
 }
+
+
+# The study key is read from TEAMSHARE_API_KEY first, so it cannot be confused with
+# credentials a hosting tool keeps under the standard name. The endpoint is pinned for
+# the same reason: some environments set ANTHROPIC_BASE_URL for their own use, and the
+# SDK would otherwise send study calls there.
+KEY_VARIABLES = ("TEAMSHARE_API_KEY", "ANTHROPIC_API_KEY")
+API_BASE_URL = "https://api.anthropic.com"
+
+
+def study_api_key() -> str:
+    for name in KEY_VARIABLES:
+        if os.environ.get(name):
+            return os.environ[name]
+    raise RuntimeError(f"no API key: set one of {', '.join(KEY_VARIABLES)}")
 
 
 class BudgetExceeded(RuntimeError):
@@ -46,7 +62,9 @@ class Caller:
     @property
     def client(self):
         if self._client is None:
-            self._client = anthropic.AsyncAnthropic(max_retries=5)
+            self._client = anthropic.AsyncAnthropic(
+                api_key=study_api_key(), base_url=API_BASE_URL, max_retries=5
+            )
         return self._client
 
     async def call(
