@@ -3,6 +3,34 @@
 A measurement study of what language-model agents should share when each holds part of
 the evidence, and of which credit scores identify the messages that mattered.
 
-**Status (2026-11-26): design only.** No environment code, no model calls, no results.
+**Status (2026-11-26): environment built, nothing run.** No model has been called and
+there are no results. The only checks so far are unit tests on exact arithmetic and a
+wiring test that uses a stand-in for the model.
 
-- [Protocol and pre-specified hypotheses](docs/protocol.md), committed before any data.
+- [Protocol and pre-specified hypotheses](docs/protocol.md), committed before any data,
+  with dated amendments in section 15.
+
+## Layout
+
+| Path | What it does |
+|---|---|
+| `src/teamshare/structure.py` | Task structures, ideal value of any set of findings, oracle and rule-based sharing |
+| `src/teamshare/credit.py` | Exact contribution measures and budgeted estimators of them |
+| `src/teamshare/surface.py` | Writes task text with a generator model, then validates it |
+| `src/teamshare/agents.py` | Prompts and output schemas for every role |
+| `src/teamshare/runner.py` | Runs every condition for one task |
+| `src/teamshare/llm.py` | API wrapper: call log, cost accounting, hard spending stop, resume |
+| `src/teamshare/gates.py`, `pilot.py` | Pilot run and its pass/fail gates |
+
+## Run
+
+```bash
+pip install -e ".[dev]"
+pytest                                           # no model calls
+python -m teamshare.pilot --tasks 20 --dry-run   # plan only, no model calls
+export ANTHROPIC_API_KEY=...                     # needed for anything below
+python -m teamshare.pilot --tasks 20 --out runs/pilot --budget 5
+```
+
+The pilot stops when spending reaches `--budget` US dollars and can be resumed: calls
+already in `runs/pilot/calls.jsonl` are not repeated.

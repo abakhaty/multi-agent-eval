@@ -312,4 +312,58 @@ model effort setting, and task counts.
 
 ## 15. Amendments and deviations
 
-None yet.
+Sections 1 to 14 are left as first committed. Where an amendment conflicts with them,
+the amendment governs.
+
+### Amendment 1, 2026-11-26. Made while writing the environment, before any model call.
+
+**A1. Structure families (replaces the list in 3.3).** Working through exact values
+showed the original list did not force a real choice under the limit. The four families
+are now:
+
+| Family | What the best sharing requires |
+|---|---|
+| AND | All four unique eliminators. The common fact adds nothing. |
+| SUB | Two unique eliminators plus either one of a substitute pair. The common fact adds nothing. |
+| COM | The common fact, sent by at least one reader. One unique fact per reader adds nothing. |
+| CONF | All four unique eliminators, and not the misleading fact. |
+
+Every reader holds exactly four findings, eight in total, and the default limit is
+`k = 2`. In every family the oracle reaches `v* = 1` under that limit. Exact definitions
+are in `src/teamshare/structure.py`. The former DOM family is absorbed into AND and SUB.
+
+**A2. Readers write one finding per passage (refines 3.4).** A reader must return
+exactly one finding for each passage it holds. This fixes the set of findings at eight
+per task, so every sharing pattern is defined for every task. "Extraction recall" is
+replaced by **reader interpretation accuracy**: whether the causes a reader says a
+passage rules out match that passage's elimination set.
+
+**A3. Rule-based sharing benchmark (adds a condition to 4.1).** Exact values showed
+that part of the gap between model-chosen and oracle sharing is unavoidable, because the
+oracle uses information no reader has. Without the coverage note, a reader in the AND
+family cannot tell which of three equally strong findings is redundant, and a reader in
+the CONF family cannot know its fact is misleading. A perfect reader working only from
+its own documents would score an ideal 2/3 in AND without the note and 1/2 in CONF.
+
+A new condition, **rule-based sharing**, forwards what such a reader would forward
+(defined in `local_rule_mask`), run under both instructions. It splits the sharing gap
+into two parts:
+
+- **Information gap:** oracle minus rule-based. Not a failure of the model.
+- **Choice gap:** rule-based minus model-chosen, under the same instruction.
+
+**A4. H2a is restated against the fair benchmark (replaces H2a in section 7).**
+H2a (confirmatory): without the coverage note, the choice gap is at least 10 percentage
+points, with the lower end of the 95% interval above zero. The gap to the oracle (E4 as
+first written) is still reported, overall and by family, as a descriptive quantity.
+This makes H2a harder to satisfy: as first written it would have been met partly by
+construction.
+
+**A5. Oracle ties.** Among patterns with the same ideal value, the oracle forwards the
+fewest findings.
+
+**A6. Pilot reporting.** The pilot report computes only the gates in section 11 and
+cost. It does not compute model-chosen or rule-based accuracy, so that tuning cannot be
+steered toward a hypothesis.
+
+**A7. Calls per standard task** rise from 88 to 94 because of A3.
