@@ -1,0 +1,51 @@
+[
+  {
+    "index": 1,
+    "family": "SUB",
+    "attempt": 0,
+    "problems": [
+      "probe ['u2']: expected ['C6'], got []"
+    ]
+  },
+  {
+    "index": 2,
+    "family": "COM",
+    "attempt": 0,
+    "problems": [
+      "probe ['v1']: expected ['C4', 'C6'], got ['C6']"
+    ]
+  },
+  {
+    "index": 6,
+    "family": "COM",
+    "attempt": 0,
+    "problems": [
+      "probe ['v1']: expected ['C1', 'C4'], got []",
+      "probe ['d1']: expected [], got ['C1', 'C2', 'C3', 'C4', 'C5', 'C6']"
+    ]
+  },
+  {
+    "index": 9,
+    "family": "SUB",
+    "attempt": 0,
+    "problems": [
+      "probe ['u1']: expected ['C2', 'C5'], got ['C1', 'C2', 'C5']"
+    ]
+  },
+  {
+    "index": 11,
+    "family": "CONF",
+    "attempt": 0,
+    "problems": [
+      "probe ['x']: expected ['C4'], got ['C2', 'C4']"
+    ]
+  },
+  {
+    "index": 18,
+    "family": "COM",
+    "attempt": 0,
+    "problems": [
+      "probe ['v1']: expected ['C3', 'C5'], got ['C5']"
+    ]
+  }
+]
