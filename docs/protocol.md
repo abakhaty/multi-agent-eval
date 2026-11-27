@@ -657,3 +657,58 @@ ideal value function ignores suggestive evidence, so "oracle" sharing is not opt
 when suggestions are reliable. One model, one round, two readers.
 
 Analysis code for this follow-up is `src/teamshare/followup.py` at this commit.
+
+### Follow-up record, 2026-11-27.
+
+Run by commit `1772d71` from code at `42bcbea`, with the command in Amendment 4 and no
+change to settings or code. 89 of 100 planned tasks produced valid text (11 failed
+validation three times, most often because the probe judged a suggestive passage to
+support no cause). 22,273 calls, no restarts, no invalid output, 14.37 US dollars plus
+0.42 for a 3-task smoke run. `runs/followup/report.json` is reproduced exactly from the
+logs by the committed code. Intervals are 95%, resampling tasks.
+
+**Confirmatory tests (Holm-adjusted).**
+
+| Hypothesis | Estimate | Outcome |
+|---|---|---|
+| F1: with both suggestions false and nothing said, the hard-evidence rule beats model-chosen sharing by at least 10 points | 23.6 points (14.2 to 33.3), p < 0.001 | Holds. The main-run gap (23.0) replicates on fresh tasks. |
+| F2: holders forward the suggestive fact more when told it is right 7 times in 10 than 1 time in 10 | 34.4 points (30.0 to 38.7), p < 0.001 | Holds. |
+
+**F3, accuracy across reliability (nothing said about reliability).**
+
+| Reliability of each suggestion | Model-chosen | Hard evidence only | Suggestion first |
+|---|---|---|---|
+| 0% | 58% | 82% | 57% |
+| 30% | 70% | 84% | 69% |
+| 50% | 76% | 85% | 76% |
+| 70% | 80% | 85% | 83% |
+| 100% | 84% | 85% | 92% |
+
+- Forwarding the suggestion first overtakes hard evidence only at a reliability of 78%
+  (interval 59% to 97%).
+- Model-chosen sharing does not overtake the hard-evidence rule at any reliability in
+  the point estimates.
+- Holders forwarded the suggestive fact 70% of the time with nothing said, 74% when
+  told it is right 7 times in 10, and 40% when told 1 time in 10.
+- Told 1 in 10, at that reliability: model-chosen 76.0%, against 86.8% for the better
+  rule; the model trails by 10.8 points (4.1 to 17.9). Without being told it scored
+  62.5% at the same reliability.
+- Told 7 in 10, at that reliability: model-chosen 83.5%, against 87.8% for the better
+  rule; the model trails by 4.3 points (-0.2 to 9.1).
+
+**F4, the design check, did not pass.** With nothing said, holders forwarded the true
+version of a suggestive passage more often than the false version: 76% against 64%, a
+difference of 12.5 points (4.7 to 20.6). The probe also rated true versions slightly
+stronger (2.03 against 1.88 on a 5-point scale). So the two versions are not
+indistinguishable. As stated in Amendment 4, the curves therefore overstate the benefit
+of suggestions. The bias runs against the main conclusion: the true break-even
+reliability is, if anything, higher than 78%. It also means model-chosen accuracy at
+high reliability is overstated.
+
+**Reading.** In this task, with two slots, a decisive fact is worth more than a
+suggestive one unless suggestions are right roughly three times in four. The model's
+default is to forward the suggestion about as often as it does when told suggestions
+are right 7 times in 10. It adjusts in the right direction when told otherwise, and
+still forwards a suggestion 40% of the time when told it is right 1 time in 10.
+
+**Spending to date:** 56.34 US dollars by the harness's arithmetic, across all runs.

@@ -3,11 +3,12 @@
 A measurement study of what language-model agents should share when each holds part of
 the evidence, and of which credit scores identify the messages that mattered.
 
-**Status (2026-11-27): main run complete; write-up and demo not started.** 243 tasks,
-100,094 model calls, 38.69 US dollars. Results, including which held by construction
-and one caveat found afterwards, are in the main run record at the end of the protocol.
-Full numbers: `runs/main/report.json` (pre-specified) and `runs/main/exploratory.json`
-(not pre-specified).
+**Status (2026-11-27): main run and follow-up complete; write-up and demo not started.**
+Main run: 243 tasks, 100,094 model calls. Follow-up: 89 tasks, 22,273 calls. Total
+spend 56.34 US dollars. Results, including what held by construction, one caveat found
+afterwards, and a design check that did not pass, are in the records at the end of the
+protocol. Full numbers: `runs/main/report.json` and `runs/followup/report.json`
+(pre-specified), `runs/main/exploratory.json` (not pre-specified).
 
 - [Protocol and pre-specified hypotheses](docs/protocol.md), committed before any data,
   with dated amendments in section 15.
