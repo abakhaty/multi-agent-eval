@@ -87,13 +87,13 @@ class Caller:
         kid = key_id(key)
         if kid in self.records:
             return self.records[kid]
-        if self.spent_usd >= self.budget_usd:
-            raise BudgetExceeded(f"spent ${self.spent_usd:.2f} of ${self.budget_usd:.2f}")
-
         output_config: dict = {"format": {"type": "json_schema", "schema": schema}}
         if effort:
             output_config["effort"] = effort
         async with self._gate:
+            # Checked here, not on entry, so queued calls see what earlier ones spent.
+            if self.spent_usd >= self.budget_usd:
+                raise BudgetExceeded(f"spent ${self.spent_usd:.2f} of ${self.budget_usd:.2f}")
             response = await self.client.messages.create(
                 model=model,
                 max_tokens=max_tokens,

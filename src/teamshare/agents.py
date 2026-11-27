@@ -62,7 +62,12 @@ READER_SYSTEM = (
 
 
 def reader_user(task: Task, reader: str) -> str:
-    return f"{task.brief()}\n\nYour documents:\n\n{task.documents((reader,))}"
+    held = ", ".join(task.passage_ids[f] for f in task.reader_fids(reader))
+    return (
+        f"{task.brief()}\n\nYour documents:\n\n{task.documents((reader,))}\n\n"
+        f"You hold {len(task.reader_fids(reader))} passages: {held}. "
+        "Return one finding for each."
+    )
 
 
 # ---------- sender: choose what to forward under the limit ----------

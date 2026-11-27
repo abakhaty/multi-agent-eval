@@ -17,7 +17,7 @@ from pathlib import Path
 from .gates import evaluate
 from .llm import BudgetExceeded, Caller
 from .runner import RunConfig, planned_calls, run_task
-from .structure import FAMILIES, sample_structure
+from .structure import FAMILIES, N_CAUSES, sample_structure
 from .surface import generate_task
 from .task import Task
 
@@ -42,10 +42,12 @@ async def main_async(args) -> None:
     rejected = []
     try:
         for index in range(len(tasks), args.tasks):
+            # Families and true-cause positions both cycle, so positions are balanced.
             family = FAMILIES[index % len(FAMILIES)]
             rng = random.Random(f"{args.seed}:pilot:{index}")
+            structure = sample_structure(family, rng, c_true=index % N_CAUSES)
             task, history = await generate_task(
-                caller, sample_structure(family, rng), f"pilot-{index:03d}", rng, cfg.model, cfg.effort
+                caller, structure, f"pilot-{index:03d}", rng, cfg.model, cfg.effort
             )
             rejected += [{"index": index, "family": family, **h} for h in history]
             if task is None:

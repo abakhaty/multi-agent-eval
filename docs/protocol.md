@@ -403,3 +403,51 @@ held a single passage, a reader twice skipped it, and retrying with an identical
 did not help; generation accounts for 64% of cost.
 
 No quantity for model-chosen or rule-based sharing was computed or inspected.
+
+### Amendment 2, 2026-11-27. Made after pilot 1, before pilot 2 and before any main run.
+
+Reason: pilot 1 showed the task at ceiling. Only gate quantities from pilot 1 were
+seen when these changes were made. They were chosen to make the task harder, and that
+should be kept in mind when reading results: the hard structures are in the study
+because they were expected to be hard.
+
+**B1. A fifth family, PAIR.** Two facts, one per reader, each rule out nothing alone
+and rule out one cause together. Each reader also holds one strong eliminator, one
+eliminator that adds nothing beyond it, and one distractor. The best sharing forwards
+the strong eliminator and the pair half. This is the case where a finding looks useless
+to its holder and is valuable in combination.
+
+**B2. Tempting distractors.** A distractor now reads as suggestive evidence for one
+false cause without ruling anything out. It always points at a false cause that only
+the other reader's evidence rules out, so its holder cannot see locally that the
+suggestion is wrong. This uses the "distractor plausibility" setting listed in section
+11. Ideal value is unchanged: a distractor still rules out nothing.
+
+**B3. Rule-based benchmark extended.** After forwarding findings that rule causes out,
+the rule gives any free slot to conditional facts (pair halves, resolvers). Its ideal
+value in PAIR is 1 under both instructions.
+
+**B4. Hypotheses.**
+- H1a adds: E2 is positive between the two halves of a pair.
+- H1b is unchanged in wording and now concerns tempting distractors.
+- H3d (secondary, new): in the PAIR family at `b = 36`, selecting by add-one-in scores
+  achieves lower reference accuracy than selecting by leave-one-out. Mechanism: each
+  half alone changes nothing, so scoring findings one at a time gives both zero. This
+  is the mirror image of H3a.
+
+**B5. Leak gate restated.** The true cause's position is now balanced across tasks by
+design. The gate passes when a label-shuffle test finds no evidence that the Lead with
+no findings picks the true cause more often than its own habits explain (p at least
+0.05). The observed accuracy is still reported against chance.
+
+**B6. Reader prompt.** The reader's message now ends by listing the passage IDs it
+holds and asking for one finding each. Pilot 1 readers twice skipped a passage that sat
+alone in a document.
+
+**B7. Task counts.** With five families the targets are 30 standard tasks and 6 audit
+tasks per family.
+
+**B8. Headroom gate.** Kept unchanged for pilot 2. It measures one agent reading
+everything, which may no longer be where the difficulty lies (difficulty is now aimed at
+what a sender chooses and at answering from partial evidence). Whether to replace it is
+decided after pilot 2.

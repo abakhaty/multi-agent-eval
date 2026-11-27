@@ -9,7 +9,7 @@ import re
 
 from . import agents
 from .llm import Caller
-from .structure import DISTRACTOR, MISLEADING, RESOLVER, Structure
+from .structure import DISTRACTOR, MISLEADING, PAIR, RESOLVER, Structure
 from .task import CAUSE_IDS, Task, cause_id, lay_out
 
 GENERATOR_MODEL = "claude-sonnet-5-5"
@@ -45,8 +45,12 @@ GENERATOR_SYSTEM = (
     "Different passages must use different evidence, even when they rule out the same "
     "cause.\n\n"
     "Special passage types, when requested:\n"
-    "- distractor: on topic and plausible, touches a subject related to one of the "
-    "causes, but is compatible with every cause and rules nothing out.\n"
+    "- tempting distractor: reads as suggestive evidence for the named cause and makes "
+    "it seem more likely, but is not decisive. It is compatible with every cause, "
+    "including the true one, and rules nothing out.\n"
+    "- pair half: one of two passages that each state a hard, specific fact. Read alone, "
+    "each half is compatible with every cause and rules nothing out. Read together, the "
+    "two are clearly incompatible with exactly the named causes, and with no others.\n"
     "- misleading: appears to clearly rule out the stated cause, and rests explicitly on "
     "one named data source.\n"
     "- resolver: establishes that the named data source used by the misleading passage "
@@ -55,7 +59,7 @@ GENERATOR_SYSTEM = (
     "Document titles must be neutral and must not reveal who else holds the document."
 )
 
-_FIDS = ["u1", "u2", "v1", "v2", "c", "d1", "d2", "x", "r"]
+_FIDS = ["u1", "u2", "v1", "v2", "e1", "e2", "k1", "k2", "c", "d1", "d2", "x", "r"]
 GENERATOR_SCHEMA = agents._object(
     {
         "company": {"type": "string"},
@@ -77,10 +81,21 @@ GENERATOR_SCHEMA = agents._object(
 
 def generator_user(structure: Structure, industry: str, metric: str) -> str:
     lines = []
+    partner = {}
+    for first, second, causes in structure.pairs:
+        together = ", ".join(cause_id(c) for c in sorted(causes))
+        partner[first], partner[second] = (second, together), (first, together)
     for fact in structure.facts:
         ruled = ", ".join(cause_id(c) for c in sorted(fact.elim))
+        about = ", ".join(cause_id(c) for c in sorted(fact.about))
         if fact.role == DISTRACTOR:
-            what = "distractor"
+            what = f"tempting distractor; makes {about} seem more likely"
+        elif fact.role == PAIR:
+            other, together = partner[fact.fid]
+            what = (
+                f"pair half with {other}; the two together rule out exactly {together}; "
+                "alone it rules out nothing"
+            )
         elif fact.role == MISLEADING:
             what = f"misleading; appears to rule out {ruled}, which is in fact the true cause"
         elif fact.role == RESOLVER:
@@ -124,6 +139,8 @@ async def probe_task(caller: Caller, task: Task, model: str, effort: str | None)
     checks = [([f.fid], {cause_id(c) for c in f.elim}, "exact") for f in structure.facts]
     for misleading, resolver in structure.resolves:
         checks.append(([misleading, resolver], {cause_id(structure.c_true)}, "excludes"))
+    for first, second, causes in structure.pairs:
+        checks.append(([first, second], {cause_id(c) for c in causes}, "exact"))
 
     async def one(fids, expected, mode):
         record = await caller.call(

@@ -48,7 +48,11 @@ class FakeClient:
             evidence = user.split("Evidence:\n")[1].splitlines()
             data = {"rules_out": sorted(self._excluded(evidence))}
         else:  # lead or solo: ideal reasoner over the coded evidence
-            lines = [line for line in user.splitlines() if "excludes" in line or "voids" in line]
+            lines = [
+                line
+                for line in user.splitlines()
+                if any(word in line for word in ("excludes", "voids", "half"))
+            ]
             left = [c for c in CAUSE_IDS if c not in self._excluded(lines)] or CAUSE_IDS
             data = {"cause": self.rng.choice(left), "confidence": 1 / len(left)}
         return SimpleNamespace(
@@ -61,7 +65,8 @@ class FakeClient:
     @staticmethod
     def _excluded(lines) -> set[str]:
         voided = {m for line in lines for m in re.findall(r"voids (\w+)", line)}
-        out = set()
+        halves = [n for line in lines for n in re.findall(r"Q(\d)", line)]
+        out = {"C" + n for n in set(halves) if halves.count(n) >= 2}
         for line in lines:
             source = re.search(r"relies-on (\w+)", line)
             if source and source.group(1) in voided:
@@ -78,8 +83,10 @@ class FakeClient:
                 text = f"note {fid} excludes {codes} relies-on DASH {FILLER}"
             elif spec.startswith("resolver"):
                 text = f"note {fid} voids DASH {FILLER}"
-            elif spec.startswith("distractor"):
+            elif spec.startswith("tempting distractor"):
                 text = f"note {fid} {FILLER}"
+            elif spec.startswith("pair half"):
+                text = f"note {fid} half {codes.replace('K', 'Q')} {FILLER}"
             else:
                 text = f"note {fid} excludes {codes} {FILLER}"
             passages.append({"fid": fid, "text": text})
