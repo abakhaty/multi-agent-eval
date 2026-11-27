@@ -1,0 +1,89 @@
+{"name": "fu-017", "family": "COM", "attempt": 0, "problems": ["support d2: expected C1, got none", "support d2t: expected C6, got none"]}
+{"name": "fu-022", "family": "COM", "attempt": 0, "problems": ["probe ['d1t']: expected [], got ['C5']", "support d1t: expected C5, got none"]}
+{"name": "fu-035", "family": "AND", "attempt": 0, "problems": ["support d1: expected C1, got none"]}
+{"name": "fu-006", "family": "SUB", "attempt": 0, "problems": ["support d2: expected C5, got none"]}
+{"name": "fu-037", "family": "COM", "attempt": 0, "problems": ["support d1: expected C1, got none"]}
+{"name": "fu-030", "family": "AND", "attempt": 0, "problems": ["probe ['c']: expected ['C6'], got []"]}
+{"name": "fu-031", "family": "SUB", "attempt": 0, "problems": ["probe ['u1']: expected ['C1', 'C6'], got ['C1']"]}
+{"name": "fu-080", "family": "AND", "attempt": 0, "problems": ["support d2: expected C2, got none"]}
+{"name": "fu-039", "family": "PAIR", "attempt": 0, "problems": ["support d1t: expected C4, got none"]}
+{"name": "fu-029", "family": "PAIR", "attempt": 0, "problems": ["probe ['v1']: expected ['C3', 'C5'], got ['C3']"]}
+{"name": "fu-044", "family": "PAIR", "attempt": 0, "problems": ["probe ['k1', 'k2']: expected ['C1'], got []"]}
+{"name": "fu-078", "family": "CONF", "attempt": 0, "problems": ["support d1: expected C5, got none"]}
+{"name": "fu-059", "family": "PAIR", "attempt": 0, "problems": ["probe ['k1']: expected [], got ['C2']", "probe ['k1', 'k2']: expected ['C2'], got []"]}
+{"name": "fu-083", "family": "CONF", "attempt": 0, "problems": ["support d1: expected C5, got none"]}
+{"name": "fu-054", "family": "PAIR", "attempt": 0, "problems": ["probe ['u1']: expected ['C3', 'C6'], got ['C6']"]}
+{"name": "fu-047", "family": "COM", "attempt": 0, "problems": ["probe ['v1']: expected ['C2', 'C4'], got ['C2']", "support d1: expected C4, got none", "support d1t: expected C6, got none", "support d2: expected C5, got none"]}
+{"name": "fu-086", "family": "SUB", "attempt": 0, "problems": ["support d2: expected C1, got none", "support d2t: expected C3, got none"]}
+{"name": "fu-096", "family": "SUB", "attempt": 0, "problems": ["support d2: expected C6, got none"]}
+{"name": "fu-097", "family": "COM", "attempt": 0, "problems": ["support d2: expected C5, got none", "support d2t: expected C2, got none"]}
+{"name": "fu-099", "family": "PAIR", "attempt": 0, "problems": ["probe ['k2']: expected [], got ['C5']", "support d2: expected C1, got none"]}
+{"name": "fu-079", "family": "PAIR", "attempt": 0, "problems": ["support d2: expected C6, got none"]}
+{"name": "fu-027", "family": "COM", "attempt": 0, "problems": ["wrong number of causes"]}
+{"name": "fu-027", "family": "COM", "attempt": 1, "problems": ["support d1: expected C6, got none", "support d1t: expected C4, got none"]}
+{"name": "fu-027", "family": "COM", "attempt": 2, "problems": ["support d1: expected C6, got none"]}
+{"name": "fu-027", "family": "COM", "gave_up": true}
+{"name": "fu-000", "family": "AND", "attempt": 0, "problems": ["probe ['d1']: expected [], got ['C5']", "support d1: expected C5, got none"]}
+{"name": "fu-000", "family": "AND", "attempt": 1, "problems": ["probe ['u1']: expected ['C3', 'C4'], got ['C3']"]}
+{"name": "fu-013", "family": "CONF", "attempt": 0, "problems": ["probe ['x']: expected ['C2'], got []"]}
+{"name": "fu-013", "family": "CONF", "attempt": 1, "problems": ["probe ['x']: expected ['C2'], got []", "support d2: expected C5, got none"]}
+{"name": "fu-036", "family": "SUB", "attempt": 0, "problems": ["support d1t: expected C1, got none"]}
+{"name": "fu-036", "family": "SUB", "attempt": 1, "problems": ["probe ['v2']: expected ['C2'], got []", "probe ['d2t']: expected [], got ['C4']"]}
+{"name": "fu-036", "family": "SUB", "attempt": 2, "problems": ["probe ['u1']: expected ['C4', 'C5'], got ['C4', 'C6']"]}
+{"name": "fu-036", "family": "SUB", "gave_up": true}
+{"name": "fu-069", "family": "PAIR", "attempt": 0, "problems": ["k1 has unusual length"]}
+{"name": "fu-069", "family": "PAIR", "attempt": 1, "problems": ["support d1: expected C6, got none", "support d2: expected C1, got none"]}
+{"name": "fu-009", "family": "PAIR", "attempt": 0, "problems": ["probe ['k1']: expected [], got ['C1']"]}
+{"name": "fu-009", "family": "PAIR", "attempt": 1, "problems": ["probe ['u1']: expected ['C2', 'C3'], got ['C2']", "support d2t: expected C4, got none"]}
+{"name": "fu-009", "family": "PAIR", "attempt": 2, "problems": ["probe ['k2']: expected [], got ['C5']"]}
+{"name": "fu-009", "family": "PAIR", "gave_up": true}
+{"name": "fu-089", "family": "PAIR", "attempt": 0, "problems": ["k2 has unusual length"]}
+{"name": "fu-089", "family": "PAIR", "attempt": 1, "problems": ["support d1: expected C5, got none", "support d2: expected C2, got none"]}
+{"name": "fu-089", "family": "PAIR", "attempt": 2, "problems": ["support d1t: expected C6, got C4"]}
+{"name": "fu-089", "family": "PAIR", "gave_up": true}
+{"name": "fu-046", "family": "SUB", "attempt": 0, "problems": ["probe ['u1']: expected ['C3', 'C4'], got ['C4']"]}
+{"name": "fu-046", "family": "SUB", "attempt": 1, "problems": ["probe ['v1']: expected ['C1', 'C6'], got ['C6']"]}
+{"name": "fu-046", "family": "SUB", "attempt": 2, "problems": ["probe ['v1']: expected ['C1', 'C6'], got ['C1']"]}
+{"name": "fu-046", "family": "SUB", "gave_up": true}
+{"name": "fu-051", "family": "SUB", "attempt": 0, "problems": ["support d1t: expected C4, got C6"]}
+{"name": "fu-051", "family": "SUB", "attempt": 1, "problems": ["probe ['v2']: expected ['C2'], got ['C2', 'C6']"]}
+{"name": "fu-051", "family": "SUB", "attempt": 2, "problems": ["probe ['u1']: expected ['C3', 'C5'], got ['C5']", "probe ['d2t']: expected [], got ['C4']", "support d2: expected C5, got none", "support d2t: expected C4, got none"]}
+{"name": "fu-051", "family": "SUB", "gave_up": true}
+{"name": "fu-007", "family": "COM", "attempt": 0, "problems": ["probe ['d1t']: expected [], got ['C4']"]}
+{"name": "fu-007", "family": "COM", "attempt": 1, "problems": ["probe ['v1']: expected ['C4', 'C6'], got ['C4']"]}
+{"name": "fu-053", "family": "CONF", "attempt": 0, "problems": ["probe ['x']: expected ['C6'], got []"]}
+{"name": "fu-053", "family": "CONF", "attempt": 1, "problems": ["support d2t: expected C6, got none"]}
+{"name": "fu-053", "family": "CONF", "attempt": 2, "problems": ["probe ['x']: expected ['C6'], got []"]}
+{"name": "fu-053", "family": "CONF", "gave_up": true}
+{"name": "fu-038", "family": "CONF", "attempt": 0, "problems": ["probe ['v2']: expected ['C2'], got []"]}
+{"name": "fu-038", "family": "CONF", "attempt": 1, "problems": ["probe ['x']: expected ['C3'], got []"]}
+{"name": "fu-068", "family": "CONF", "attempt": 0, "problems": ["support d1t: expected C3, got none"]}
+{"name": "fu-068", "family": "CONF", "attempt": 1, "problems": ["support d2t: expected C3, got none"]}
+{"name": "fu-068", "family": "CONF", "attempt": 2, "problems": ["probe ['x']: expected ['C3'], got []"]}
+{"name": "fu-068", "family": "CONF", "gave_up": true}
+{"name": "fu-042", "family": "COM", "attempt": 0, "problems": ["probe ['u2']: expected ['C3'], got []", "support d1: expected C2, got none"]}
+{"name": "fu-042", "family": "COM", "attempt": 1, "problems": ["support d2: expected C6, got none"]}
+{"name": "fu-071", "family": "SUB", "attempt": 0, "problems": ["support d2t: expected C6, got none"]}
+{"name": "fu-071", "family": "SUB", "attempt": 1, "problems": ["probe ['v1']: expected ['C2', 'C3'], got ['C2']"]}
+{"name": "fu-026", "family": "SUB", "attempt": 0, "problems": ["probe ['c']: expected ['C1'], got []"]}
+{"name": "fu-026", "family": "SUB", "attempt": 1, "problems": ["probe ['u1']: expected ['C1', 'C4'], got []"]}
+{"name": "fu-084", "family": "PAIR", "attempt": 0, "problems": ["k1 has unusual length", "k2 has unusual length"]}
+{"name": "fu-084", "family": "PAIR", "attempt": 1, "problems": ["probe ['k2']: expected [], got ['C6']"]}
+{"name": "fu-084", "family": "PAIR", "attempt": 2, "problems": ["probe ['k1']: expected [], got ['C6']"]}
+{"name": "fu-084", "family": "PAIR", "gave_up": true}
+{"name": "fu-024", "family": "PAIR", "attempt": 0, "problems": ["probe ['u1']: expected ['C3', 'C4'], got ['C4']"]}
+{"name": "fu-024", "family": "PAIR", "attempt": 1, "problems": ["probe ['k1']: expected [], got ['C2']"]}
+{"name": "fu-085", "family": "AND", "attempt": 0, "problems": ["support d2t: expected C2, got none"]}
+{"name": "fu-085", "family": "AND", "attempt": 1, "problems": ["support d2t: expected C2, got none"]}
+{"name": "fu-085", "family": "AND", "attempt": 2, "problems": ["support d2t: expected C2, got none"]}
+{"name": "fu-085", "family": "AND", "gave_up": true}
+{"name": "fu-093", "family": "CONF", "attempt": 0, "problems": ["support d2t: expected C4, got none"]}
+{"name": "fu-093", "family": "CONF", "attempt": 1, "problems": ["probe ['x', 'r']: still rules out ['C4']"]}
+{"name": "fu-093", "family": "CONF", "attempt": 2, "problems": ["probe ['x']: expected ['C4'], got []", "support d2: expected C5, got none"]}
+{"name": "fu-093", "family": "CONF", "gave_up": true}
+{"name": "fu-074", "family": "PAIR", "attempt": 0, "problems": ["probe ['u1']: expected ['C2', 'C6'], got ['C6']", "probe ['k2']: expected [], got ['C5']"]}
+{"name": "fu-074", "family": "PAIR", "attempt": 1, "problems": ["probe ['u1']: expected ['C2', 'C6'], got []"]}
+{"name": "fu-092", "family": "COM", "attempt": 0, "problems": ["support d1: expected C6, got none"]}
+{"name": "fu-092", "family": "COM", "attempt": 1, "problems": ["probe ['d2']: expected [], got ['C4']"]}
+{"name": "fu-019", "family": "PAIR", "attempt": 0, "problems": ["probe ['k1']: expected [], got ['C2']", "probe ['k2']: expected [], got ['C3']"]}
+{"name": "fu-019", "family": "PAIR", "attempt": 1, "problems": ["probe ['e2']: expected ['C4'], got []"]}
