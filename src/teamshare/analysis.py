@@ -442,10 +442,149 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("run_dir")
     parser.add_argument("--widths", action="store_true")
+    parser.add_argument("--exploratory", action="store_true")
     parser.add_argument("--k", type=int, default=2)
     args = parser.parse_args()
-    result = widths(args.run_dir) if args.widths else report(args.run_dir, args.k)
+    if args.exploratory:
+        result = exploratory(args.run_dir, args.k)
+    elif args.widths:
+        result = widths(args.run_dir)
+    else:
+        result = report(args.run_dir, args.k)
     print(json.dumps(result, indent=2))
+
+
+
+# ---------- exploratory: not pre-specified, written after the main run ----------
+
+def exploratory(run_dir, k: int = 2) -> dict:
+    """Descriptive follow-ups written after seeing the main-run report. Nothing here was
+    pre-specified; treat every number as a lead to check, not a test."""
+    from .gates import leak_test
+
+    tasks, records = load(run_dir)
+    indexed = index_records(records, tasks)
+    tasks = {tid: task for tid, task in tasks.items() if indexed[tid]}
+    families = sorted({t.structure.family for t in tasks.values()})
+
+    sent = defaultdict(dict)  # (task, note, rep) -> reader -> forwarded facts
+    holders, forwards = Counter(), Counter()
+    for r in records:
+        key = r["key"]
+        if key["role"] != "sender" or key["task"] not in tasks:
+            continue
+        task = tasks[key["task"]]
+        s = task.structure
+        fids = forwarded(task, r, k)
+        sent[(key["task"], key["note"], key["rep"])][key["reader"]] = fids
+        for fid in task.reader_fids(key["reader"]):
+            cell = (s.family, key["note"], group_of(s, bit_of(s, fid, key["reader"])))
+            holders[cell] += 1
+            forwards[cell] += fid in fids
+    forward_rate = defaultdict(dict)
+    for (family, note, group), n in sorted(holders.items()):
+        label = f"{family}_{'with' if note else 'without'}_note"
+        forward_rate[label][group] = forwards[(family, note, group)] / n
+
+    lead_correct = {}
+    for tid in tasks:
+        for key, value, _ in indexed[tid].get("chosen", []):
+            lead_correct[(tid, key["note"], key["rep"])] = value
+    by_distractors = defaultdict(list)
+    common_reached, halves = defaultdict(list), defaultdict(list)
+    for (tid, note, rep), per_reader in sent.items():
+        if len(per_reader) < 2 or (tid, note, rep) not in lead_correct:
+            continue
+        s = tasks[tid].structure
+        both = [fid for fids in per_reader.values() for fid in fids]
+        count = sum(s.fact_by_id[fid].role == DISTRACTOR for fid in both)
+        by_distractors[(note, count)].append(lead_correct[(tid, note, rep)])
+        if s.family == "COM":
+            common_reached[note].append(float("c" in both))
+        if s.family == "PAIR":
+            halves[note].append(sum(fid.startswith("k") for fid in both))
+
+    def paired(first, second, ids):
+        return bootstrap([diff(first(t), second(t)) for t in ids])
+
+    note_effect = {}
+    for family in ["all"] + families:
+        ids = [t for t in tasks if family == "all" or tasks[t].structure.family == family]
+        note_effect[family] = paired(
+            lambda t: condition_mean(indexed[t], "chosen", True),
+            lambda t: condition_mean(indexed[t], "chosen", False),
+            ids,
+        )
+
+    usage = defaultdict(lambda: [0, 0, 0])
+    for r in records:
+        u = usage[r["key"]["role"]]
+        u[0] += 1
+        u[1] += r["input_tokens"]
+        u[2] += r["output_tokens"]
+    per_call = {role: ((i + o) / c, r_cost(i, o) / c) for role, (c, i, o) in usage.items()}
+
+    def answer(roles: dict[str, int]):
+        if any(role not in per_call for role in roles):
+            return None
+        return {
+            "tokens": round(sum(per_call[role][0] * n for role, n in roles.items())),
+            "usd": sum(per_call[role][1] * n for role, n in roles.items()),
+        }
+
+    ids = list(tasks)
+    return {
+        "note": "Exploratory. Not pre-specified. Written after the main-run report was read.",
+        "tasks": len(tasks),
+        "leak_test_p": leak_test(records, tasks),
+        "reference_conditions_by_family": {
+            family: {
+                name: bootstrap(
+                    [
+                        condition_mean(indexed[t], name)
+                        for t in ids
+                        if tasks[t].structure.family == family
+                    ]
+                )["mean"]
+                for name in ("none", "full", "oracle", "solo_all")
+            }
+            for family in families
+        },
+        "full_sharing_minus_one_agent_with_everything": paired(
+            lambda t: condition_mean(indexed[t], "full"),
+            lambda t: condition_mean(indexed[t], "solo_all"),
+            ids,
+        ),
+        "share_of_holders_who_forward_each_kind_of_finding": forward_rate,
+        "model_chosen_accuracy_by_distractors_forwarded": {
+            f"{'with' if note else 'without'}_note_{count}_distractors": {
+                "team_runs": len(values),
+                "accuracy": sum(values) / len(values),
+            }
+            for (note, count), values in sorted(by_distractors.items())
+        },
+        "COM_common_fact_reaches_lead": {
+            ("with_note" if note else "without_note"): sum(v) / len(v)
+            for note, v in sorted(common_reached.items())
+        },
+        "PAIR_halves_forwarded_0_1_2": {
+            ("with_note" if note else "without_note"): [v.count(n) / len(v) for n in (0, 1, 2)]
+            for note, v in sorted(halves.items())
+        },
+        "coverage_note_effect_on_model_chosen_accuracy": note_effect,
+        "per_answer": {
+            "one_agent_with_everything": answer({"solo": 1}),
+            "team_full_sharing": answer({"reader": 2, "lead": 1}),
+            "team_model_chosen": answer({"reader": 2, "sender": 2, "lead": 1}),
+        },
+    }
+
+
+def r_cost(input_tokens: int, output_tokens: int, model: str = "claude-haiku-5-5") -> float:
+    from .llm import PRICES
+
+    price_in, price_out = PRICES[model]
+    return (input_tokens * price_in + output_tokens * price_out) / 1e6
 
 
 if __name__ == "__main__":

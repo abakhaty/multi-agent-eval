@@ -530,3 +530,70 @@ They can be rebuilt from the task, the frozen findings and the pattern.
 **C9. Known limit of validation.** Task text is checked one passage at a time (and one
 pair at a time), not for whole-case coherence. In pilot 2 oracle sharing was correct in
 58 of 60 answers, which bounds how often the hard evidence fails to identify the cause.
+
+### Main run record, 2026-11-27.
+
+Run by commit `b1bb304` from code at `9c9a263`, with the command in Amendment 3 and no
+change to settings or code. 243 of 250 planned tasks produced valid text (50 of 50
+audit, 193 of 200 standard; five PAIR and two SUB tasks failed validation three times
+and were skipped). 100,094 calls, no restarts, 38.69 US dollars by the harness's
+arithmetic. The cost figure inside `report.json` (24.54) covers study calls only.
+Nine Lead outputs were cut off and count as incorrect.
+
+Full numbers are in `runs/main/report.json`, which the committed analysis code
+reproduces exactly from the logs. Intervals are 95%, resampling tasks.
+
+**Confirmatory tests (Holm-adjusted).**
+
+| Hypothesis | Estimate | Outcome |
+|---|---|---|
+| H1b: delivering a distractor lowers accuracy | -5.4 points (-7.3 to -3.4), p < 0.001 | Holds. Expected largely by construction (Amendment C4). |
+| H2a: without the coverage note, rule-based sharing beats model-chosen sharing by at least 10 points | 23.0 points (17.8 to 28.3), p < 0.001 | Holds as registered. See the caveat below. |
+| H3a: in SUB at 36 calls, random-pattern main effects beat leave-one-out | 29.9 points (4.4 to 58.7), p = 0.008, 10 tasks | Holds, with a wide interval. |
+
+**Secondary and descriptive.**
+
+- H1a (check on the environment): passes. Sharing a needed unique fact adds 22.9
+  points; substitutes interact negatively (-20.5); a misleading fact and its resolver
+  interact positively (+39.8); pair halves interact positively (+17.0, 2.8 to 31.9).
+- H1e: when the cause a distractor suggests is already ruled out by other delivered
+  findings, delivering the distractor changes accuracy by -0.7 points (-3.1 to +1.7).
+  No evidence of harm.
+- E3: the Lead tracks the ideal reasoner closely. Accuracy by ideal value: 0.95 at 1,
+  0.49 at 1/2, 0.35 at 1/3, 0.26 at 1/4, 0.23 at 1/5. Mean actual minus ideal is +4.1
+  points (0.9 to 7.4).
+- H2b: the coverage note removes duplicate sends of the common fact (3.8% to 0%).
+- H3b: in AND, leave-one-out beats random-pattern main effects by 22.0 points (5.6 to
+  38.6). H3d: in PAIR, leave-one-out minus add-one-in is 10.4 points (-31.0 to +49.8),
+  inconclusive.
+- H3c: averaged over families, leave-one-out levels off near 0.63 and add-one-in near
+  0.53 however many calls they are given; random-pattern scoring reaches 0.77 at 36
+  calls and 0.87 at 144; the best possible under the limit is 0.99.
+- Reference conditions: no findings 19.6%; one agent with half 19.0%; independent
+  agents combined 14.7%; one agent with everything 91.1%; team with full sharing 94.2%;
+  oracle sharing 97.1%; model-chosen sharing 59.7% without the note and 58.6% with it.
+
+**Caveat on H2a, found after the run (exploratory).** The gap is produced by tempting
+distractors. Holders forwarded a tempting distractor 68% of the time in the main run,
+although as readers they had marked the same passage as ruling nothing out in 482 of
+487 cases. In pilot 1, where distractors were neutral, holders forwarded them 1% of the
+time and model-chosen sharing was not below rule-based sharing (86% against 81%, 19
+discarded tasks). In this environment a suggestive fact always points at a false cause,
+by design, and the benchmark rule never forwards one. So the size of the gap depends on
+a design choice made in Amendment 2. What the data support is narrower: under a tight
+limit the model prefers suggestive evidence for one cause over decisive evidence
+against others, and that preference is costly when the suggestion is unreliable. How
+costly it is when suggestions are sometimes right was not measured.
+
+**Other exploratory observations** (`runs/main/exploratory.json`, not pre-specified):
+
+- Coverage note in COM: the needed common fact reached the Lead in 43% of team runs
+  without the note and 15% with it; model-chosen accuracy fell 8.7 points (1.3 to
+  16.0). Each reader, told the other holds the document too, tends to leave it out.
+- PAIR: a holder forwarded its half 53% of the time; both halves reached the Lead in
+  about 40% of team runs.
+- Team with full sharing minus one agent with everything: +3.1 points (0.4 to 6.0), at
+  about four times the tokens per answer (5,446 against 1,404).
+- Leak diagnostic: label-shuffle p = 0.048 on 243 tasks. The Lead with no findings is
+  about 3 points above chance beyond what its habits explain. Small, and it shifts
+  every condition alike, but it is not zero.

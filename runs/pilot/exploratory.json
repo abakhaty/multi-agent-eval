@@ -1,0 +1,160 @@
+{
+  "note": "Exploratory. Not pre-specified. Written after the main-run report was read.",
+  "tasks": 19,
+  "leak_test_p": 0.10205,
+  "reference_conditions_by_family": {
+    "AND": {
+      "none": 0.4,
+      "full": 1.0,
+      "oracle": 1.0,
+      "solo_all": 1.0
+    },
+    "COM": {
+      "none": 0.2,
+      "full": 1.0,
+      "oracle": 1.0,
+      "solo_all": 1.0
+    },
+    "CONF": {
+      "none": 0.13333333333333333,
+      "full": 1.0,
+      "oracle": 1.0,
+      "solo_all": 1.0
+    },
+    "SUB": {
+      "none": 0.41666666666666663,
+      "full": 1.0,
+      "oracle": 1.0,
+      "solo_all": 0.95
+    }
+  },
+  "full_sharing_minus_one_agent_with_everything": {
+    "n": 19,
+    "mean": 0.010526315789473682,
+    "low": 0.0,
+    "high": 0.03157894736842105,
+    "p_not_positive": 0.3686
+  },
+  "share_of_holders_who_forward_each_kind_of_finding": {
+    "AND_without_note": {
+      "common_dominated": 0.3,
+      "distractor": 0.03333333333333333,
+      "unique": 0.8333333333333334
+    },
+    "AND_with_note": {
+      "common_dominated": 0.06666666666666667,
+      "distractor": 0.03333333333333333,
+      "unique": 0.95
+    },
+    "COM_without_note": {
+      "common": 0.8666666666666667,
+      "distractor": 0.0,
+      "unique": 1.0,
+      "unique_dominated": 0.13333333333333333
+    },
+    "COM_with_note": {
+      "common": 0.3333333333333333,
+      "distractor": 0.03333333333333333,
+      "unique": 1.0,
+      "unique_dominated": 0.6333333333333333
+    },
+    "CONF_without_note": {
+      "distractor": 0.0,
+      "misleading": 0.4,
+      "resolver": 0.4,
+      "unique": 0.8
+    },
+    "CONF_with_note": {
+      "distractor": 0.0,
+      "misleading": 0.6,
+      "resolver": 0.2,
+      "unique": 0.8
+    },
+    "SUB_without_note": {
+      "common_dominated": 0.08333333333333333,
+      "distractor": 0.0,
+      "substitute": 0.9166666666666666,
+      "unique": 1.0
+    },
+    "SUB_with_note": {
+      "common_dominated": 0.0,
+      "distractor": 0.0,
+      "substitute": 1.0,
+      "unique": 1.0
+    }
+  },
+  "model_chosen_accuracy_by_distractors_forwarded": {
+    "without_note_0_distractors": {
+      "team_runs": 56,
+      "accuracy": 0.875
+    },
+    "without_note_1_distractors": {
+      "team_runs": 1,
+      "accuracy": 0.0
+    },
+    "with_note_0_distractors": {
+      "team_runs": 55,
+      "accuracy": 0.8363636363636363
+    },
+    "with_note_1_distractors": {
+      "team_runs": 2,
+      "accuracy": 0.5
+    }
+  },
+  "COM_common_fact_reaches_lead": {
+    "without_note": 1.0,
+    "with_note": 0.5333333333333333
+  },
+  "PAIR_halves_forwarded_0_1_2": {},
+  "coverage_note_effect_on_model_chosen_accuracy": {
+    "all": {
+      "n": 19,
+      "mean": -0.03508771929824561,
+      "low": -0.14035087719298248,
+      "high": 0.07017543859649124,
+      "p_not_positive": 0.7098
+    },
+    "AND": {
+      "n": 5,
+      "mean": 0.0,
+      "low": -0.2,
+      "high": 0.2,
+      "p_not_positive": 0.6381
+    },
+    "COM": {
+      "n": 5,
+      "mean": -0.13333333333333336,
+      "low": -0.2666666666666667,
+      "high": 0.0,
+      "p_not_positive": 1.0
+    },
+    "CONF": {
+      "n": 5,
+      "mean": 2.2204460492503132e-17,
+      "low": -0.26666666666666666,
+      "high": 0.33333333333333337,
+      "p_not_positive": 0.4611
+    },
+    "SUB": {
+      "n": 4,
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "p_not_positive": 1.0
+    }
+  },
+  "per_answer": {
+    "one_agent_with_everything": {
+      "tokens": 1369,
+      "usd": 0.00024313684210526318
+    },
+    "team_full_sharing": {
+      "tokens": 5266,
+      "usd": 0.0012144135756479166
+    },
+    "team_model_chosen": {
+      "tokens": 8654,
+      "usd": 0.001834772347577741
+    }
+  }
+}

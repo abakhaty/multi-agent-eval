@@ -3,10 +3,11 @@
 A measurement study of what language-model agents should share when each holds part of
 the evidence, and of which credit scores identify the messages that mattered.
 
-**Status (2026-11-27): two pilots run, main run not started, no study results.** The
-first pilot showed the task was too easy; the design was revised and the second pilot
-passed all five gates. Settings are frozen (Amendment 3). Pilot data are discarded and
-test no hypothesis. See the pilot records in the protocol.
+**Status (2026-11-27): main run complete; write-up and demo not started.** 243 tasks,
+100,094 model calls, 38.69 US dollars. Results, including which held by construction
+and one caveat found afterwards, are in the main run record at the end of the protocol.
+Full numbers: `runs/main/report.json` (pre-specified) and `runs/main/exploratory.json`
+(not pre-specified).
 
 - [Protocol and pre-specified hypotheses](docs/protocol.md), committed before any data,
   with dated amendments in section 15.
