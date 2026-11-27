@@ -451,3 +451,82 @@ tasks per family.
 everything, which may no longer be where the difficulty lies (difficulty is now aimed at
 what a sender chooses and at answering from partial evidence). Whether to replace it is
 decided after pilot 2.
+
+### Pilot 2 record, 2026-11-27. Revised design.
+
+Run by commit `ed18c68`: 20 tasks (4 per family), 2,093 calls, 1.48 US dollars by the
+harness's arithmetic, no harness change, no invalid output. All 20 tasks produced valid
+text (16 on the first attempt). Pilot tasks are discarded.
+
+| Gate | Result | Passed |
+|---|---|---|
+| Leak: label-shuffle test, p at least 0.05 | p = 0.08; 30% correct against 16.7% chance | Yes |
+| Signal: full sharing beats one agent with half by 20 points | 77 points (65 to 88) | Yes |
+| Headroom: one agent with everything between 70% and 95% | 90% | Yes |
+| Room to fail: oracle beats no sharing by 20 points | 67 points (47 to 85) | Yes |
+| Harness: invalid outputs under 2% | 0% | Yes |
+
+What the gate conditions showed, beyond pass or fail:
+
+- **An agent holding half the evidence follows the distractor.** It scored 13% to 20%,
+  below the 33% an ideal reasoner would get, and its wrong answers were almost always
+  the cause its distractor suggests. With half the evidence that cause is still open,
+  so following a suggestion is defensible. This is planted, not discovered.
+- **With all the evidence, the distractor still sometimes wins.** Full sharing scored
+  93% and one agent with every document 90%, against 97% for oracle sharing, which
+  delivers no distractor. Nearly every error named a cause that a distractor suggested
+  and that other delivered evidence ruled out.
+- **Pair halves are sometimes not combined.** With both halves delivered and nothing
+  else in the way, the Lead chose the very cause the pair rules out in 2 of 12 answers.
+  Each reader's finding says, correctly, that its half alone rules nothing out.
+- **Readers advertise the missing half.** A reader holding one half typically writes
+  what is missing ("gives no March figure"), so a half does not look useless to it.
+- With no findings the Lead chose the first-listed cause in 41 of 60 answers.
+
+No quantity for model-chosen or rule-based sharing was computed or inspected.
+
+### Amendment 3, 2026-11-27. Settings frozen for the main run. Made before any main-run task exists.
+
+**C1. Frozen settings.** Four findings per reader; limit `k = 2`; the study model's
+default effort; tempting distractors; `claude-haiku-5-5` for readers, senders, Lead and
+probe; `claude-sonnet-5-5` for task text. Five families.
+
+**C2. Sample size.** 200 standard tasks (40 per family) and 50 audit tasks (10 per
+family), all freshly generated. Pilot 2 interval half-widths (computed without
+displaying any estimate) imply about 65 tasks for a 4-point half-width on roles present
+in every family, and 34 to 73 tasks per family for family-specific roles. The chosen
+size gives 50 tasks per family. The misleading-fact role may still exceed 4 points;
+its interval is reported as obtained. Audit tasks rise from 30 to 50 so that each
+family-specific estimator contrast rests on 10 tasks, not 6.
+
+**C3. Estimators for E1 and E2.** Differences of cell means over the randomized
+patterns of each task, averaged within role, then resampled by task. Fixed in
+`src/teamshare/analysis.py` at this commit.
+
+**C4. H1b, and a new secondary hypothesis H1e.** Pilot 2's gate conditions already
+showed that an agent with partial evidence follows the distractor. H1b as registered
+(the average effect of delivering a distractor is negative) is therefore expected to
+hold largely by construction, and it should be read that way. The informative version
+is new:
+
+- H1e (secondary): among patterns where the other delivered findings already rule out
+  the cause a distractor suggests, delivering the distractor still lowers accuracy. The
+  ideal value of this effect is zero.
+
+**C5. Estimator audit details.** Budgets 9, 18, 36, 72, 144 calls per task; 200
+repetitions per estimator and budget (50 for the pairwise model); replicates 0 to 2
+feed estimators and 3 to 5 score them; a reader forwards its top `k` findings by score,
+skipping scores that are not positive.
+
+**C6. Tests.** One-sided p-values are bootstrap tail shares; Holm correction across
+H1b, H2a and H3a. H2a additionally requires a point estimate of at least 10 points.
+
+**C7. Spending.** Pilots cost 2.86 US dollars in total. The main run is expected to
+cost about 36 and has a hard stop at 50.
+
+**C8. Logs.** The main-run log stores Lead and single-agent prompts as a hash only.
+They can be rebuilt from the task, the frozen findings and the pattern.
+
+**C9. Known limit of validation.** Task text is checked one passage at a time (and one
+pair at a time), not for whole-case coherence. In pilot 2 oracle sharing was correct in
+58 of 60 answers, which bounds how often the hard evidence fails to identify the cause.
