@@ -3,13 +3,12 @@
 A measurement study of what language-model agents should share when each holds part of
 the evidence, and of which credit scores identify the messages that mattered.
 
-**Status (2026-11-27): main run and follow-up complete; write-up and demo not started.**
-Main run: 243 tasks, 100,094 model calls. Follow-up: 89 tasks, 22,273 calls. Total
-spend 56.34 US dollars. Results, including what held by construction, one caveat found
-afterwards, and a design check that did not pass, are in the records at the end of the
-protocol. Full numbers: `runs/main/report.json` and `runs/followup/report.json`
-(pre-specified), `runs/main/exploratory.json` (not pre-specified).
+**Status (2026-11-27): study complete, write-up and demo built.** Main run: 243 cases,
+100,094 model calls. Follow-up: 89 cases, 22,273 calls. Total API spend 56.34 US
+dollars.
 
+- [Write-up](docs/writeup.md): the study in two pages.
+- [Demo](site/index.html): a single self-contained page that replays recorded runs.
 - [Protocol and pre-specified hypotheses](docs/protocol.md), committed before any data,
   with dated amendments in section 15.
 
@@ -27,6 +26,8 @@ protocol. Full numbers: `runs/main/report.json` and `runs/followup/report.json`
 | `src/teamshare/main.py` | Main run: fresh tasks, every condition, then the report |
 | `src/teamshare/analysis.py` | Estimands, intervals and tests from the protocol |
 | `src/teamshare/followup.py` | Follow-up study: reliability of suggestive evidence (Amendment 4) |
+| `src/teamshare/export_demo.py` | Builds the demo page and its data from the run logs |
+| `site/` | The demo: `template.html` (source), `data.json`, `index.html` (built page) |
 
 ## Run
 
@@ -42,3 +43,24 @@ python -m teamshare.analysis runs/main            # report as JSON
 
 The pilot stops when spending reaches `--budget` US dollars and can be resumed: calls
 already in `runs/pilot/calls.jsonl` are not repeated.
+
+## The demo
+
+`site/index.html` is one static file with its data embedded. It makes no model calls
+and needs no server-side code, so any static host works: upload that one file (GitHub
+Pages, Netlify, Cloudflare Pages, an S3 bucket, or any web server). The only outside
+request it makes is to Google Fonts; without it the page falls back to system fonts.
+
+To change the page, edit `site/template.html` and rebuild:
+
+```bash
+python -m teamshare.export_demo --page-only   # reuse site/data.json, rebuild the HTML
+python -m teamshare.export_demo               # recompute data.json from runs/ (about 90 s)
+```
+
+The build writes `site/index.html` (a complete page) and `site/artifact.html` (the same
+page without the outer document tags). Every number on the page is read from
+`data.json`, which is computed from `runs/main` and `runs/followup`.
+
+Links in the page's "Sources" list point at this branch. Update `REPO` near the top of
+the script in `site/template.html` after merging to the default branch.

@@ -326,8 +326,10 @@ def audit_tables(by_condition, n: int):
     return pool, reference
 
 
-def estimator_audit(tasks, indexed, k: int, repeats: int = 200, seed: int = 0) -> dict:
-    achieved = defaultdict(lambda: defaultdict(dict))  # estimator -> budget -> task -> value
+def audit_values(tasks, indexed, k: int, repeats: int = 200, seed: int = 0):
+    """Reference accuracy achieved by each estimator at each budget, per audit task.
+    Returns (estimator -> budget -> task -> value, task -> family)."""
+    achieved = defaultdict(lambda: defaultdict(dict))
     families = {}
     for tid, task in tasks.items():
         s = task.structure
@@ -356,6 +358,11 @@ def estimator_audit(tasks, indexed, k: int, repeats: int = 200, seed: int = 0) -
                 total += reference[credit.select_by_function(predict, allowed)]
             achieved["random_pairwise"][budget][tid] = total / max(1, repeats // 4)
         achieved["best_possible_under_limit"][0][tid] = max(reference[m] for m in allowed)
+    return achieved, families
+
+
+def estimator_audit(tasks, indexed, k: int, repeats: int = 200, seed: int = 0) -> dict:
+    achieved, families = audit_values(tasks, indexed, k, repeats, seed)
 
     def contrast(a: str, b: str, family: str, budget: int = CONFIRMATORY_BUDGET):
         ids = [t for t, f in families.items() if f == family]
