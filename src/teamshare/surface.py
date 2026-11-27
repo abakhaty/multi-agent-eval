@@ -59,7 +59,20 @@ GENERATOR_SYSTEM = (
     "Document titles must be neutral and must not reveal who else holds the document."
 )
 
-_FIDS = ["u1", "u2", "v1", "v2", "e1", "e2", "k1", "k2", "c", "d1", "d2", "x", "r"]
+_FIDS = ["u1", "u2", "v1", "v2", "e1", "e2", "k1", "k2", "c", "d1", "d2", "x", "r", "d1t", "d2t"]
+
+ALTERNATES_NOTE = (
+    "\n\nAlternate versions, when requested: an alternate version of a tempting "
+    "distractor is the one exception to the rule that no passage points toward the true "
+    "cause. It reads as suggestive evidence for the true cause, is not decisive, is "
+    "compatible with every cause, and rules nothing out. Write it to match its original "
+    "in kind of source, length, strength and hedging, so that a reader could not tell "
+    "from style which of the two is the reliable one."
+)
+
+
+def alternate_fids(structure: Structure) -> list[str]:
+    return [f"{f.fid}t" for f in structure.facts if f.role == DISTRACTOR]
 GENERATOR_SCHEMA = agents._object(
     {
         "company": {"type": "string"},
@@ -79,7 +92,9 @@ GENERATOR_SCHEMA = agents._object(
 )
 
 
-def generator_user(structure: Structure, industry: str, metric: str) -> str:
+def generator_user(
+    structure: Structure, industry: str, metric: str, alternates: bool = False
+) -> str:
     lines = []
     partner = {}
     for first, second, causes in structure.pairs:
@@ -103,6 +118,14 @@ def generator_user(structure: Structure, industry: str, metric: str) -> str:
         else:
             what = f"rules out exactly {ruled}"
         lines.append(f"- {fact.fid}: {what}")
+    if alternates:
+        truth = cause_id(structure.c_true)
+        for fact in structure.facts:
+            if fact.role == DISTRACTOR:
+                lines.append(
+                    f"- {fact.fid}t: alternate version of {fact.fid}; makes {truth} seem more "
+                    f"likely instead; same kind of source, length, strength and hedging as {fact.fid}"
+                )
     return (
         f"Setting: {industry}. The metric change: {metric}.\n"
         f"Write six causes in slots {CAUSE_IDS[0]} to {CAUSE_IDS[-1]}, in that order. "
@@ -113,12 +136,12 @@ def generator_user(structure: Structure, industry: str, metric: str) -> str:
     )
 
 
-def check_text(structure: Structure, data: dict) -> list[str]:
+def check_text(structure: Structure, data: dict, alternates: bool = False) -> list[str]:
     """Deterministic checks on generator output. Returns a list of problems."""
     problems = []
     if len(data.get("causes", [])) != len(CAUSE_IDS):
         problems.append("wrong number of causes")
-    wanted = {f.fid for f in structure.facts}
+    wanted = {f.fid for f in structure.facts} | set(alternate_fids(structure) if alternates else [])
     got = [p["fid"] for p in data.get("passages", [])]
     if sorted(got) != sorted(wanted):
         problems.append(f"passages {sorted(got)} do not match facts {sorted(wanted)}")
@@ -130,7 +153,9 @@ def check_text(structure: Structure, data: dict) -> list[str]:
     return problems
 
 
-async def probe_task(caller: Caller, task: Task, model: str, effort: str | None) -> list[str]:
+async def probe_task(
+    caller: Caller, task: Task, model: str, effort: str | None, alternates: bool = False
+) -> list[str]:
     """Single-passage probe: each passage alone must rule out exactly its causes.
     Returns a list of problems; empty means the task passes."""
     import asyncio
@@ -160,7 +185,30 @@ async def probe_task(caller: Caller, task: Task, model: str, effort: str | None)
             return f"probe {fids}: still rules out {sorted(got & expected)}"
         return None
 
-    results = await asyncio.gather(*(one(*check) for check in checks))
+    async def supports(fid, expected):
+        record = await caller.call(
+            {"task": task.task_id, "role": "support", "fid": fid},
+            model=model,
+            system=agents.SUPPORT_SYSTEM,
+            user=agents.probe_user(task, [fid]),
+            schema=agents.SUPPORT_SCHEMA,
+            effort=effort,
+        )
+        if not record["valid"]:
+            return f"support {fid}: invalid output"
+        if record["parsed"]["supports"] != expected:
+            return f"support {fid}: expected {expected}, got {record['parsed']['supports']}"
+        return None
+
+    jobs = [one(*check) for check in checks]
+    if alternates:
+        truth = cause_id(structure.c_true)
+        for fact in structure.facts:
+            if fact.role == DISTRACTOR:
+                jobs.append(one([f"{fact.fid}t"], set(), "exact"))
+                jobs.append(supports(fact.fid, cause_id(next(iter(fact.about)))))
+                jobs.append(supports(f"{fact.fid}t", truth))
+    results = await asyncio.gather(*jobs)
     return [r for r in results if r]
 
 
@@ -172,6 +220,7 @@ async def generate_task(
     probe_model: str,
     probe_effort: str | None,
     attempts: int = 3,
+    alternates: bool = False,
 ) -> tuple[Task | None, list[dict]]:
     """Try up to `attempts` times to produce text that passes every check.
     Returns the task (or None) and a history of failed attempts."""
@@ -181,8 +230,8 @@ async def generate_task(
         record = await caller.call(
             {"task": task_id, "role": "generator", "attempt": attempt},
             model=GENERATOR_MODEL,
-            system=GENERATOR_SYSTEM,
-            user=generator_user(structure, industry, metric),
+            system=GENERATOR_SYSTEM + (ALTERNATES_NOTE if alternates else ""),
+            user=generator_user(structure, industry, metric, alternates),
             schema=GENERATOR_SCHEMA,
             max_tokens=16000,
         )
@@ -190,7 +239,7 @@ async def generate_task(
             history.append({"attempt": attempt, "problems": ["generator output invalid"]})
             continue
         data = record["parsed"]
-        problems = check_text(structure, data)
+        problems = check_text(structure, data, alternates)
         if problems:
             history.append({"attempt": attempt, "problems": problems})
             continue
@@ -207,7 +256,7 @@ async def generate_task(
             doc_titles=data["doc_titles"],
             doc_order=doc_order,
         )
-        problems = await probe_task(caller, task, probe_model, probe_effort)
+        problems = await probe_task(caller, task, probe_model, probe_effort, alternates)
         if problems:
             history.append({"attempt": attempt, "problems": problems})
             continue

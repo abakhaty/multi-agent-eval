@@ -31,7 +31,7 @@ class FakeClient:
     async def create(self, *, model, system, messages, output_config, **_):
         self.calls += 1
         user = messages[0]["content"]
-        if system == surface.GENERATOR_SYSTEM:
+        if system.startswith(surface.GENERATOR_SYSTEM):
             data = self._generate(user)
         elif system == agents.READER_SYSTEM:
             data = {
@@ -44,6 +44,9 @@ class FakeClient:
             found = re.findall(r"^(F\d): (.*)$", user, re.M)
             ranked = sorted(found, key=lambda f: -len(re.findall(r"K\d", f[1])))
             data = {"forward": [fid for fid, _ in ranked[:2]]}
+        elif system == agents.SUPPORT_SYSTEM:
+            found = re.findall(r"favours S(\d)", user.split("Evidence:\n")[1])
+            data = {"supports": "C" + found[0] if found else "none", "strength": 3 if found else 0}
         elif system == agents.PROBE_SYSTEM:
             evidence = user.split("Evidence:\n")[1].splitlines()
             data = {"rules_out": sorted(self._excluded(evidence))}
@@ -83,8 +86,8 @@ class FakeClient:
                 text = f"note {fid} excludes {codes} relies-on DASH {FILLER}"
             elif spec.startswith("resolver"):
                 text = f"note {fid} voids DASH {FILLER}"
-            elif spec.startswith("tempting distractor"):
-                text = f"note {fid} {FILLER}"
+            elif spec.startswith(("tempting distractor", "alternate version")):
+                text = f"note {fid} favours {codes.split()[0].replace('K', 'S')} {FILLER}"
             elif spec.startswith("pair half"):
                 text = f"note {fid} half {codes.replace('K', 'Q')} {FILLER}"
             else:

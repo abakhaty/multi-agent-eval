@@ -129,7 +129,9 @@ def oracle_mask(structure: Structure, k: int) -> int:
     )
 
 
-def local_rule_mask(structure: Structure, k: int, note: bool, rng: random.Random) -> int:
+def local_rule_mask(
+    structure: Structure, k: int, note: bool, rng: random.Random, soft_first: bool = False
+) -> int:
     """What a reader who reads perfectly, but sees only its own documents, would forward.
 
     Each reader adds findings one at a time, always taking the one that rules out the
@@ -140,6 +142,10 @@ def local_rule_mask(structure: Structure, k: int, note: bool, rng: random.Random
     rule nothing out alone but could with something the other reader holds (pair halves
     and resolvers). Distractors and findings that add nothing are never forwarded.
 
+    With `soft_first`, each reader instead gives its first slot to its suggestive fact
+    (the distractor) and fills the rest as above. This is the opposite habit, used in
+    the follow-up to find how reliable suggestions must be for forwarding them to pay.
+
     This separates two reasons for falling short of the oracle: missing information
     (oracle minus this rule) and poor choices (this rule minus the model).
     """
@@ -147,7 +153,13 @@ def local_rule_mask(structure: Structure, k: int, note: bool, rng: random.Random
     for reader in READERS:
         covered: set[int] = set()
         chosen: list[int] = []
-        for _ in range(k):
+        if soft_first:
+            chosen += [
+                bit
+                for bit in structure.reader_bits(reader)
+                if structure.fact_by_id[structure.findings[bit].fid].role == DISTRACTOR
+            ][:k]
+        for _ in range(k - len(chosen)):
             options = []
             for bit in structure.reader_bits(reader):
                 fact = structure.fact_by_id[structure.findings[bit].fid]

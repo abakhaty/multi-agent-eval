@@ -597,3 +597,63 @@ costly it is when suggestions are sometimes right was not measured.
 - Leak diagnostic: label-shuffle p = 0.048 on 243 tasks. The Lead with no findings is
   about 3 points above chance beyond what its habits explain. Small, and it shifts
   every condition alike, but it is not zero.
+
+### Amendment 4, 2026-11-27. Follow-up study, specified before any follow-up task exists.
+
+**Why.** The main run's sharing gap came from senders forwarding suggestive evidence
+that, by design, always pointed at a false cause. That leaves open whether the habit is
+a mistake or a reasonable bet. This follow-up measures how the habit performs as the
+reliability of suggestive evidence varies, and whether the model changes its behaviour
+when told how reliable such evidence is.
+
+**D1. Paired design.** Each task is generated with two versions of each suggestive
+passage: one pointing at a false cause (as in the main run) and one pointing at the
+true cause, written to match in source, length, strength and hedging. Hard evidence,
+scenario and causes are identical. A task therefore has four variants: both suggestions
+false, the first true, the second true, both true. Hard findings are extracted once and
+reused in every variant; only the suggestive findings change.
+
+**D2. Reliability by reweighting.** If each suggestive fact is right with probability
+`p`, independently, accuracy at reliability `p` is the average of the four variants
+with weights `(1-p)^2`, `p(1-p)`, `p(1-p)`, `p^2`. This holds when agents are not told
+`p`, because their behaviour then cannot depend on it. One run gives the whole curve.
+
+**D3. Conditions.** Three sharing policies, each under the limit `k = 2` with no
+coverage note: model-chosen; rule-based with hard evidence only (the main-run
+benchmark); and rule-based with the suggestive fact forwarded first. Each is run under
+three versions of the brief given to senders and the Lead: nothing said about
+reliability; "suggestive leads pointed at the true cause about 1 time in 10"; and
+"about 7 times in 10". Reference conditions (full sharing, oracle, one agent with
+everything) are run per variant with nothing said.
+
+**D4. Hypotheses.**
+- F1 (confirmatory, replication): with both suggestions false and nothing said, the
+  hard-evidence rule beats model-chosen sharing by at least 10 points, with the lower
+  end of the 95% interval above zero.
+- F2 (confirmatory): holders forward the suggestive fact more often when told it is
+  right 7 times in 10 than when told 1 time in 10. One-sided test. I do not have a
+  confident prior on this.
+- Holm correction across F1 and F2.
+- F3 (descriptive, the main output): accuracy of each policy across reliability; the
+  reliability at which forwarding suggestions first overtakes hard evidence only; and,
+  at each stated reliability, model-chosen accuracy against the better of the two rules.
+- F4 (check): with nothing said, holders forward the true and false versions at the
+  same rate, and the probe rates the two versions as equally strong. If true versions
+  are forwarded or rated noticeably more, the two versions are distinguishable and the
+  curve overstates the benefit of suggestions.
+
+**D5. Size and cost.** 100 base tasks (20 per family), four variants, three replicates:
+22,300 study calls. Expected cost about 14 US dollars, hard stop at 20. Seed 200.
+
+**D6. Validation.** In addition to the main-run checks, a probe must name the intended
+cause as the one each of the four suggestive passages most supports. This filter was
+not applied in the main run, so the both-false cell is a replication on a slightly
+narrower set of tasks.
+
+**D7. Limits known in advance.** The generator knows which version is true and may
+write it more convincingly (F4 checks this). The reweighting assumes the two
+suggestions are independent. Stated reliabilities are assertions in the brief. The
+ideal value function ignores suggestive evidence, so "oracle" sharing is not optimal
+when suggestions are reliable. One model, one round, two readers.
+
+Analysis code for this follow-up is `src/teamshare/followup.py` at this commit.

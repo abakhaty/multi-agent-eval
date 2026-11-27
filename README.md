@@ -25,6 +25,7 @@ Full numbers: `runs/main/report.json` (pre-specified) and `runs/main/exploratory
 | `src/teamshare/gates.py`, `pilot.py` | Pilot run and its pass/fail gates |
 | `src/teamshare/main.py` | Main run: fresh tasks, every condition, then the report |
 | `src/teamshare/analysis.py` | Estimands, intervals and tests from the protocol |
+| `src/teamshare/followup.py` | Follow-up study: reliability of suggestive evidence (Amendment 4) |
 
 ## Run
 
