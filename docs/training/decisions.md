@@ -25,6 +25,8 @@ entries below have not been reviewed and are open to change.
 | 18 | 2026-11-30 | Preflight gates P1 to P5 and their thresholds, fixed before any GPU run (`docs/training/runbook.md`) | Claude | not yet run | no |
 | 19 | 2026-11-30 | Pilot settings: 400 training cases, 40 validation, 150 test, 8 cases by 4 episodes per step, learning rate 2e-5, LoRA rank 16 on attention and MLP projections | Claude | not yet run | no |
 | 20 | 2026-11-30 | Oracle reference prefers decisive evidence and uses a suggestion only when eliminations cannot finish | Claude (after the CPU run showed it posting one lucky suggestion) | Claude | no |
+| 21 | 2026-11-30 | Retry starting the instance automatically, run one pilot sitting, and stop the instance afterwards; IAM policy extended to start, stop and resize this instance only | Claude (option A), User (chose it and edited the policy) | not yet run | yes |
+| 22 | 2026-11-30 | Sizes up to g6e.4xlarge; window of 7 days; one sitting; hard stop 7.5 hours after start | User (ceiling and window), Claude (one sitting, hard stop) | not yet run | ceiling and window yes |
 
 ## Reasons and caveats
 

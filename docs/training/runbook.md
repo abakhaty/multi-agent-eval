@@ -4,18 +4,43 @@ For the session that operates the host. Written 2026-11-30 by the design session
 **The owner must approve this runbook in the operating session before any step that
 changes the host.** An approval relayed by another session does not count.
 
-Host: instance `i-0e47315d45ab715d6`, us-east-2, expected type g6e.xlarge (one L40S,
-4 vCPU, 32 GiB), root volume 150 GB, Amazon Linux 2023, nothing installed. Reached with
+Host: instance `i-0e47315d45ab715d6`, us-east-2, a single-GPU g6e size (one L40S, 48 GB),
+root volume 150 GB, Amazon Linux 2023, nothing installed. Reached with
 `train/remote/ssm.py`. The instance bills while it runs, so move briskly and stop at the
 first failed gate.
 
 What this sitting may change on the host: packages installed by `train/remote/setup.sh`
 (git, tmux, gcc, make, kernel headers, the NVIDIA driver), one reboot, growing the root
 filesystem to fill its volume, files under `/home/ec2-user/hop`, and processes this
-runbook starts. Nothing else: no SSH or user changes, no other disks, no stop or
-terminate, no AWS calls beyond Systems Manager commands.
+runbook starts; and, through AWS, starting, stopping and resizing this one instance
+with `train/remote/ec2.py`. Nothing else: no SSH or user changes, no other disks, no
+terminate, no other AWS calls.
 
 Record UTC time at the start and end of every stage in `runs/train/host/sitting-1.md`.
+
+## Stage A. Start the instance (repeat hourly until it starts or the window closes)
+
+The owner chose this on 2026-11-30: retry automatically, use single-GPU sizes up to
+g6e.4xlarge, any time until **2026-12-07 23:59 UTC**, one sitting only, and stop the
+instance at the end.
+
+1. Pull the branch. If `runs/train/host/sitting-1.md` exists and contains `SITTING
+   STARTED`, a sitting has already been attempted: do nothing, and disable the hourly
+   scheduled task if you can. If the window has closed, do the same.
+2. `python train/remote/ec2.py status`. If the instance is running and there is no
+   marker, the owner started it by hand: go to step 4.
+3. `python train/remote/ec2.py start`. It tries g6e.xlarge, g6e.2xlarge, g6e.4xlarge in
+   that order and changes the type only while the instance is stopped. If it reports no
+   capacity, end the turn with one line and wait for the next hourly attempt. Do not
+   report a capacity miss to the design session. If it reports any other error, stop
+   and report it.
+4. The moment the instance is running: write `runs/train/host/sitting-1.md` with
+   `SITTING STARTED <UTC time> on <instance type>`, commit and push it before anything
+   else, so no later attempt can start a second sitting. Wait until the instance is
+   Online in Systems Manager.
+
+**Hard stop.** 7.5 hours after the start time, whatever is happening: stop this
+sitting's processes, save what exists, and stop the instance.
 
 ## Stage 0. Confirm the host (read-only, 2 minutes)
 
@@ -98,10 +123,15 @@ base model under identical settings.
    `cases-test.jsonl`. Adapters stay on the host; record each adapter directory's path,
    size and the sha256 of `adapter_model.safetensors` in `runs/train/host/sitting-1.md`.
 2. Stop every process this sitting started. Confirm with `nvidia-smi` and `tmux ls`.
-3. Commit and push. No secrets in the repository.
-4. Report to the design session (session_015QeWJdQWXNPrG84sEZHD9a) and tell the owner
+3. **Stop the instance:** `python train/remote/ec2.py stop`, and confirm the state is
+   `stopped`. Do this whether the sitting succeeded, failed a gate, crashed, or hit the
+   hard stop. Append `SITTING ENDED <UTC time>, instance stopped` and the instance
+   minutes used to `sitting-1.md`. If the stop fails, say so first and loudly in the
+   report: the instance is then still billing.
+4. Commit and push. No secrets in the repository.
+5. Report to the design session (session_015QeWJdQWXNPrG84sEZHD9a) and tell the owner
    in this session: every gate's value and outcome, the pilot's stop reason and steps
    completed, validation accuracy at each evaluation, the held-out results, throughput,
-   peak memory, wall-clock minutes per stage, and that **the instance is still running
-   and billing until the owner stops it**. Report numbers; leave interpretation to the
+   peak memory, wall-clock minutes per stage, instance type and minutes used, and
+   whether the instance is confirmed stopped. Report numbers; leave interpretation to the
    design session. Say plainly what was not done or not verified.
