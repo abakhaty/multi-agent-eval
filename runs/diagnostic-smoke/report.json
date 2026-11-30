@@ -1,0 +1,100 @@
+{
+  "status": "exploratory: reused cases and reused reader findings; nothing pre-specified",
+  "cases": 4,
+  "accuracy": {
+    "annotations=False,instruction=neutral": {
+      "n": 4,
+      "mean": 0.41666666666666663,
+      "low": 0.0,
+      "high": 0.8333333333333333,
+      "p_not_positive": 0.0605
+    },
+    "annotations=False,instruction=explicit": {
+      "n": 4,
+      "mean": 0.8333333333333334,
+      "low": 0.5,
+      "high": 1.0,
+      "p_not_positive": 0.0
+    },
+    "annotations=True,instruction=neutral": {
+      "n": 4,
+      "mean": 0.41666666666666663,
+      "low": 0.0,
+      "high": 0.8333333333333333,
+      "p_not_positive": 0.0602
+    },
+    "annotations=True,instruction=explicit": {
+      "n": 4,
+      "mean": 0.8333333333333333,
+      "low": 0.6666666666666666,
+      "high": 1.0,
+      "p_not_positive": 0.0
+    }
+  },
+  "hunch_forwarding_rate": {
+    "annotations=False,instruction=neutral": {
+      "n": 4,
+      "mean": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "p_not_positive": 0.0
+    },
+    "annotations=False,instruction=explicit": {
+      "n": 4,
+      "mean": 0.041666666666666664,
+      "low": 0.0,
+      "high": 0.125,
+      "p_not_positive": 0.3109
+    },
+    "annotations=True,instruction=neutral": {
+      "n": 4,
+      "mean": 0.8333333333333334,
+      "low": 0.625,
+      "high": 1.0,
+      "p_not_positive": 0.0
+    },
+    "annotations=True,instruction=explicit": {
+      "n": 4,
+      "mean": 0.041666666666666664,
+      "low": 0.0,
+      "high": 0.125,
+      "p_not_positive": 0.3136
+    }
+  },
+  "effect_of_annotations_neutral_instruction": {
+    "n": 4,
+    "mean": 0.0,
+    "low": -0.6666666666666666,
+    "high": 0.5,
+    "p_not_positive": 0.5138
+  },
+  "effect_of_explicit_instruction_no_annotations": {
+    "n": 4,
+    "mean": 0.4166666666666667,
+    "low": 0.08333333333333334,
+    "high": 0.8333333333333334,
+    "p_not_positive": 0.0047
+  },
+  "effect_of_both": {
+    "n": 4,
+    "mean": 0.41666666666666663,
+    "low": -0.08333333333333337,
+    "high": 0.8333333333333334,
+    "p_not_positive": 0.0716
+  },
+  "structural_rule_main_run_same_cases": {
+    "n": 4,
+    "mean": 0.8333333333333333,
+    "low": 0.6666666666666666,
+    "high": 1.0,
+    "p_not_positive": 0.0
+  },
+  "structural_rule_minus_best_cell": {
+    "n": 4,
+    "mean": 0.0,
+    "low": -0.25,
+    "high": 0.25,
+    "p_not_positive": 0.6276
+  },
+  "total_cost_usd": 0.0419
+}
