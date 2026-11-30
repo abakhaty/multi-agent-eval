@@ -24,9 +24,11 @@ The owner chose this on 2026-11-30: retry automatically, use single-GPU sizes up
 g6e.4xlarge, any time until **2026-12-07 23:59 UTC**, one sitting only, and stop the
 instance at the end.
 
-1. Pull the branch. If `runs/train/host/sitting-1.md` exists and contains `SITTING
-   STARTED`, a sitting has already been attempted: do nothing, and disable the hourly
-   scheduled task if you can. If the window has closed, do the same.
+1. Pull the branch. If `runs/train/host/sitting-1.md` exists and its last `SITTING`
+   line is `SITTING STARTED` or `SITTING ENDED`, a sitting has already been attempted:
+   do nothing, and disable the hourly scheduled task if you can. If the window has
+   closed, do the same. A last line of `SITTING ABORTED` (the owner's approval was
+   missing and the instance was stopped again) allows another attempt.
 2. `python train/remote/ec2.py status`. If the instance is running and there is no
    marker, the owner started it by hand: go to step 4.
 3. `python train/remote/ec2.py start`. It tries g6e.xlarge, g6e.2xlarge, g6e.4xlarge in
