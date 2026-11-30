@@ -80,7 +80,7 @@ class Config:
 # ---------- running episodes in batches ----------
 
 def advance(policy: Policy, episodes: list[Episode], cfg: Config, sample: bool, adapter: bool = True,
-            forced: dict[int, list[int]] | None = None) -> list[list[Decision]]:
+            forced: dict[int, list[int]] | None = None, role: str = "investigator") -> list[list[Decision]]:
     """Play every unfinished episode to its end, one turn at a time across the batch.
     Returns each episode's decisions made here. `forced` maps an episode index to output
     ids to use for its next action in place of sampling."""
@@ -95,7 +95,7 @@ def advance(policy: Policy, episodes: list[Episode], cfg: Config, sample: bool, 
         outputs = dict(forced)
         if free:
             generated = policy.generate([prompts[i] for i in free], adapter, sample,
-                                        cfg.max_new_tokens, cfg.temperature)
+                                        cfg.max_new_tokens, cfg.temperature, role=role)
             outputs.update(zip(free, generated))
         forced = {}
         for i in active:
@@ -107,12 +107,17 @@ def advance(policy: Policy, episodes: list[Episode], cfg: Config, sample: bool, 
                 "valid": step.valid, "action": step.action["action"]}))
 
 
-def lead_rewards(policy: Policy, episodes: list[Episode], cfg: Config) -> list[float]:
+def lead_rewards(policy: Policy, episodes: list[Episode], cfg: Config, role: str = "lead",
+                 keep: list | None = None) -> list[float]:
     """The fixed lead (adapter off, greedy) reads each board; an independent check
-    scores its answer."""
+    scores its answer. `keep`, if given, receives the lead's raw outputs."""
     prompts = [policy.encode(e.lead_prompt()) for e in episodes]
-    outputs = policy.generate(prompts, adapter=False, sample=False, max_new_tokens=cfg.lead_max_new_tokens)
-    return [e.score(policy.decode(o)) for e, o in zip(episodes, outputs)]
+    outputs = policy.generate(prompts, adapter=False, sample=False,
+                              max_new_tokens=cfg.lead_max_new_tokens, role=role)
+    texts = [policy.decode(o) for o in outputs]
+    if keep is not None:
+        keep.extend(texts)
+    return [e.score(t) for e, t in zip(episodes, texts)]
 
 
 # ---------- credit ----------
@@ -132,7 +137,8 @@ def collect_team(policy: Policy, cases: list[Case], cfg: Config, rng: random.Ran
                 d.advantage = rewards[i] - mean
                 decisions.append(d)
     stats = {"episodes": len(episodes), "reward": sum(rewards) / len(rewards),
-             "branches": 0, **_action_stats([d for m in made for d in m])}
+             "branches": 0, "agent_turns": sum(len(m) for m in made), "lead_calls": len(episodes),
+             **_action_stats([d for m in made for d in m])}
     return decisions, stats
 
 
@@ -172,7 +178,7 @@ def collect_counterfactual(policy: Policy, cases: list[Case], cfg: Config, rng: 
         for _ in range(cfg.continuations):
             runs.append(branch.fork() if cfg.continuations > 1 else branch)
             run_origin.append(b)
-    advance(policy, runs, cfg, sample=True)
+    continued = advance(policy, runs, cfg, sample=True)
     run_rewards = lead_rewards(policy, runs, cfg)
 
     value = [0.0] * len(branches)
@@ -194,7 +200,8 @@ def collect_counterfactual(policy: Policy, cases: list[Case], cfg: Config, rng: 
     played = [d for m in base_made for d in m] + list(first.values())
     stats = {"episodes": len(bases), "reward": sum(base_rewards) / len(base_rewards),
              "branches": len(runs), "branch_reward": sum(run_rewards) / len(run_rewards),
-             **_action_stats(played)}
+             "agent_turns": len(played) + sum(len(m) for m in continued),
+             "lead_calls": len(bases) + len(runs), **_action_stats(played)}
     return decisions, stats
 
 
@@ -202,7 +209,7 @@ def advance_one(policy: Policy, episodes: list[Episode], cfg: Config) -> dict[in
     """One sampled turn for every unfinished episode. Returns index -> decision."""
     active = [i for i, e in enumerate(episodes) if not e.done]
     prompts = [policy.encode(episodes[i].observe()) for i in active]
-    outputs = policy.generate(prompts, True, True, cfg.max_new_tokens, cfg.temperature)
+    outputs = policy.generate(prompts, True, True, cfg.max_new_tokens, cfg.temperature, role="investigator")
     made = {}
     for i, prompt, output in zip(active, prompts, outputs):
         episode = episodes[i]
@@ -227,7 +234,7 @@ def update(policy: Policy, optimizer, decisions: list[Decision], cfg: Config) ->
     no gradient and are skipped."""
     used = [d for d in decisions if abs(d.advantage) > 1e-9]
     if not used:
-        return {"trained_decisions": 0, "trained_tokens": 0, "loss": 0.0, "grad_norm": 0.0}
+        return {"trained_decisions": 0, "trained_tokens": 0, "optimizer_tokens": 0, "loss": 0.0, "grad_norm": 0.0}
     optimizer.zero_grad(set_to_none=True)
     total = 0.0
     used.sort(key=lambda d: len(d.prompt_ids) + len(d.output_ids))  # similar lengths together: less padding
@@ -239,6 +246,7 @@ def update(policy: Policy, optimizer, decisions: list[Decision], cfg: Config) ->
     grad_norm = float(torch.nn.utils.clip_grad_norm_(policy.trainable(), cfg.grad_clip))
     optimizer.step()
     return {"trained_decisions": len(used), "trained_tokens": sum(len(d.output_ids) for d in used),
+            "optimizer_tokens": sum(len(d.prompt_ids) + len(d.output_ids) for d in used),
             "loss": total, "grad_norm": grad_norm}
 
 
@@ -255,7 +263,7 @@ def annotate(policy: Policy, cases: list[Case]) -> tuple[list[Case], dict]:
                 jobs.append((ci, ai, ii))
                 prompts.append(policy.encode([{"role": "system", "content": READER_SYSTEM},
                                               {"role": "user", "content": user}]))
-    outputs = policy.generate(prompts, adapter=False, sample=False, max_new_tokens=110)
+    outputs = policy.generate(prompts, adapter=False, sample=False, max_new_tokens=110, role="reader")
     grid = [[list(held) for held in case.holdings] for case in cases]
     malformed = match = 0
     for (ci, ai, ii), out in zip(jobs, outputs):
@@ -270,17 +278,27 @@ def annotate(policy: Policy, cases: list[Case]) -> tuple[list[Case], dict]:
                   "note_matches_simulator": match / max(1, len(jobs))}
 
 
-def evaluate(policy: Policy, cases: list[Case], cfg: Config, adapter: bool, kind: str = "team") -> dict:
+def evaluate(policy: Policy, cases: list[Case], cfg: Config, adapter: bool, kind: str = "team",
+             keep: list | None = None, label: str = "") -> dict:
     """Greedy evaluation of one condition on a list of cases. `adapter` says whose
-    weights act as investigators; the lead is always the base model."""
+    weights act as investigators; the lead is always the base model. `keep`, if given,
+    receives one compact record per episode: every raw output, the board, the lead's
+    answer and the reward. The environment is deterministic given those outputs, so each
+    investigator's private view can be rebuilt by replaying them."""
     if kind == "full_evidence":
         prompts = [policy.encode(full_evidence_prompt(c)) for c in cases]
-        outputs = policy.generate(prompts, adapter=False, sample=False, max_new_tokens=cfg.lead_max_new_tokens)
-        scores = [Episode(c, 0).score(policy.decode(o)) for c, o in zip(cases, outputs)]
+        outputs = policy.generate(prompts, adapter=False, sample=False,
+                                  max_new_tokens=cfg.lead_max_new_tokens, role="eval")
+        texts = [policy.decode(o) for o in outputs]
+        scores = [Episode(c, 0).score(t) for c, t in zip(cases, texts)]
+        if keep is not None:
+            keep.extend({"condition": label or kind, "case_id": c.case_id, "variant": c.variant,
+                         "open": c.open, "lead_output": t, "reward": r}
+                        for c, t, r in zip(cases, texts, scores))
         return {"n": len(cases), "accuracy": sum(scores) / len(scores)}
     episodes = [Episode(c, 0) for c in cases]
     if kind == "team":
-        made = advance(policy, episodes, cfg, sample=False, adapter=adapter)
+        made = advance(policy, episodes, cfg, sample=False, adapter=adapter, role="eval")
         stats = _action_stats([d for m in made for d in m])
     else:
         scripted = {"note_rule": note_rule_policy, "oracle": oracle_policy,
@@ -289,7 +307,18 @@ def evaluate(policy: Policy, cases: list[Case], cfg: Config, adapter: bool, kind
             while not e.done:
                 e.act(scripted(e.observe(), e))
         stats = {}
-    rewards = lead_rewards(policy, episodes, cfg)
+    lead_texts: list[str] = []
+    rewards = lead_rewards(policy, episodes, cfg, role="eval", keep=lead_texts)
+    if keep is not None:
+        for e, text, reward in zip(episodes, lead_texts, rewards):
+            keep.append({
+                "condition": label or kind, "case_id": e.case.case_id, "variant": e.case.variant,
+                "open": e.case.open, "reward": reward, "lead_output": text,
+                "reference_value": e.reference_value(),
+                "steps": [{"agent": s.agent, "raw": s.raw, "action": s.action, "valid": s.valid,
+                           "error": s.error} for s in e.steps],
+                "board": e.board, "requests": e.requests,
+            })
     closed = [r for r, e in zip(rewards, episodes) if not e.case.open]
     return {"n": len(cases), "accuracy": sum(rewards) / len(rewards),
             "accuracy_closed_cases": sum(closed) / len(closed) if closed else None,
@@ -297,9 +326,9 @@ def evaluate(policy: Policy, cases: list[Case], cfg: Config, adapter: bool, kind
             "posts_per_episode": sum(len(e.board) for e in episodes) / len(episodes), **stats}
 
 
-def evaluate_pair(policy, familiar, redistributed, cfg, adapter, kind="team") -> dict:
-    return {"familiar": evaluate(policy, familiar, cfg, adapter, kind),
-            "redistributed": evaluate(policy, redistributed, cfg, adapter, kind)}
+def evaluate_pair(policy, familiar, redistributed, cfg, adapter, kind="team", keep=None, label="") -> dict:
+    return {"familiar": evaluate(policy, familiar, cfg, adapter, kind, keep, label),
+            "redistributed": evaluate(policy, redistributed, cfg, adapter, kind, keep, label)}
 
 
 # ---------- the run ----------
@@ -343,7 +372,9 @@ def train(cfg: Config, policy: Policy | None = None) -> dict:
     report["baselines_val"] = base
     emit({"event": "baselines", **base})
     report["setup_seconds"] = round(time.time() - started, 1)
+    report["setup_tokens_by_role"] = {k: dict(v) for k, v in policy.usage.items()}
     policy.generated_tokens = policy.prompt_tokens = 0  # count training compute from here
+    policy.usage = {}
 
     optimizer = torch.optim.AdamW(policy.trainable(), lr=cfg.lr, weight_decay=0.0)
     fingerprints = [policy.adapter_fingerprint()]
@@ -352,19 +383,34 @@ def train(cfg: Config, policy: Policy | None = None) -> dict:
     best = (-1.0, None)
     step = 0
     stop = "steps"
+    totals = {"updates": 0, "episodes": 0, "branches": 0, "agent_turns": 0, "lead_calls": 0,
+              "trained_decisions": 0, "trained_tokens": 0, "optimizer_tokens": 0,
+              "rollout_s": 0.0, "optimizer_s": 0.0, "eval_s": 0.0}
     for step in range(1, cfg.steps + 1):
         t0 = time.time()
         cases = rng.sample(data["train"], cfg.cases_per_step)
+        # Rollouts sample from the adapter as it stands after `policy_version` updates.
+        policy_version = totals["updates"]
         decisions, stats = collect(policy, cases, cfg, rng)
         t1 = time.time()
         opt = update(policy, optimizer, decisions, cfg)
-        emit({"event": "step", "step": step, **stats, **opt,
+        totals["updates"] += int(opt["trained_decisions"] > 0)
+        for key in ("episodes", "branches", "agent_turns", "lead_calls"):
+            totals[key] += stats[key]
+        for key in ("trained_decisions", "trained_tokens", "optimizer_tokens"):
+            totals[key] += opt[key]
+        totals["rollout_s"] += t1 - t0
+        totals["optimizer_s"] += time.time() - t1
+        emit({"event": "step", "step": step, "policy_version": policy_version, **stats, **opt,
               "rollout_s": round(t1 - t0, 2), "optimizer_s": round(time.time() - t1, 2),
               "generated_tokens": policy.generated_tokens, "prompt_tokens": policy.prompt_tokens,
               "gpu_mem_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2) if torch.cuda.is_available() else 0})
         if step % cfg.eval_every == 0 or step == cfg.steps:
+            t2 = time.time()
             val = evaluate_pair(policy, data["val"], twins["val"], cfg, adapter=True)
-            emit({"event": "eval", "step": step, **val})
+            totals["eval_s"] += time.time() - t2
+            emit({"event": "eval", "step": step, "policy_version": totals["updates"],
+                  "adapter_fingerprint": policy.adapter_fingerprint(), **val})
             score = (val["familiar"]["accuracy"] + val["redistributed"]["accuracy"]) / 2
             if score > best[0]:
                 best = (score, step)
@@ -387,6 +433,14 @@ def train(cfg: Config, policy: Policy | None = None) -> dict:
         "adapter_changed": fingerprints[0] != fingerprints[-1],
         "best_val": {"score": best[0], "step": best[1]},
         "trainable_parameters": sum(p.numel() for p in policy.trainable()),
+        "trainable_components": dict(Counter(
+            name.split(".")[-3] + "." + name.split(".")[-2]
+            for name, p in policy.model.named_parameters() if p.requires_grad)),
+        "base_parameters_frozen": sum(p.numel() for p in policy.model.parameters() if not p.requires_grad),
+        # Compute, reported separately so methods can be compared at equal compute and
+        # not merely at equal episode counts.
+        "compute": {**{k: (round(v, 1) if isinstance(v, float) else v) for k, v in totals.items()},
+                    "tokens_by_role": policy.usage},
         "total_seconds": round(time.time() - started, 1),
     })
     (out / "report.json").write_text(json.dumps(report, indent=2))
@@ -413,20 +467,24 @@ def evaluate_run(run_dir, which: str = "adapter-best", policy_factory=None) -> d
     fingerprint = policy.adapter_fingerprint()
     test = load_cases(run / "cases-test.jsonl")
     twins = paired_redistribution(test, cfg.seed)
+    kept: list[dict] = []
     result = {
         "run": str(run), "adapter": which, "adapter_fingerprint_loaded": fingerprint,
         "adapter_fingerprint_saved": saved.get("fingerprint"),
         "fingerprint_matches": saved.get("fingerprint") in (None, fingerprint) and saved.get("fingerprint") is not None,
         "selected_at_step": saved.get("step"),
         "test_cases": len(test),
-        "full_evidence_base": evaluate(policy, test, cfg, False, "full_evidence"),
-        "team_trained_adapter": evaluate_pair(policy, test, twins, cfg, adapter=True),
-        "team_base_model": evaluate_pair(policy, test, twins, cfg, adapter=False),
-        "note_rule": evaluate_pair(policy, test, twins, cfg, False, "note_rule"),
-        "oracle_reference": evaluate_pair(policy, test, twins, cfg, False, "oracle"),
-        "none": evaluate_pair(policy, test, twins, cfg, False, "none"),
+        "full_evidence_base": evaluate(policy, test, cfg, False, "full_evidence", kept, "full_evidence_base"),
+        "team_trained_adapter": evaluate_pair(policy, test, twins, cfg, True, "team", kept, "team_trained_adapter"),
+        "team_base_model": evaluate_pair(policy, test, twins, cfg, False, "team", kept, "team_base_model"),
+        "note_rule": evaluate_pair(policy, test, twins, cfg, False, "note_rule", kept, "note_rule"),
+        "oracle_reference": evaluate_pair(policy, test, twins, cfg, False, "oracle", kept, "oracle_reference"),
+        "none": evaluate_pair(policy, test, twins, cfg, False, "none", kept, "none"),
     }
     (run / f"eval-test-{which}.json").write_text(json.dumps(result, indent=2))
+    with (run / f"episodes-test-{which}.jsonl").open("w") as handle:
+        for row in kept:
+            handle.write(json.dumps(row) + "\n")
     return result
 
 

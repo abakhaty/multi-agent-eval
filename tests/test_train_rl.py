@@ -132,7 +132,7 @@ class ScriptedPolicy:
         self.seen.append(json.dumps(messages))
         return [len(self.seen) - 1]
 
-    def generate(self, prompts, adapter, sample, max_new_tokens, temperature=1.0):
+    def generate(self, prompts, adapter, sample, max_new_tokens, temperature=1.0, role="investigator"):
         if not adapter:  # the lead: name a cause from the prompt
             return [[1000 + self.rng.randrange(6)] for _ in prompts]
         return [[self.rng.randrange(len(self.actions))] for _ in prompts]
@@ -189,10 +189,35 @@ def test_training_run_end_to_end_then_evaluation_from_disk(tmp_path, credit):
     events = [json.loads(line)["event"] for line in (out / "log.jsonl").read_text().splitlines()]
     assert events.count("step") == 2 and events.count("eval") == 2 and events[-1] == "done"
     assert report["train_generated_tokens"] > 0 and report["trainable_parameters"] > 0
+    # Compute is reported in separate parts, and rollouts name the policy version they used.
+    compute = report["compute"]
+    assert compute["episodes"] > 0 and compute["agent_turns"] > 0 and compute["lead_calls"] > 0
+    assert (compute["branches"] > 0) == (credit == "counterfactual")
+    assert {"investigator", "lead", "eval"} <= set(compute["tokens_by_role"])
+    assert "reader" in report["setup_tokens_by_role"] and report["base_parameters_frozen"] > 0
+    assert all("lora_" in k for k in report["trainable_components"])
+    steps = [json.loads(line) for line in (out / "log.jsonl").read_text().splitlines()]
+    versions = [r["policy_version"] for r in steps if r["event"] == "step"]
+    assert versions[0] == 0 and versions == sorted(versions) and versions[-1] <= compute["updates"]
+    assert all(len(r["adapter_fingerprint"]) == 16 for r in steps if r["event"] == "eval")
     if (out / "adapter-best").exists():
         result = rl.evaluate_run(out, policy_factory=lambda path: tiny_policy(adapter_path=path))
         assert result["fingerprint_matches"] and result["test_cases"] == 3
         assert set(result["team_trained_adapter"]) == {"familiar", "redistributed"}
+        rows = [json.loads(line) for line in (out / "episodes-test-adapter-best.jsonl").read_text().splitlines()]
+        assert len(rows) == 3 + 5 * 2 * 3  # full evidence once; five conditions on two allocations
+        team = [r for r in rows if r["condition"] == "team_trained_adapter"]
+        assert len(team) == 6 and all(len(r["steps"]) == 14 and "raw" in r["steps"][0] for r in team)
+        # A record is enough to rebuild the episode: replaying the raw outputs gives the same board.
+        from teamshare.train.env import Episode
+        from teamshare.train.io import load_cases, paired_redistribution
+        cases = {c.case_id + c.variant: c for c in load_cases(out / "cases-test.jsonl")}
+        cases.update({c.case_id + c.variant: c for c in paired_redistribution(list(cases.values()), cfg.seed)})
+        for r in team:
+            replay = Episode(cases[r["case_id"] + r["variant"]], 0)
+            for step in r["steps"]:
+                replay.observe(); replay.act(step["raw"])
+            assert replay.board == r["board"]
 
 
 def test_time_limit_stops_the_run(tmp_path):

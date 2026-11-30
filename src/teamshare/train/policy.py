@@ -35,9 +35,11 @@ class Policy:
         self.max_prompt_tokens, self.gen_batch = max_prompt_tokens, gen_batch
         self.eos = tokenizer.eos_token_id
         self.pad = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else self.eos
-        self.generated_tokens = 0  # counters for compute accounting
+        self.generated_tokens = 0  # counters for compute accounting, all roles together
         self.prompt_tokens = 0
         self.forward_calls = 0
+        # The same counts split by who was generating: investigator, lead, reader, eval.
+        self.usage: dict[str, dict[str, int]] = {}
 
     # ----- construction -----
 
@@ -79,7 +81,7 @@ class Policy:
 
     @torch.no_grad()
     def generate(self, prompts: list[list[int]], adapter: bool, sample: bool, max_new_tokens: int,
-                 temperature: float = 1.0) -> list[list[int]]:
+                 temperature: float = 1.0, role: str = "investigator") -> list[list[int]]:
         """Generate one continuation per prompt. Returns output ids, each ending with the
         end-of-turn token if the model produced one."""
         self.model.eval()
@@ -112,6 +114,10 @@ class Policy:
                 outputs[i] = new
                 self.generated_tokens += len(new)
                 self.prompt_tokens += len(prompts[i])
+                use = self.usage.setdefault(role, {"generations": 0, "prompt_tokens": 0, "generated_tokens": 0})
+                use["generations"] += 1
+                use["prompt_tokens"] += len(prompts[i])
+                use["generated_tokens"] += len(new)
             self.forward_calls += 1
         return outputs
 
