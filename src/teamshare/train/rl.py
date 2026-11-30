@@ -230,6 +230,7 @@ def update(policy: Policy, optimizer, decisions: list[Decision], cfg: Config) ->
         return {"trained_decisions": 0, "trained_tokens": 0, "loss": 0.0, "grad_norm": 0.0}
     optimizer.zero_grad(set_to_none=True)
     total = 0.0
+    used.sort(key=lambda d: len(d.prompt_ids) + len(d.output_ids))  # similar lengths together: less padding
     for start in range(0, len(used), cfg.micro_batch):
         batch = used[start : start + cfg.micro_batch]
         loss = policy.loss(batch) * (len(batch) / len(used))

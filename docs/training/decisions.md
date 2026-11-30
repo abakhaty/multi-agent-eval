@@ -21,6 +21,10 @@ entries below have not been reviewed and are open to change.
 | 14 | 2026-11-30 | One loss for both credit methods: minus advantage times the mean log-probability of the decision's own tokens, one on-policy step per batch, no clipping or KL term | Claude | Claude | no |
 | 15 | 2026-11-30 | Loss is computed without dropout | Claude (found by a test) | Claude | no |
 | 16 | 2026-11-30 | Reader notes, baselines, training and evaluation all run in one process on one GPU; the lead and reader are the base model with the adapter switched off | Claude | Claude | no |
+| 17 | 2026-11-30 | Instance changed to g6e.xlarge with a 150 GB root volume | Claude (recommended a single-GPU size), User (chose the size) | User | yes |
+| 18 | 2026-11-30 | Preflight gates P1 to P5 and their thresholds, fixed before any GPU run (`docs/training/runbook.md`) | Claude | not yet run | no |
+| 19 | 2026-11-30 | Pilot settings: 400 training cases, 40 validation, 150 test, 8 cases by 4 episodes per step, learning rate 2e-5, LoRA rank 16 on attention and MLP projections | Claude | not yet run | no |
+| 20 | 2026-11-30 | Oracle reference prefers decisive evidence and uses a suggestion only when eliminations cannot finish | Claude (after the CPU run showed it posting one lucky suggestion) | Claude | no |
 
 ## Reasons and caveats
 
