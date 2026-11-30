@@ -10,6 +10,7 @@ these objects and is never rendered into an actor's prompt. See env.py.
 
 from __future__ import annotations
 
+import functools
 import itertools
 import random
 from dataclasses import dataclass, replace
@@ -97,7 +98,8 @@ def ideal_value(case: Case, delivered: list[Item]) -> float:
     return (1.0 / len(pool)) if case.truth in pool else 0.0
 
 
-def best_under_limits(case: Case) -> tuple[float, list[str]]:
+@functools.lru_cache(maxsize=8192)
+def best_under_limits(case: Case) -> tuple[float, tuple[str, ...]]:
     """ORACLE REFERENCE. The best value any sharing can reach under the send limit,
     found with full knowledge of the case, and one set of items that reaches it."""
     options = []
@@ -114,7 +116,27 @@ def best_under_limits(case: Case) -> tuple[float, list[str]]:
         value = ideal_value(case, delivered)
         if value > best + 1e-12 or (abs(value - best) < 1e-12 and len(delivered) < len(best_set)):
             best, best_set = value, delivered
-    return best, [item.eid for item in best_set]
+    return best, tuple(item.eid for item in best_set)
+
+
+@functools.lru_cache(maxsize=8192)
+def oracle_set(case: Case) -> tuple[str, ...]:
+    """ORACLE REFERENCE. What an all-knowing team would post under the limits: the set
+    with the highest ideal value; among those, the one that rules out the most causes;
+    among those, the smallest. So it relies on decisive evidence wherever that is
+    enough, and uses a suggestion (which it knows to be right) only when it must."""
+    options = [
+        [list(c) for size in range(case.limits.sends + 1) for c in itertools.combinations(held, size)]
+        for held in case.holdings
+    ]
+    best_key, best_set = None, []
+    for choice in itertools.product(*options):
+        delivered = [item for part in choice for item in part]
+        key = (round(ideal_value(case, delivered), 9),
+               len(case.causes) - len(remaining(case, delivered)), -len(delivered))
+        if best_key is None or key > best_key:
+            best_key, best_set = key, delivered
+    return tuple(item.eid for item in best_set)
 
 
 def solvable(case: Case) -> bool:

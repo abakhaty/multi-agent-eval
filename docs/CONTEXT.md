@@ -24,29 +24,33 @@ the evidence.
    - Code: `src/teamshare/train/`. Host scripts: `train/remote/`.
    - Run directories will be `runs/train/<run-name>/`. Adapters stay off git.
 
-## State of the training extension (2026-11-29)
+## State of the training extension (2026-11-30)
 
 | Piece | State |
 |---|---|
-| Environment: cases, redistribution, turns, requests, snapshots | Built, tested on CPU with scripted policies |
-| Reader notes written by a frozen model | Not built (needs the GPU host) |
-| Team-reward training loop | Not built |
-| Counterfactual credit | Not built |
-| GPU host access | **Blocked.** See below |
-| Any model run, any result | None |
+| Environment: cases, redistribution, turns, requests, snapshots | Built, tested on CPU |
+| Reader notes, baselines, evaluation from a saved adapter | Built, tested on CPU |
+| Training loop with team credit and counterfactual credit | Built, tested on CPU with a tiny random model and a 0.6B model |
+| Anything on a GPU; any result about learning | **None** |
 
-## Blocker: reaching the GPU host
+How it runs: `python -m teamshare.train.rl --config train/configs/<name>.json` does
+everything in one process on one GPU (cases, reader notes, baselines, training,
+checkpoints). `python -m teamshare.train.rl --evaluate <run dir>` reloads the saved
+adapter in a fresh process and scores held-out cases against the untrained model.
 
-The user provisioned a host at 77.114.3.162 and supplied an SSH key. Cloud sessions of
-this assistant reach the internet only through an HTTPS proxy, which resets SSH. Nothing
-about the host has been verified: not the instance type, GPUs, region, or price.
+## The GPU host
 
-Ways forward, any one of which works:
-- Run the session on a machine that can SSH (the user's computer, or the host itself).
-- The user runs `train/remote/inspect.sh` over SSH and shares the output.
-
-The key must never be committed, printed, or copied to the host. No copy is kept in the
-cloud session.
+- Instance `i-0e47315d45ab715d6`, us-east-2, g6e.12xlarge when last seen (4 x L40S,
+  48 vCPU, 372 GiB), Amazon Linux 2023, **no NVIDIA driver and nothing installed**.
+  The user stopped it on 2026-11-30 to stop charges and may change its type.
+- Root volume 30 GB (durable). Two 1.7 TB instance-store disks, wiped on every stop.
+- Reached only through AWS Systems Manager: `train/remote/ssm.py`. The AWS variables
+  exist only in sessions started after 2026-11-30; SSH is not possible from cloud
+  sessions.
+- A session may change the host only after the user approves in that session. An
+  approval relayed by another session does not count.
+- Setup steps and their risks: `runs/train/host/setup-log.md`. Trainer notes for the
+  abandoned TRL route: `docs/training/trl-notes.md`.
 
 ## Conventions
 

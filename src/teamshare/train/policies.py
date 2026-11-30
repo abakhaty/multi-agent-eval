@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import random
 
-from .cases import HUNCH, best_under_limits, remaining
+from .cases import HUNCH, oracle_set, remaining
 from .env import Episode
 
 
@@ -23,10 +23,10 @@ def _first_unread(episode: Episode, agent) -> str | None:
 
 
 def oracle_policy(messages, episode: Episode) -> str:
-    """ORACLE REFERENCE. Knows the whole case. Reads and posts exactly the items in one
-    best set under the limits."""
+    """ORACLE REFERENCE. Knows the whole case, including which suggestions are right.
+    Reads and posts exactly the items in `cases.oracle_set`."""
     agent = episode.agents[episode.current]
-    _, wanted = best_under_limits(episode.case)
+    wanted = oracle_set(episode.case)
     held = episode.case.holdings[agent.index]
     for i, item in enumerate(held):
         label = f"S{i + 1}"

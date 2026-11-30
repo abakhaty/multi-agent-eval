@@ -8,7 +8,7 @@ import pytest
 
 from teamshare.train import bank
 from teamshare.train.cases import (
-    HUNCH, PAIR, best_under_limits, generate_case, ideal_value, redistribute, solvable,
+    HUNCH, PAIR, best_under_limits, generate_case, ideal_value, oracle_set, redistribute, solvable,
     with_simulator_notes,
 )
 from teamshare.train.env import Episode, run_episode
@@ -82,6 +82,22 @@ def test_oracle_reference_solves_closed_cases(n):
         assert reward == 1.0 and episode.reference_value() == 1.0
         assert all(step.valid for step in episode.steps)
         assert len(episode.steps) == c.limits.rounds * n
+
+
+def test_oracle_uses_decisive_evidence_and_a_suggestion_only_when_it_must():
+    open_values = []
+    for seed in range(80):
+        c = case(seed, 2)
+        by_id = {x.eid: x for x in c.items()}
+        posted = [by_id[e] for e in oracle_set(c)]
+        if not c.open:
+            assert all(x.kind != HUNCH for x in posted) and ideal_value(c, posted) == 1.0
+        else:
+            hunches = [x for x in posted if x.kind == HUNCH]
+            assert len(hunches) <= 1 and all(x.suggests == c.truth for x in hunches)
+            open_values.append(ideal_value(c, posted))
+    # In an open case eliminations leave two causes; a right suggestion settles it.
+    assert open_values and set(open_values) <= {0.5, 1.0} and 1.0 in open_values
 
 
 def test_fair_rule_trails_the_oracle_because_it_cannot_complete_pairs():

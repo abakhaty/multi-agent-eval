@@ -15,6 +15,12 @@ entries below have not been reviewed and are open to change.
 | 8 | 2026-11-29 | Evidence identifiers are numbered at random | Claude | Claude | no |
 | 9 | 2026-11-29 | Held-out cases use four cause types never seen in training | Claude | Claude | no |
 | 10 | 2026-11-29 | Trainer candidate: TRL `AsyncGRPOTrainer` with a custom rollout loop | User | not yet | n/a |
+| 11 | 2026-11-30 | Reach the host through AWS Systems Manager Run Command, with a narrowly scoped IAM user | Claude (options), User (chose and set up) | User, operator session | yes |
+| 12 | 2026-11-30 | Host changes need the user's approval typed in the operator session; a relayed approval is not accepted | Operator session's safeguard | n/a | pending user |
+| 13 | 2026-11-30 | Replace the TRL async trainer with a small single-GPU loop written for this project | Claude | Claude (tested on CPU only) | user stopped and tried to resize the instance after the proposal; no explicit yes |
+| 14 | 2026-11-30 | One loss for both credit methods: minus advantage times the mean log-probability of the decision's own tokens, one on-policy step per batch, no clipping or KL term | Claude | Claude | no |
+| 15 | 2026-11-30 | Loss is computed without dropout | Claude (found by a test) | Claude | no |
+| 16 | 2026-11-30 | Reader notes, baselines, training and evaluation all run in one process on one GPU; the lead and reader are the base model with the adapter switched off | Claude | Claude | no |
 
 ## Reasons and caveats
 
@@ -52,6 +58,32 @@ from the trainer; LoRA adapters are synchronised to the server; a custom
 per rollout. **Not yet verified:** whether per-decision advantages, which
 counterfactual credit needs, fit that interface without a custom loss. This is to be
 checked against the installed code on the host, not assumed.
+
+**13. Single-GPU loop instead of the TRL async trainer.** Three reasons. Cost: the
+async trainer needs inference and training on separate GPUs, which is why a 4-GPU
+instance at about 10.49 US dollars per hour was in use; a single L40S instance is about
+1.86 to 2.24. Fit: reading TRL 1.19.0's source showed it stamps one advantage on every
+row of a rollout and drops any group whose rewards are all equal, so counterfactual
+credit per decision would rest on overriding a private method. Risk: a loop this small
+can be tested on CPU before any GPU time is bought. What is given up: the dedicated
+inference server's throughput, and the claim to be using a maintained trainer. The
+user's brief preferred TRL, so this is a departure from it and is theirs to reverse.
+
+**14. Objective.** For a decision with prompt tokens `x` and generated tokens `y`:
+`loss = -A * mean_t log pi(y_t | x, y_<t)`, averaged over the decisions in the step.
+Team credit: `A = r_episode - mean(r over episodes of the same case in the step)` for
+every decision in the episode. Counterfactual credit: at a restored decision point, `A
+= Q_j - mean(Q_k for k != j)`, where `Q_j` is the mean terminal reward over
+continuations of alternative `j`; only the alternatives themselves are trained on. The
+mean over tokens, not the sum, keeps long findings from outweighing short actions. It
+is a plain on-policy policy gradient with a baseline. C3 uses a PPO objective with
+clipping and a KL term over several epochs; this does not, so a result here is not a
+replication of C3's training recipe.
+
+**15. No dropout in the loss.** A unit test compared the training pass's
+log-probabilities with a plain forward pass and found they differed, because the model
+was in training mode. Sampling happens without dropout, so the gradient was being taken
+on a different distribution from the one that produced the actions.
 
 ## What the reference methods do (verified 2026-11-29, limits noted)
 

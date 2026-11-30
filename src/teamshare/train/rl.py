@@ -1,0 +1,446 @@
+"""Single-GPU policy-gradient training for the team environment.
+
+    python -m teamshare.train.rl --config train/configs/pilot_team.json
+
+Two credit methods share one loss (policy.Policy.loss) and one optimizer. They differ
+only in which decisions they train on and what advantage each decision gets.
+
+  team            Every decision in an episode gets the episode's team reward minus the
+                  mean reward of the episodes run on the same case.
+  counterfactual  At a saved decision point, several alternative actions are sampled
+                  from the current policy. Each is continued to the end by the current
+                  policy, with all state restored from the snapshot. An alternative's
+                  advantage is its mean reward minus the mean reward of the other
+                  alternatives at that point. Only those alternatives are trained on.
+
+Compute is counted in generated tokens and prompt tokens, lead calls included. A run
+stops at whichever comes first: its token budget, its step limit, or its time limit.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import time
+from collections import Counter
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
+
+import torch
+
+from .annotate import SYSTEM as READER_SYSTEM
+from .annotate import parse_note
+from .baseline import full_evidence_prompt
+from .cases import Case
+from .env import Episode
+from .io import build_split, paired_redistribution, save_cases
+from .policies import note_rule_policy, oracle_policy
+from .policy import Decision, Policy
+
+
+@dataclass
+class Config:
+    model: str = "Qwen/Qwen3-4B-Instruct-2507"
+    out: str = "runs/train/pilot"
+    credit: str = "team"  # or "counterfactual"
+    n_agents: int = 2
+    seed: int = 0
+    # data
+    train_cases: int = 2000
+    val_cases: int = 100
+    test_cases: int = 200
+    # optimisation
+    lr: float = 2e-5
+    steps: int = 200
+    cases_per_step: int = 8
+    group_size: int = 4  # team: episodes per case
+    decision_points: int = 2  # counterfactual: credited decisions per case
+    alternatives: int = 4  # counterfactual: actions sampled at each credited decision
+    continuations: int = 1  # counterfactual: completed episodes per alternative
+    micro_batch: int = 8
+    grad_clip: float = 1.0
+    temperature: float = 1.0
+    max_new_tokens: int = 160
+    lead_max_new_tokens: int = 40
+    # adapter
+    lora_r: int = 16
+    lora_alpha: int = 32
+    lora_dropout: float = 0.0
+    target_modules: object = "all-linear"
+    # limits
+    time_limit_s: float = 4 * 3600
+    token_budget: int = 0  # generated + prompt tokens during training; 0 means no limit
+    eval_every: int = 25
+    save_every: int = 25
+    gen_batch: int = 32
+    max_prompt_tokens: int = 4096
+
+
+# ---------- running episodes in batches ----------
+
+def advance(policy: Policy, episodes: list[Episode], cfg: Config, sample: bool, adapter: bool = True,
+            forced: dict[int, list[int]] | None = None) -> list[list[Decision]]:
+    """Play every unfinished episode to its end, one turn at a time across the batch.
+    Returns each episode's decisions made here. `forced` maps an episode index to output
+    ids to use for its next action in place of sampling."""
+    made: list[list[Decision]] = [[] for _ in episodes]
+    forced = dict(forced or {})
+    while True:
+        active = [i for i, e in enumerate(episodes) if not e.done]
+        if not active:
+            return made
+        prompts = {i: policy.encode(episodes[i].observe()) for i in active}
+        free = [i for i in active if i not in forced]
+        outputs = dict(forced)
+        if free:
+            generated = policy.generate([prompts[i] for i in free], adapter, sample,
+                                        cfg.max_new_tokens, cfg.temperature)
+            outputs.update(zip(free, generated))
+        forced = {}
+        for i in active:
+            episode = episodes[i]
+            turn, agent = episode.turn, episode.current
+            step = episode.act(policy.decode(outputs[i]))
+            made[i].append(Decision(prompts[i], outputs[i], meta={
+                "case": episode.case.case_id, "turn": turn, "agent": agent,
+                "valid": step.valid, "action": step.action["action"]}))
+
+
+def lead_rewards(policy: Policy, episodes: list[Episode], cfg: Config) -> list[float]:
+    """The fixed lead (adapter off, greedy) reads each board; an independent check
+    scores its answer."""
+    prompts = [policy.encode(e.lead_prompt()) for e in episodes]
+    outputs = policy.generate(prompts, adapter=False, sample=False, max_new_tokens=cfg.lead_max_new_tokens)
+    return [e.score(policy.decode(o)) for e, o in zip(episodes, outputs)]
+
+
+# ---------- credit ----------
+
+def collect_team(policy: Policy, cases: list[Case], cfg: Config, rng: random.Random):
+    """Team credit: several episodes per case; each decision gets its episode's reward
+    minus the mean reward of that case's episodes."""
+    episodes = [Episode(c, rng.randrange(1 << 30)) for c in cases for _ in range(cfg.group_size)]
+    made = advance(policy, episodes, cfg, sample=True)
+    rewards = lead_rewards(policy, episodes, cfg)
+    decisions = []
+    for g in range(len(cases)):
+        block = range(g * cfg.group_size, (g + 1) * cfg.group_size)
+        mean = sum(rewards[i] for i in block) / cfg.group_size
+        for i in block:
+            for d in made[i]:
+                d.advantage = rewards[i] - mean
+                decisions.append(d)
+    stats = {"episodes": len(episodes), "reward": sum(rewards) / len(rewards),
+             "branches": 0, **_action_stats([d for m in made for d in m])}
+    return decisions, stats
+
+
+def collect_counterfactual(policy: Policy, cases: list[Case], cfg: Config, rng: random.Random):
+    """Counterfactual credit by replay from saved decision points.
+
+    For each case: play one base episode, snapshotting the full state before every
+    decision. Pick decision points at random. At each, sample `alternatives` actions
+    from the current policy for the same restored state, and continue each to the end
+    under the current policy. Nothing is deleted from a finished episode: every credited
+    outcome was actually generated from the alternative onward."""
+    # 1. Base episodes, with a snapshot before each decision.
+    bases = [Episode(c, rng.randrange(1 << 30)) for c in cases]
+    snapshots: list[list[Episode]] = [[] for _ in bases]
+    base_made: list[list[Decision]] = [[] for _ in bases]
+    while not all(e.done for e in bases):
+        for i, e in enumerate(bases):
+            if not e.done:
+                snapshots[i].append(e.fork())
+        step = advance_one(policy, bases, cfg)
+        for i, d in step.items():
+            base_made[i].append(d)
+    base_rewards = lead_rewards(policy, bases, cfg)
+
+    # 2. Branches: one per (case, decision point, alternative, continuation).
+    branches, origin = [], []
+    for i, snaps in enumerate(snapshots):
+        for point in rng.sample(range(len(snaps)), min(cfg.decision_points, len(snaps))):
+            for alt in range(cfg.alternatives):
+                branches.append(snaps[point].fork())
+                origin.append((i, point, alt))
+    # Sample the alternative actions: one generation per branch from its restored state.
+    first = advance_one(policy, branches, cfg)
+    # Continuations share the alternative's action; each gets its own copy of the state after it.
+    runs, run_origin = [], []
+    for b, branch in enumerate(branches):
+        for _ in range(cfg.continuations):
+            runs.append(branch.fork() if cfg.continuations > 1 else branch)
+            run_origin.append(b)
+    advance(policy, runs, cfg, sample=True)
+    run_rewards = lead_rewards(policy, runs, cfg)
+
+    value = [0.0] * len(branches)
+    for b, r in zip(run_origin, run_rewards):
+        value[b] += r / cfg.continuations
+
+    # 3. Leave-one-out advantage among the alternatives at the same decision point.
+    decisions = []
+    groups: dict[tuple[int, int], list[int]] = {}
+    for b, (i, point, _) in enumerate(origin):
+        groups.setdefault((i, point), []).append(b)
+    for members in groups.values():
+        for b in members:
+            others = [value[o] for o in members if o != b]
+            d = first[b]
+            d.advantage = value[b] - sum(others) / len(others)
+            d.meta["value"] = value[b]
+            decisions.append(d)
+    played = [d for m in base_made for d in m] + list(first.values())
+    stats = {"episodes": len(bases), "reward": sum(base_rewards) / len(base_rewards),
+             "branches": len(runs), "branch_reward": sum(run_rewards) / len(run_rewards),
+             **_action_stats(played)}
+    return decisions, stats
+
+
+def advance_one(policy: Policy, episodes: list[Episode], cfg: Config) -> dict[int, Decision]:
+    """One sampled turn for every unfinished episode. Returns index -> decision."""
+    active = [i for i, e in enumerate(episodes) if not e.done]
+    prompts = [policy.encode(episodes[i].observe()) for i in active]
+    outputs = policy.generate(prompts, True, True, cfg.max_new_tokens, cfg.temperature)
+    made = {}
+    for i, prompt, output in zip(active, prompts, outputs):
+        episode = episodes[i]
+        turn, agent = episode.turn, episode.current
+        step = episode.act(policy.decode(output))
+        made[i] = Decision(prompt, output, meta={"case": episode.case.case_id, "turn": turn, "agent": agent,
+                                                 "valid": step.valid, "action": step.action["action"]})
+    return made
+
+
+def _action_stats(decisions: list[Decision]) -> dict:
+    mix = Counter(d.meta["action"] for d in decisions)
+    return {"decisions": len(decisions),
+            "valid_rate": sum(d.meta["valid"] for d in decisions) / max(1, len(decisions)),
+            "action_mix": dict(mix)}
+
+
+# ---------- one optimizer step ----------
+
+def update(policy: Policy, optimizer, decisions: list[Decision], cfg: Config) -> dict:
+    """One optimizer step on a batch of decisions. Decisions with zero advantage carry
+    no gradient and are skipped."""
+    used = [d for d in decisions if abs(d.advantage) > 1e-9]
+    if not used:
+        return {"trained_decisions": 0, "trained_tokens": 0, "loss": 0.0, "grad_norm": 0.0}
+    optimizer.zero_grad(set_to_none=True)
+    total = 0.0
+    for start in range(0, len(used), cfg.micro_batch):
+        batch = used[start : start + cfg.micro_batch]
+        loss = policy.loss(batch) * (len(batch) / len(used))
+        loss.backward()
+        total += float(loss)
+    grad_norm = float(torch.nn.utils.clip_grad_norm_(policy.trainable(), cfg.grad_clip))
+    optimizer.step()
+    return {"trained_decisions": len(used), "trained_tokens": sum(len(d.output_ids) for d in used),
+            "loss": total, "grad_norm": grad_norm}
+
+
+# ---------- evaluation and preparation, all with explicit weights ----------
+
+def annotate(policy: Policy, cases: list[Case]) -> tuple[list[Case], dict]:
+    """Frozen reader notes for every item, written by the base model (adapter off)."""
+    jobs, prompts = [], []
+    for ci, case in enumerate(cases):
+        causes = "\n".join(f"H{i + 1}: {t}" for i, t in enumerate(case.causes))
+        for ai, held in enumerate(case.holdings):
+            for ii, item in enumerate(held):
+                user = f"{case.situation}\n\nCandidate causes (exactly one is true):\n{causes}\n\nEvidence:\n{item.text}"
+                jobs.append((ci, ai, ii))
+                prompts.append(policy.encode([{"role": "system", "content": READER_SYSTEM},
+                                              {"role": "user", "content": user}]))
+    outputs = policy.generate(prompts, adapter=False, sample=False, max_new_tokens=110)
+    grid = [[list(held) for held in case.holdings] for case in cases]
+    malformed = match = 0
+    for (ci, ai, ii), out in zip(jobs, outputs):
+        item = grid[ci][ai][ii]
+        note, ruled, ok = parse_note(policy.decode(out), len(cases[ci].causes))
+        malformed += not ok
+        match += set(ruled) == set(item.rules_out)
+        grid[ci][ai][ii] = replace(item, note=note or item.text, note_rules_out=ruled,
+                                   note_source="model:base")
+    done = [replace(c, holdings=tuple(tuple(h) for h in grid[ci])) for ci, c in enumerate(cases)]
+    return done, {"items": len(jobs), "malformed_notes": malformed,
+                  "note_matches_simulator": match / max(1, len(jobs))}
+
+
+def evaluate(policy: Policy, cases: list[Case], cfg: Config, adapter: bool, kind: str = "team") -> dict:
+    """Greedy evaluation of one condition on a list of cases. `adapter` says whose
+    weights act as investigators; the lead is always the base model."""
+    if kind == "full_evidence":
+        prompts = [policy.encode(full_evidence_prompt(c)) for c in cases]
+        outputs = policy.generate(prompts, adapter=False, sample=False, max_new_tokens=cfg.lead_max_new_tokens)
+        scores = [Episode(c, 0).score(policy.decode(o)) for c, o in zip(cases, outputs)]
+        return {"n": len(cases), "accuracy": sum(scores) / len(scores)}
+    episodes = [Episode(c, 0) for c in cases]
+    if kind == "team":
+        made = advance(policy, episodes, cfg, sample=False, adapter=adapter)
+        stats = _action_stats([d for m in made for d in m])
+    else:
+        scripted = {"note_rule": note_rule_policy, "oracle": oracle_policy,
+                    "none": lambda messages, e: '{"action": "pass"}'}[kind]
+        for e in episodes:
+            while not e.done:
+                e.act(scripted(e.observe(), e))
+        stats = {}
+    rewards = lead_rewards(policy, episodes, cfg)
+    closed = [r for r, e in zip(rewards, episodes) if not e.case.open]
+    return {"n": len(cases), "accuracy": sum(rewards) / len(rewards),
+            "accuracy_closed_cases": sum(closed) / len(closed) if closed else None,
+            "reference_value_of_posts": sum(e.reference_value() for e in episodes) / len(episodes),
+            "posts_per_episode": sum(len(e.board) for e in episodes) / len(episodes), **stats}
+
+
+def evaluate_pair(policy, familiar, redistributed, cfg, adapter, kind="team") -> dict:
+    return {"familiar": evaluate(policy, familiar, cfg, adapter, kind),
+            "redistributed": evaluate(policy, redistributed, cfg, adapter, kind)}
+
+
+# ---------- the run ----------
+
+def train(cfg: Config, policy: Policy | None = None) -> dict:
+    out = Path(cfg.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "config.json").write_text(json.dumps(asdict(cfg), indent=2))
+    started = time.time()
+    rng = random.Random(cfg.seed)
+    torch.manual_seed(cfg.seed)
+    if policy is None:
+        policy = Policy.load(cfg.model, lora=dict(r=cfg.lora_r, lora_alpha=cfg.lora_alpha,
+                                                  lora_dropout=cfg.lora_dropout,
+                                                  target_modules=cfg.target_modules),
+                             gen_batch=cfg.gen_batch, max_prompt_tokens=cfg.max_prompt_tokens)
+    log = (out / "log.jsonl").open("a")
+
+    def emit(record: dict) -> None:
+        record["elapsed_s"] = round(time.time() - started, 1)
+        log.write(json.dumps(record) + "\n")
+        log.flush()
+
+    # Data: fresh cases per split, reader notes from the frozen base model, then the
+    # redistributed twins of the validation and test cases.
+    report: dict = {"config": asdict(cfg)}
+    data = {}
+    for split, count in (("train", cfg.train_cases), ("val", cfg.val_cases), ("test", cfg.test_cases)):
+        cases, note_stats = annotate(policy, build_split(split, count, cfg.n_agents, cfg.seed))
+        data[split] = cases
+        save_cases(cases, out / f"cases-{split}.jsonl")
+        emit({"event": "annotated", "split": split, **note_stats})
+        report[f"notes_{split}"] = note_stats
+    twins = {s: paired_redistribution(data[s], cfg.seed) for s in ("val", "test")}
+
+    # Baselines before any training, under the same settings used later.
+    base = {"full_evidence": evaluate(policy, data["val"], cfg, False, "full_evidence")}
+    for kind in ("none", "note_rule", "oracle"):
+        base[kind] = evaluate_pair(policy, data["val"], twins["val"], cfg, False, kind)
+    base["team_base_model"] = evaluate_pair(policy, data["val"], twins["val"], cfg, adapter=False)
+    report["baselines_val"] = base
+    emit({"event": "baselines", **base})
+    report["setup_seconds"] = round(time.time() - started, 1)
+    policy.generated_tokens = policy.prompt_tokens = 0  # count training compute from here
+
+    optimizer = torch.optim.AdamW(policy.trainable(), lr=cfg.lr, weight_decay=0.0)
+    fingerprints = [policy.adapter_fingerprint()]
+    collect = collect_team if cfg.credit == "team" else collect_counterfactual
+    train_started = time.time()
+    best = (-1.0, None)
+    step = 0
+    stop = "steps"
+    for step in range(1, cfg.steps + 1):
+        t0 = time.time()
+        cases = rng.sample(data["train"], cfg.cases_per_step)
+        decisions, stats = collect(policy, cases, cfg, rng)
+        t1 = time.time()
+        opt = update(policy, optimizer, decisions, cfg)
+        emit({"event": "step", "step": step, **stats, **opt,
+              "rollout_s": round(t1 - t0, 2), "optimizer_s": round(time.time() - t1, 2),
+              "generated_tokens": policy.generated_tokens, "prompt_tokens": policy.prompt_tokens,
+              "gpu_mem_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2) if torch.cuda.is_available() else 0})
+        if step % cfg.eval_every == 0 or step == cfg.steps:
+            val = evaluate_pair(policy, data["val"], twins["val"], cfg, adapter=True)
+            emit({"event": "eval", "step": step, **val})
+            score = (val["familiar"]["accuracy"] + val["redistributed"]["accuracy"]) / 2
+            if score > best[0]:
+                best = (score, step)
+                fp = policy.save(out / "adapter-best")
+                (out / "adapter-best" / "provenance.json").write_text(json.dumps(
+                    {"step": step, "fingerprint": fp, "val": val, "config": asdict(cfg)}, indent=2))
+        if step % cfg.save_every == 0:
+            fingerprints.append(policy.save(out / "adapter-last"))
+        if time.time() - started > cfg.time_limit_s:
+            stop = "time limit"
+            break
+        if cfg.token_budget and policy.generated_tokens + policy.prompt_tokens > cfg.token_budget:
+            stop = "token budget"
+            break
+    fingerprints.append(policy.save(out / "adapter-last"))
+    report.update({
+        "stopped_by": stop, "steps_done": step, "train_seconds": round(time.time() - train_started, 1),
+        "train_generated_tokens": policy.generated_tokens, "train_prompt_tokens": policy.prompt_tokens,
+        "adapter_fingerprint_initial": fingerprints[0], "adapter_fingerprint_final": fingerprints[-1],
+        "adapter_changed": fingerprints[0] != fingerprints[-1],
+        "best_val": {"score": best[0], "step": best[1]},
+        "trainable_parameters": sum(p.numel() for p in policy.trainable()),
+        "total_seconds": round(time.time() - started, 1),
+    })
+    (out / "report.json").write_text(json.dumps(report, indent=2))
+    emit({"event": "done", "stopped_by": stop})
+    log.close()
+    return report
+
+
+def evaluate_run(run_dir, which: str = "adapter-best", policy_factory=None) -> dict:
+    """Held-out test evaluation in a NEW process state: load the base model and the saved
+    adapter from disk, confirm the adapter is the one the run saved, then score the
+    trained adapter and the untrained base model under identical settings."""
+    from .io import load_cases
+
+    run = Path(run_dir)
+    cfg = Config(**json.loads((run / "config.json").read_text()))
+    adapter_dir = run / which
+    if policy_factory is None:
+        policy = Policy.load(cfg.model, adapter_path=str(adapter_dir), gen_batch=cfg.gen_batch,
+                             max_prompt_tokens=cfg.max_prompt_tokens)
+    else:
+        policy = policy_factory(str(adapter_dir))
+    saved = json.loads((adapter_dir / "provenance.json").read_text()) if (adapter_dir / "provenance.json").exists() else {}
+    fingerprint = policy.adapter_fingerprint()
+    test = load_cases(run / "cases-test.jsonl")
+    twins = paired_redistribution(test, cfg.seed)
+    result = {
+        "run": str(run), "adapter": which, "adapter_fingerprint_loaded": fingerprint,
+        "adapter_fingerprint_saved": saved.get("fingerprint"),
+        "fingerprint_matches": saved.get("fingerprint") in (None, fingerprint) and saved.get("fingerprint") is not None,
+        "selected_at_step": saved.get("step"),
+        "test_cases": len(test),
+        "full_evidence_base": evaluate(policy, test, cfg, False, "full_evidence"),
+        "team_trained_adapter": evaluate_pair(policy, test, twins, cfg, adapter=True),
+        "team_base_model": evaluate_pair(policy, test, twins, cfg, adapter=False),
+        "note_rule": evaluate_pair(policy, test, twins, cfg, False, "note_rule"),
+        "oracle_reference": evaluate_pair(policy, test, twins, cfg, False, "oracle"),
+        "none": evaluate_pair(policy, test, twins, cfg, False, "none"),
+    }
+    (run / f"eval-test-{which}.json").write_text(json.dumps(result, indent=2))
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", help="train from a config file")
+    parser.add_argument("--evaluate", help="evaluate a finished run directory on its held-out test cases")
+    parser.add_argument("--adapter", default="adapter-best")
+    args = parser.parse_args()
+    if args.evaluate:
+        print(json.dumps(evaluate_run(args.evaluate, args.adapter), indent=2))
+    else:
+        cfg = Config(**json.loads(Path(args.config).read_text()))
+        print(json.dumps(train(cfg), indent=2))
+
+
+if __name__ == "__main__":
+    main()
