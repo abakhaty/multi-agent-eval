@@ -1,0 +1,281 @@
+
+=== identity ===
+ec2-user
+ip-172-31-36-164.us-east-2.compute.internal
+Linux 6.18.62-127.181.amzn2023.x86_64
+Amazon Linux 2023.12.20261127
+2026-11-30T19:19:12Z
+ 19:19:12 up 1 day, 18:38,  0 users,  load average: 0.00, 0.00, 0.00
+
+=== cloud metadata (AWS IMDSv2, if this is EC2) ===
+instance-type: g6e.12xlarge
+placement/region: us-east-2
+placement/availability-zone: us-east-2c
+instance-life-cycle: on-demand
+ami-id: ami-07c7e8b60dec8165c
+
+=== cpu and memory ===
+48
+Model name:                              AMD EPYC 7R13 Processor
+Thread(s) per core:                      2
+Socket(s):                               1
+               total        used        free      shared  buff/cache   available
+Mem:           372Gi       732Mi       371Gi       0.0Ki       450Mi       369Gi
+Swap:             0B          0B          0B
+
+=== gpus ===
+bash: line 14: nvidia-smi: command not found
+nvidia-smi not available
+
+=== gpu processes ===
+bash: line 15: nvidia-smi: command not found
+
+=== cuda ===
+
+=== disks ===
+Filesystem       Type      Size  Used Avail Use% Mounted on
+efivarfs         efivarfs  128K  2.7K  121K   3% /sys/firmware/efi/efivars
+/dev/nvme0n1p1   xfs        30G  1.9G   29G   7% /
+/dev/nvme0n1p128 vfat       10M  1.3M  8.7M  13% /boot/efi
+NAME           SIZE TYPE MOUNTPOINT MODEL
+nvme0n1         30G disk            Amazon Elastic Block Store
+├─nvme0n1p1     30G part /          
+├─nvme0n1p127    1M part            
+└─nvme0n1p128   10M part /boot/efi  
+nvme1n1        1.7T disk            Amazon EC2 NVMe Instance Storage
+nvme2n1        1.7T disk            Amazon EC2 NVMe Instance Storage
+
+=== python ===
+Python 3.9.25
+torch not importable (ModuleNotFoundError)
+transformers not importable (ModuleNotFoundError)
+peft not importable (ModuleNotFoundError)
+trl not importable (ModuleNotFoundError)
+vllm not importable (ModuleNotFoundError)
+accelerate not importable (ModuleNotFoundError)
+datasets not importable (ModuleNotFoundError)
+
+=== tooling ===
+conda: absent
+mamba: absent
+uv: absent
+docker: absent
+tmux: absent
+screen: /usr/bin/screen
+git: absent
+git-lfs: absent
+
+=== sessions and long-running work ===
+bash: line 32: tmux: command not found
+No Sockets found in /run/screen/S-ec2-user.
+
+    PID USER         ELAPSED %CPU %MEM COMMAND
+      1 root      1-18:38:50  0.0  0.0 /usr/lib/systemd/systemd --switched-root --system --deserialize=32
+      2 root      1-18:38:50  0.0  0.0 [kthreadd]
+      3 root      1-18:38:50  0.0  0.0 [pool_workqueue_release]
+      4 root      1-18:38:50  0.0  0.0 [kworker/R-rcu_gp]
+      5 root      1-18:38:50  0.0  0.0 [kworker/R-sync_wq]
+      6 root      1-18:38:50  0.0  0.0 [kworker/R-kvfree_rcu_reclaim]
+      7 root      1-18:38:50  0.0  0.0 [kworker/R-slub_flushwq]
+      8 root      1-18:38:50  0.0  0.0 [kworker/R-netns]
+     10 root      1-18:38:50  0.0  0.0 [kworker/0:0H-events_highpri]
+     12 root      1-18:38:50  0.0  0.0 [kworker/u192:0-efi_rts_wq]
+     13 root      1-18:38:50  0.0  0.0 [kworker/R-mm_percpu_wq]
+
+=== home directory ===
+total 12
+drwx------. 3 ec2-user ec2-user  74 Nov 29 00:40 .
+drwxr-xr-x. 3 root     root      22 Nov 29 00:40 ..
+-rw-r--r--. 1 ec2-user ec2-user  18 Jan 28  2023 .bash_logout
+-rw-r--r--. 1 ec2-user ec2-user 141 Jan 28  2023 .bash_profile
+-rw-r--r--. 1 ec2-user ec2-user 492 Jan 28  2023 .bashrc
+drwx------. 2 ec2-user ec2-user  29 Nov 29 00:40 .ssh
+
+=== model caches ===
+
+=== network ===
+huggingface.co 200
+github.com 200
+pypi.org 200
+
+=== end of inventory ===
+
+
+##### Extras collected as root via SSM (read-only) #####
+
+=== nvidia-smi (full table) ===
+bash: line 3: nvidia-smi: command not found
+nvidia-smi not available
+
+=== gpu hardware seen by the kernel (lspci / sysfs) ===
+00:01.3 Non-VGA unclassified device [0000]: Intel Corporation 82371AB/EB/MB PIIX4 ACPI [8086:7113] (rev 08)
+00:03.0 VGA compatible controller [0300]: Amazon.com, Inc. Device [1d0f:1111]
+38:00.0 3D controller [0302]: NVIDIA Corporation AD102GL [L40S] [10de:26b9] (rev a1)
+3a:00.0 3D controller [0302]: NVIDIA Corporation AD102GL [L40S] [10de:26b9] (rev a1)
+3c:00.0 3D controller [0302]: NVIDIA Corporation AD102GL [L40S] [10de:26b9] (rev a1)
+3d:00.0 PCI bridge [0604]: Amazon.com, Inc. Device [1d0f:0200]
+3e:00.0 3D controller [0302]: NVIDIA Corporation AD102GL [L40S] [10de:26b9] (rev a1)
+
+=== nvidia kernel modules / driver packages ===
+no nvidia/nouveau module loaded
+ls: cannot access '/proc/driver/nvidia': No such file or directory
+libgcc-14.2.1-7.amzn2023.0.3.x86_64
+
+=== df -h ===
+Filesystem        Size  Used Avail Use% Mounted on
+devtmpfs          4.0M     0  4.0M   0% /dev
+tmpfs             187G     0  187G   0% /dev/shm
+tmpfs              75G  900K   75G   1% /run
+efivarfs          128K  2.7K  121K   3% /sys/firmware/efi/efivars
+/dev/nvme0n1p1     30G  1.9G   29G   7% /
+tmpfs             187G  4.0K  187G   1% /tmp
+/dev/nvme0n1p128   10M  1.3M  8.7M  13% /boot/efi
+
+=== lsblk ===
+NAME           SIZE TYPE FSTYPE MOUNTPOINT MODEL                            SERIAL
+nvme0n1         30G disk                   Amazon Elastic Block Store       vol0bba732715318838a
+├─nvme0n1p1     30G part xfs    /                                           
+├─nvme0n1p127    1M part                                                    
+└─nvme0n1p128   10M part vfat   /boot/efi                                   
+nvme1n1        1.7T disk                   Amazon EC2 NVMe Instance Storage AWS22917441923333C72
+nvme2n1        1.7T disk                   Amazon EC2 NVMe Instance Storage AWS1B62BCF440DA3D80A
+
+=== root device ===
+/dev/nvme0n1p1 xfs    29.9G
+Amazon Elastic Block Store              
+
+=== instance store state ===
+no filesystem signature on nvme1n1/nvme2n1 (unformatted)
+nvme1n1/nvme2n1 not mounted
+#
+UUID=c4cac9c1-ce9a-4453-9a55-66cfa26dbced     /           xfs    defaults,noatime  1   1
+UUID=2AB8-1023        /boot/efi       vfat    defaults,noatime,uid=0,gid=0,umask=0077,shortname=winnt,x-systemd.automount 0 2
+
+=== ls -la /opt /data /mnt /scratch ===
+ls: cannot access '/data': No such file or directory
+ls: cannot access '/scratch': No such file or directory
+/mnt:
+total 0
+drwxr-xr-x.  2 root root   6 Jan 30  2023 .
+dr-xr-xr-x. 18 root root 237 Nov 27 04:13 ..
+
+/opt:
+total 0
+drwxr-xr-x.  3 root root  17 Nov 27 04:14 .
+dr-xr-xr-x. 18 root root 237 Nov 27 04:13 ..
+drwxr-xr-x.  4 root root  33 Nov 27 04:14 aws
+
+=== home contents (all users) ===
+/home:
+total 0
+drwxr-xr-x.  3 root     root      22 Nov 29 00:40 .
+dr-xr-xr-x. 18 root     root     237 Nov 27 04:13 ..
+drwx------.  3 ec2-user ec2-user  74 Nov 29 00:40 ec2-user
+
+/home/ec2-user:
+total 12
+drwx------. 3 ec2-user ec2-user  74 Nov 29 00:40 .
+drwxr-xr-x. 3 root     root      22 Nov 29 00:40 ..
+-rw-r--r--. 1 ec2-user ec2-user  18 Jan 28  2023 .bash_logout
+-rw-r--r--. 1 ec2-user ec2-user 141 Jan 28  2023 .bash_profile
+-rw-r--r--. 1 ec2-user ec2-user 492 Jan 28  2023 .bashrc
+drwx------. 2 ec2-user ec2-user  29 Nov 29 00:40 .ssh
+
+/home/ec2-user/.ssh:
+total 4
+drwx------. 2 ec2-user ec2-user  29 Nov 29 00:40 .
+drwx------. 3 ec2-user ec2-user  74 Nov 29 00:40 ..
+16K	/home/ec2-user
+24K	/root
+
+=== python ===
+3.9.25 (main, Oct 19 2026, 00:00:00) 
+[GCC 11.5.0 20240719 (Red Hat 11.5.0-5)]
+/usr/bin/python3
+/usr/bin/python3.9
+/usr/bin/python3: No module named pip
+
+=== conda ===
+conda absent
+ls: cannot access '/opt/conda/envs': No such file or directory
+
+=== tmux / screen sessions (all users) ===
+ls: cannot access '/tmp/tmux-*': No such file or directory
+total 0
+drwxrwxr-x.  3 root     screen    60 Nov 30 19:19 .
+drwxr-xr-x. 28 root     root     840 Nov 29 00:40 ..
+drwx------.  2 ec2-user ec2-user  40 Nov 30 19:19 S-ec2-user
+no tmux/screen processes
+
+=== top 15 by CPU ===
+    PID USER         ELAPSED %CPU %MEM   RSS COMMAND
+  89427 root           00:01  5.0  0.0 24988 /usr/bin/ssm-document-worker f9d7fbbf-96ca-4d99-a012-675e415f8d95
+  89453 root           00:01  1.0  0.0  3600 bash
+      1 root      1-18:39:12  0.0  0.0 17840 /usr/lib/systemd/systemd --switched-root --system --deserialize=32
+      2 root      1-18:39:12  0.0  0.0     0 [kthreadd]
+      3 root      1-18:39:12  0.0  0.0     0 [pool_workqueue_release]
+      4 root      1-18:39:12  0.0  0.0     0 [kworker/R-rcu_gp]
+      5 root      1-18:39:12  0.0  0.0     0 [kworker/R-sync_wq]
+      6 root      1-18:39:12  0.0  0.0     0 [kworker/R-kvfree_rcu_reclaim]
+      7 root      1-18:39:12  0.0  0.0     0 [kworker/R-slub_flushwq]
+      8 root      1-18:39:12  0.0  0.0     0 [kworker/R-netns]
+     10 root      1-18:39:12  0.0  0.0     0 [kworker/0:0H-events_highpri]
+     12 root      1-18:39:12  0.0  0.0     0 [kworker/u192:0-efi_rts_wq]
+     13 root      1-18:39:12  0.0  0.0     0 [kworker/R-mm_percpu_wq]
+     14 root      1-18:39:12  0.0  0.0     0 [ksoftirqd/0]
+     15 root      1-18:39:12  0.0  0.0     0 [rcu_preempt]
+
+=== top 15 by memory ===
+    PID USER         ELAPSED %CPU %MEM   RSS COMMAND
+   5931 root      1-18:39:09  0.0  0.0 47688 /usr/lib/systemd/systemd-journald
+  41524 root      1-01:37:20  0.0  0.0 33780 /usr/bin/ssm-agent-worker
+  89427 root           00:01  5.0  0.0 24988 /usr/bin/ssm-document-worker f9d7fbbf-96ca-4d99-a012-675e415f8d95
+  10762 root      1-18:39:05  0.0  0.0 20836 /usr/bin/amazon-ssm-agent
+      1 root      1-18:39:12  0.0  0.0 17840 /usr/lib/systemd/systemd --switched-root --system --deserialize=32
+   5985 systemd+  1-18:39:09  0.0  0.0 15764 /usr/lib/systemd/systemd-resolved
+   5978 root      1-18:39:09  0.0  0.0 11672 /usr/lib/systemd/systemd-udevd
+  10511 root      1-18:39:08  0.0  0.0 10892 /usr/lib/systemd/systemd-logind
+  10516 systemd+  1-18:39:08  0.0  0.0 10440 /usr/lib/systemd/systemd-networkd
+  10510 root      1-18:39:08  0.0  0.0  8504 /usr/lib/systemd/systemd-homed
+  89240 root           00:22  0.0  0.0  7924 systemd-userwork: waiting...
+  89242 root           00:22  0.0  0.0  7488 systemd-userwork: waiting...
+  89241 root           00:22  0.0  0.0  7628 systemd-userwork: waiting...
+  89239 root           00:22  0.0  0.0  7184 /usr/lib/systemd/systemd-userdbd
+  10503 root      1-18:39:08  0.0  0.0  7356 /usr/bin/systemd-inhibit --what=handle-suspend-key:handle-hibernate-key --who=ec2-hibinit-agent --why=acpid-sleep-handler --mode=block /usr/sbin/acpid -f
+
+=== top 15 by GPU memory ===
+bash: line 17: nvidia-smi: command not found
+
+=== logged-in users / recent logins ===
+reboot   system boot  6.18.62-127.181. Sun Nov 29 00:40   still running
+
+wtmp begins Sun Nov 29 00:40:24 2026
+
+=== os / kernel / toolchain ===
+NAME="Amazon Linux"
+VERSION="2023"
+ID="amzn"
+ID_LIKE="fedora"
+6.18.62-127.181.amzn2023.x86_64
+gcc: absent
+make: absent
+dnf: /usr/bin/dnf
+curl: /usr/bin/curl
+wget: /usr/bin/wget
+tar: /usr/bin/tar
+sudo: /usr/bin/sudo
+
+=== imds extras ===
+instance-type: g6e.12xlarge
+instance-life-cycle: on-demand
+placement/availability-zone: us-east-2c
+ami-id: ami-07c7e8b60dec8165c
+block-device-mapping/: ami root
+
+=== network (extra) ===
+https://download.pytorch.org 403
+https://developer.download.nvidia.com 404
+https://files.pythonhosted.org 404
+https://cdn-lfs.huggingface.co 000
+
+=== end of extras ===
