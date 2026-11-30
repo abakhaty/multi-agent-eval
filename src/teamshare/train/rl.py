@@ -488,13 +488,67 @@ def evaluate_run(run_dir, which: str = "adapter-best", policy_factory=None) -> d
     return result
 
 
+def evaluate_structural(run_dir, which: str = "adapter-best", per_suite: int = 60, team4: int = 30,
+                        seed: int = 2026, policy_factory=None) -> dict:
+    """FOLLOW-UP EVALUATION, added 2026-11-30 after review; not part of the pilot as
+    first configured. Scores a saved adapter and the untrained base model on suites that
+    separate three things the pilot's own test set mixes or omits:
+
+      familiar           the training structures, fresh cases, training cause types
+      familiar-new-types the training structures with held-out cause types
+      triple, no-pair, conflict, dual   structures never seen in training (structures.py),
+                         with training cause types, so a failure is about structure
+      four-investigators the training generator at twice the team size
+
+    Every suite is also run on redistributed evidence. Cases use a seed disjoint from
+    training, validation and test. Reader notes come from the frozen base model."""
+    from .structures import STRUCTURES, build_structural
+
+    run = Path(run_dir)
+    cfg = Config(**json.loads((run / "config.json").read_text()))
+    adapter_dir = run / which
+    policy = (policy_factory(str(adapter_dir)) if policy_factory else
+              Policy.load(cfg.model, adapter_path=str(adapter_dir), gen_batch=cfg.gen_batch,
+                          max_prompt_tokens=cfg.max_prompt_tokens))
+    suites: dict[str, list[Case]] = {
+        "familiar": build_split("train", per_suite, 2, seed),
+        "familiar-new-types": build_split("test", per_suite, 2, seed),
+        **{name: build_structural(name, per_suite, seed) for name in STRUCTURES},
+        "four-investigators": build_split("train", team4, 4, seed),
+    }
+    result: dict = {"run": str(run), "adapter": which, "seed": seed,
+                    "adapter_fingerprint_loaded": policy.adapter_fingerprint(),
+                    "label": "follow-up evaluation, added 2026-11-30", "suites": {}}
+    kept: list[dict] = []
+    for name, raw in suites.items():
+        cases, notes = annotate(policy, raw)
+        twins = paired_redistribution(cases, seed)
+        save_cases(cases, run / f"cases-structural-{name}.jsonl")
+        result["suites"][name] = {
+            "cases": len(cases), "notes": notes,
+            "full_evidence_base": evaluate(policy, cases, cfg, False, "full_evidence", kept, f"{name}/full_evidence_base"),
+            "team_trained_adapter": evaluate_pair(policy, cases, twins, cfg, True, "team", kept, f"{name}/team_trained_adapter"),
+            "team_base_model": evaluate_pair(policy, cases, twins, cfg, False, "team", kept, f"{name}/team_base_model"),
+            "note_rule": evaluate_pair(policy, cases, twins, cfg, False, "note_rule", kept, f"{name}/note_rule"),
+            "oracle_reference": evaluate_pair(policy, cases, twins, cfg, False, "oracle", kept, f"{name}/oracle_reference"),
+        }
+    (run / f"eval-structural-{which}.json").write_text(json.dumps(result, indent=2))
+    with (run / f"episodes-structural-{which}.jsonl").open("w") as handle:
+        for row in kept:
+            handle.write(json.dumps(row) + "\n")
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--evaluate-structural", help="follow-up: held-out structures on a finished run")
     parser.add_argument("--config", help="train from a config file")
     parser.add_argument("--evaluate", help="evaluate a finished run directory on its held-out test cases")
     parser.add_argument("--adapter", default="adapter-best")
     args = parser.parse_args()
-    if args.evaluate:
+    if args.evaluate_structural:
+        print(json.dumps(evaluate_structural(args.evaluate_structural, args.adapter), indent=2))
+    elif args.evaluate:
         print(json.dumps(evaluate_run(args.evaluate, args.adapter), indent=2))
     else:
         cfg = Config(**json.loads(Path(args.config).read_text()))

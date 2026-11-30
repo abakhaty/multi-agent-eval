@@ -118,11 +118,27 @@ fingerprint against the one recorded at save time, and scores 150 held-out cases
 familiar and redistributed allocations, for the trained adapter and for the untrained
 base model under identical settings.
 
+## Stage 5b. Follow-up: held-out structures (about 40 minutes; added 2026-11-30)
+
+**This stage was added after an external review, and is not part of the pilot as first
+configured.** Its outputs are separate files and must be reported under their own
+heading. Run it only if at least 75 minutes remain before the hard stop.
+
+`venv/bin/python -m teamshare.train.rl --evaluate-structural
+/home/ec2-user/hop/runs/pilot-team-s0` in a new process. It scores the saved adapter
+and the untrained base model on: the training structures with fresh cases; the same
+with held-out cause types; four logical structures never seen in training; and teams of
+four. Each also on redistributed evidence. It writes `eval-structural-adapter-best.json`,
+`episodes-structural-adapter-best.jsonl` and `cases-structural-*.jsonl`.
+
 ## Stage 6. Save, stop, report
 
 1. Copy into the repository under `runs/train/<run>/` for smoke, preflight and pilot:
-   `config.json`, `report.json`, `log.jsonl`, `eval-test-*.json`, `cases-val.jsonl`,
-   `cases-test.jsonl`. Adapters stay on the host; record each adapter directory's path,
+   `config.json`, `report.json`, `log.jsonl`, `eval-test-*.json`, `episodes-test-*.jsonl`,
+   `cases-val.jsonl`, `cases-test.jsonl`, and, if Stage 5b ran, `eval-structural-*.json`,
+   `episodes-structural-*.jsonl` and `cases-structural-*.jsonl`. Compress large files
+   for transfer and check their sha256 after. Record the commit hash of the code on the
+   host (`git rev-parse HEAD` in the repo, or the archive's sha256). Adapters stay on the host; record each adapter directory's path,
    size and the sha256 of `adapter_model.safetensors` in `runs/train/host/sitting-1.md`.
 2. Stop every process this sitting started. Confirm with `nvidia-smi` and `tmux ls`.
 3. **Stop the instance:** `python train/remote/ec2.py stop`, and confirm the state is
@@ -132,7 +148,7 @@ base model under identical settings.
    report: the instance is then still billing.
 4. Commit and push. No secrets in the repository.
 5. Report to the design session (session_015QeWJdQWXNPrG84sEZHD9a) and tell the owner
-   in this session: every gate's value and outcome, the pilot's stop reason and steps
+   in this session: the commit of the code that ran, every gate's value and outcome, the pilot's stop reason and steps
    completed, validation accuracy at each evaluation, the held-out results, throughput,
    peak memory, wall-clock minutes per stage, instance type and minutes used, and
    whether the instance is confirmed stopped. Report numbers; leave interpretation to the

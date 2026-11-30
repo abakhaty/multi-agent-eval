@@ -18,6 +18,8 @@ from dataclasses import dataclass, replace
 from . import bank
 
 ELIMINATOR, PAIR, HUNCH, NEUTRAL = "eliminator", "pair", "hunch", "neutral"
+# Used only by held-out structures (structures.py), never by the training generator:
+MISLEADING, RESOLVER = "misleading", "resolver"
 
 
 @dataclass(frozen=True)
@@ -59,6 +61,9 @@ class Case:
     # Open case: one false cause has no refuting evidence anywhere, so eliminations
     # leave two causes and only suggestions bear on the choice between them.
     open: bool = False
+    # Logical structure label, fixed before any text is chosen. The training generator
+    # produces "pair+doubles" (closed) and "pair+doubles-open"; structures.py adds others.
+    structure: str = "pair+doubles"
 
     @property
     def n_agents(self) -> int:
@@ -77,7 +82,10 @@ def remaining(case: Case, delivered: list[Item]) -> set[int]:
     """Causes not ruled out by a set of delivered items, read with simulator truth."""
     out: set[int] = set()
     halves: dict[int, int] = {}
+    resolved = {item.pair for item in delivered if item.kind == RESOLVER}
     for item in delivered:
+        if item.kind == MISLEADING and item.pair in resolved:
+            continue  # discredited by its resolver, which was also delivered
         out |= item.rules_out
         if item.kind == PAIR:
             halves[item.pair] = halves.get(item.pair, 0) + 1
@@ -263,6 +271,7 @@ def generate_case(
             hunch_reliability=hunch_reliability,
             split=split,
             open=is_open,
+            structure="pair+doubles-open" if is_open else "pair+doubles",
         )
         if solvable(case):
             return case

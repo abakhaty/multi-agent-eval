@@ -220,6 +220,23 @@ def test_training_run_end_to_end_then_evaluation_from_disk(tmp_path, credit):
             assert replay.board == r["board"]
 
 
+def test_structural_follow_up_evaluation_runs_from_a_saved_adapter(tmp_path):
+    cfg = rl.Config(out=str(tmp_path / "s"), train_cases=3, val_cases=2, test_cases=2, steps=1,
+                    cases_per_step=1, group_size=2, eval_every=1, save_every=1, max_new_tokens=4,
+                    lead_max_new_tokens=3, lr=1e-2)
+    rl.train(cfg, policy=tiny_policy())
+    out = Path(cfg.out)
+    result = rl.evaluate_structural(out, per_suite=2, team4=1,
+                                    policy_factory=lambda path: tiny_policy(adapter_path=path))
+    assert set(result["suites"]) == {"familiar", "familiar-new-types", "triple", "no-pair",
+                                     "conflict", "dual", "four-investigators"}
+    for name, suite in result["suites"].items():
+        assert set(suite["team_trained_adapter"]) == {"familiar", "redistributed"}
+        assert suite["oracle_reference"]["familiar"]["reference_value_of_posts"] == 1.0
+    assert (out / "episodes-structural-adapter-best.jsonl").exists()
+    assert (out / "cases-structural-conflict.jsonl").exists()
+
+
 def test_time_limit_stops_the_run(tmp_path):
     cfg = rl.Config(out=str(tmp_path / "t"), train_cases=3, val_cases=2, test_cases=2, steps=50,
                     cases_per_step=1, group_size=2, eval_every=100, save_every=100, max_new_tokens=3,
