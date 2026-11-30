@@ -49,6 +49,14 @@ random; prompts refused for cases without model-written notes.
 4. ORACLE reference (best sharing with full knowledge), labelled as such.
 5. One agent with all evidence, required for any claim that collaboration helps.
 
+## PLANNED: prompted baseline (added 2026-11-30)
+
+The first study's diagnostic found that four sentences of instruction removed most of
+the sharing gap. A trained adapter is therefore also compared with the untrained model
+given a plain-language rule (`GUIDANCE` in `src/teamshare/train/env.py`, fixed before
+any GPU run, never part of a training prompt). A method counts as having learned
+something a prompt does not provide only if it beats this baseline on held-out cases.
+
 ## PLANNED: training
 
 - Model: Qwen/Qwen3-4B-Instruct-2507 with one LoRA adapter shared by all investigators,

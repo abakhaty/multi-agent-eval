@@ -279,7 +279,7 @@ def annotate(policy: Policy, cases: list[Case]) -> tuple[list[Case], dict]:
 
 
 def evaluate(policy: Policy, cases: list[Case], cfg: Config, adapter: bool, kind: str = "team",
-             keep: list | None = None, label: str = "") -> dict:
+             keep: list | None = None, label: str = "", guidance: str = "") -> dict:
     """Greedy evaluation of one condition on a list of cases. `adapter` says whose
     weights act as investigators; the lead is always the base model. `keep`, if given,
     receives one compact record per episode: every raw output, the board, the lead's
@@ -296,7 +296,7 @@ def evaluate(policy: Policy, cases: list[Case], cfg: Config, adapter: bool, kind
                          "open": c.open, "lead_output": t, "reward": r}
                         for c, t, r in zip(cases, texts, scores))
         return {"n": len(cases), "accuracy": sum(scores) / len(scores)}
-    episodes = [Episode(c, 0) for c in cases]
+    episodes = [Episode(c, 0, guidance=guidance) for c in cases]
     if kind == "team":
         made = advance(policy, episodes, cfg, sample=False, adapter=adapter, role="eval")
         stats = _action_stats([d for m in made for d in m])
@@ -326,9 +326,10 @@ def evaluate(policy: Policy, cases: list[Case], cfg: Config, adapter: bool, kind
             "posts_per_episode": sum(len(e.board) for e in episodes) / len(episodes), **stats}
 
 
-def evaluate_pair(policy, familiar, redistributed, cfg, adapter, kind="team", keep=None, label="") -> dict:
-    return {"familiar": evaluate(policy, familiar, cfg, adapter, kind, keep, label),
-            "redistributed": evaluate(policy, redistributed, cfg, adapter, kind, keep, label)}
+def evaluate_pair(policy, familiar, redistributed, cfg, adapter, kind="team", keep=None, label="",
+                  guidance: str = "") -> dict:
+    return {"familiar": evaluate(policy, familiar, cfg, adapter, kind, keep, label, guidance),
+            "redistributed": evaluate(policy, redistributed, cfg, adapter, kind, keep, label, guidance)}
 
 
 # ---------- the run ----------
@@ -488,6 +489,43 @@ def evaluate_run(run_dir, which: str = "adapter-best", policy_factory=None) -> d
     return result
 
 
+def evaluate_prompted(run_dir, which: str = "adapter-best", policy_factory=None) -> dict:
+    """FOLLOW-UP EVALUATION, added 2026-11-30; not part of the pilot as first configured.
+    The first study's diagnostic found that a few sentences of instruction removed most
+    of the gap between the model's sharing and a rule. So a trained adapter is compared
+    here with the untrained model given that kind of instruction (env.GUIDANCE), on the
+    run's own held-out test cases and their redistributed twins. The same cases under
+    the neutral prompt are in eval-test-<adapter>.json; evaluation is greedy, so the two
+    files are comparable. The guidance was fixed before any GPU run and is never used in
+    training."""
+    from .env import GUIDANCE
+    from .io import load_cases
+
+    run = Path(run_dir)
+    cfg = Config(**json.loads((run / "config.json").read_text()))
+    adapter_dir = run / which
+    policy = (policy_factory(str(adapter_dir)) if policy_factory else
+              Policy.load(cfg.model, adapter_path=str(adapter_dir), gen_batch=cfg.gen_batch,
+                          max_prompt_tokens=cfg.max_prompt_tokens))
+    test = load_cases(run / "cases-test.jsonl")
+    twins = paired_redistribution(test, cfg.seed)
+    kept: list[dict] = []
+    result = {
+        "run": str(run), "adapter": which, "label": "follow-up evaluation, added 2026-11-30",
+        "adapter_fingerprint_loaded": policy.adapter_fingerprint(), "test_cases": len(test),
+        "guidance": GUIDANCE,
+        "team_base_model_with_guidance": evaluate_pair(
+            policy, test, twins, cfg, False, "team", kept, "team_base_model_with_guidance", GUIDANCE),
+        "team_trained_adapter_with_guidance": evaluate_pair(
+            policy, test, twins, cfg, True, "team", kept, "team_trained_adapter_with_guidance", GUIDANCE),
+    }
+    (run / f"eval-prompted-{which}.json").write_text(json.dumps(result, indent=2))
+    with (run / f"episodes-prompted-{which}.jsonl").open("w") as handle:
+        for row in kept:
+            handle.write(json.dumps(row) + "\n")
+    return result
+
+
 def evaluate_structural(run_dir, which: str = "adapter-best", per_suite: int = 60, team4: int = 30,
                         seed: int = 2026, policy_factory=None) -> dict:
     """FOLLOW-UP EVALUATION, added 2026-11-30 after review; not part of the pilot as
@@ -542,11 +580,14 @@ def evaluate_structural(run_dir, which: str = "adapter-best", per_suite: int = 6
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--evaluate-structural", help="follow-up: held-out structures on a finished run")
+    parser.add_argument("--evaluate-prompted", help="follow-up: untrained model with plain-language guidance")
     parser.add_argument("--config", help="train from a config file")
     parser.add_argument("--evaluate", help="evaluate a finished run directory on its held-out test cases")
     parser.add_argument("--adapter", default="adapter-best")
     args = parser.parse_args()
-    if args.evaluate_structural:
+    if args.evaluate_prompted:
+        print(json.dumps(evaluate_prompted(args.evaluate_prompted, args.adapter), indent=2))
+    elif args.evaluate_structural:
         print(json.dumps(evaluate_structural(args.evaluate_structural, args.adapter), indent=2))
     elif args.evaluate:
         print(json.dumps(evaluate_run(args.evaluate, args.adapter), indent=2))

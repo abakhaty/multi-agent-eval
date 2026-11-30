@@ -33,6 +33,7 @@ entries below have not been reviewed and are open to change.
 | 26 | 2026-11-30 | First-study sender diagnostic (annotations off or on, instruction neutral or explicit) run on 2026-11-30 for 2.48 US dollars; annotations +1.4 points, explicit instruction +19.9 | User (requirement and yes on the spend), Claude (design, instruction wording) | Claude | results not yet reviewed |
 | 27 | 2026-11-30 | The first study's estimator ranking is carried into training as a hypothesis only | User | Claude (wording) | no |
 | 28 | 2026-11-30 | The demo's `site/` folder was ignored by a stock `.gitignore` rule and had never been committed; the rule is removed and the folder is tracked | Claude (found while committing) | Claude | no |
+| 29 | 2026-11-30 | Prompted baseline: the untrained model and the adapter are also scored with a short plain-language rule in the investigators' prompt (`env.GUIDANCE`), as a separate Stage 5a. Wording fixed before any GPU run; never used in training | Claude (after the first study's diagnostic), User (said "proceed") | Claude (CPU-tested); not yet run | wording not reviewed |
 
 ## Reasons and caveats
 

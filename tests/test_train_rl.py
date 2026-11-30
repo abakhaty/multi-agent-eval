@@ -237,6 +237,31 @@ def test_structural_follow_up_evaluation_runs_from_a_saved_adapter(tmp_path):
     assert (out / "cases-structural-conflict.jsonl").exists()
 
 
+def test_prompted_baseline_adds_guidance_only_where_asked(tmp_path):
+    from teamshare.train.cases import generate_case, with_simulator_notes
+    from teamshare.train.env import GUIDANCE, SYSTEM, Episode
+    import random as _random
+
+    case = with_simulator_notes(generate_case(_random.Random(1), "g"))
+    plain = Episode(case, 0, allow_simulator_notes=True)
+    guided = Episode(case, 0, allow_simulator_notes=True, guidance=GUIDANCE)
+    assert all(GUIDANCE not in a.messages[0]["content"] for a in plain.agents)
+    assert all(a.messages[0]["content"].endswith(GUIDANCE) for a in guided.agents)
+    assert GUIDANCE not in SYSTEM and GUIDANCE not in guided.lead_prompt()[-1]["content"]
+
+    cfg = rl.Config(out=str(tmp_path / "p"), train_cases=3, val_cases=2, test_cases=2, steps=1,
+                    cases_per_step=1, group_size=2, eval_every=1, save_every=1, max_new_tokens=4,
+                    lead_max_new_tokens=3, lr=1e-2)
+    rl.train(cfg, policy=tiny_policy())
+    out = Path(cfg.out)
+    result = rl.evaluate_prompted(out, policy_factory=lambda path: tiny_policy(adapter_path=path))
+    assert set(result["team_base_model_with_guidance"]) == {"familiar", "redistributed"}
+    rows = [json.loads(line) for line in (out / "episodes-prompted-adapter-best.jsonl").read_text().splitlines()]
+    assert {r["condition"] for r in rows} == {"team_base_model_with_guidance", "team_trained_adapter_with_guidance"}
+    # the training log never saw the guidance
+    assert GUIDANCE.strip()[:30] not in (out / "log.jsonl").read_text()
+
+
 def test_time_limit_stops_the_run(tmp_path):
     cfg = rl.Config(out=str(tmp_path / "t"), train_cases=3, val_cases=2, test_cases=2, steps=50,
                     cases_per_step=1, group_size=2, eval_every=100, save_every=100, max_new_tokens=3,

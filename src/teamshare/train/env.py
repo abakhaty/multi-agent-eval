@@ -42,6 +42,18 @@ SYSTEM = (
     "{requests} requests. Posts are limited, so choose what will most help the lead."
 )
 
+# PROMPTED BASELINE ONLY (added 2026-11-30, before any GPU run). A plain-language version
+# of the scripted note rule. Never part of a training prompt: it exists so a trained
+# adapter can be compared with an untrained model that has simply been told what to do.
+GUIDANCE = (
+    "\n\nHow to choose: read all of your sources before you post. A finding that rules "
+    "causes out is decisive. A finding that only suggests a cause is not decisive and may "
+    "point at the wrong cause. Post the finding that rules out the most causes the board "
+    "has not already ruled out, and do not repeat what the board already covers. Post a "
+    "finding that rules nothing out only if it could matter in combination with "
+    "something a teammate may hold."
+)
+
 
 @dataclass
 class Agent:
@@ -68,7 +80,8 @@ class Step:
 
 
 class Episode:
-    def __init__(self, case: Case, seed: int = 0, allow_simulator_notes: bool = False):
+    def __init__(self, case: Case, seed: int = 0, allow_simulator_notes: bool = False,
+                 guidance: str = ""):
         sources = {x.note_source for x in case.items()}
         if not allow_simulator_notes and (sources & {"simulator", "none"}):
             raise ValueError(
@@ -90,7 +103,7 @@ class Episode:
             system = SYSTEM.format(
                 me=self.name(agent.index), n=case.n_agents, team=names,
                 rounds=case.limits.rounds, sends=case.limits.sends, requests=case.limits.requests,
-            )
+            ) + guidance
             agent.messages.append({"role": "system", "content": system})
 
     # ----- naming -----

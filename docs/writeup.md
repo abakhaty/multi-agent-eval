@@ -7,9 +7,9 @@ Corrected 2026-11-30 after review; the changes are listed at the end and in the 
 
 Two AI analysts each read half the evidence in a case and may pass only two findings to
 a lead, who decides. The lead used what it received almost exactly as an ideal reasoner
-would. The analysts were the weak point: 68% of the time they forwarded a hunch that
-they had themselves marked as proving nothing, and team accuracy fell from 83% to 60%
-as a result. A follow-up found that forwarding a hunch only pays when hunches are right
+would. The analysts were the weak point: left to choose, they forwarded a hunch they
+had themselves marked as proving nothing 68% of the time, and team accuracy was 60%
+against 83% for a simple rule. A follow-up found that forwarding a hunch only pays when hunches are right
 about three times in four, and that the model shares as if they were that reliable. A
 later diagnostic found that four sentences of instruction remove nearly all of the gap.
 

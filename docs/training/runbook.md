@@ -118,6 +118,20 @@ fingerprint against the one recorded at save time, and scores 150 held-out cases
 familiar and redistributed allocations, for the trained adapter and for the untrained
 base model under identical settings.
 
+## Stage 5a. Follow-up: prompted baseline (added 2026-11-30; duration not measured)
+
+**Added after the pilot was configured; report it under its own heading.** Run it only
+if at least 45 minutes remain before the hard stop, and before Stage 5b.
+
+`venv/bin/python -m teamshare.train.rl --evaluate-prompted
+/home/ec2-user/hop/runs/pilot-team-s0` in a new process. It scores the untrained base
+model and the saved adapter on the pilot's own test cases with a short plain-language
+rule added to the investigators' prompt. The rule text is `GUIDANCE` in
+`src/teamshare/train/env.py`, fixed before any GPU run and never used in training. It
+runs two of the three team evaluations Stage 5 runs, so expect about two thirds of
+Stage 5's team-evaluation time. It writes `eval-prompted-adapter-best.json` and
+`episodes-prompted-adapter-best.jsonl`.
+
 ## Stage 5b. Follow-up: held-out structures (about 40 minutes; added 2026-11-30)
 
 **This stage was added after an external review, and is not part of the pilot as first
@@ -135,7 +149,8 @@ four. Each also on redistributed evidence. It writes `eval-structural-adapter-be
 
 1. Copy into the repository under `runs/train/<run>/` for smoke, preflight and pilot:
    `config.json`, `report.json`, `log.jsonl`, `eval-test-*.json`, `episodes-test-*.jsonl`,
-   `cases-val.jsonl`, `cases-test.jsonl`, and, if Stage 5b ran, `eval-structural-*.json`,
+   `cases-val.jsonl`, `cases-test.jsonl`, if Stage 5a ran, `eval-prompted-*.json` and
+   `episodes-prompted-*.jsonl`, and, if Stage 5b ran, `eval-structural-*.json`,
    `episodes-structural-*.jsonl` and `cases-structural-*.jsonl`. Compress large files
    for transfer and check their sha256 after. Record the commit hash of the code on the
    host (`git rev-parse HEAD` in the repo, or the archive's sha256). Adapters stay on the host; record each adapter directory's path,
