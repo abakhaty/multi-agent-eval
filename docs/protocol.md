@@ -770,3 +770,29 @@ only, exploratory). On the 50 audit cases, scored on the reference half: uniform
 choice of exactly two findings per reader (36 patterns) 0.381; model-chosen 0.513;
 rule-based 0.844; structural oracle 0.967. Model-chosen minus random: 0.133 (0.059 to
 0.207).
+
+### Sender diagnostic, run 2026-11-30 (exploratory)
+
+Code `src/teamshare/diagnostic.py` at commit `e5c882a`, committed before the run. Data
+`runs/diagnostic` (8,748 calls, 2.4849 US dollars; estimate before the run was 2.69).
+Smoke run of four cases in `runs/diagnostic-smoke`. Cases, reader findings and lead
+prompt are the main study's; only the sender's input changes. Nothing here was
+pre-specified, and the explicit instruction was written with the main results known.
+
+| Sender sees | Instruction | Accuracy | Hunch forwarded |
+|---|---|---|---|
+| Finding text only (as in the main study) | As in the main study | 60.9% (55.8 to 66.0) | 68% |
+| Text plus its reader's own "rules out" list | As in the main study | 62.3% (57.1 to 67.5) | 66% |
+| Finding text only | Adds four sentences: decisive findings first; a suggestion may be wrong | 80.8% (76.4 to 84.9) | 10% |
+| Text plus "rules out" list | Adds the four sentences | 80.9% (76.8 to 85.0) | 10% |
+| Benchmark rule, main study, same cases | n/a | 82.7% | 0% |
+
+Passing on the reader's annotations changed nothing measurable (+1.4 points, -2.1 to
++4.9). The instruction closed almost all of the gap (+19.9 points, 15.0 to 25.0); what
+remains against the benchmark rule is 1.8 points (-2.6 to +6.0). So the 23-point gap is
+not explained by the model lacking the benchmark's information about which findings are
+decisive. It reflects what the model does by default when nobody tells it how to treat
+a suggestion, and four sentences of instruction remove it. The instruction was written
+after the results were known and says, in effect, what the benchmark does, in a study
+where every suggestion was false. This shows the model can follow the rule, not that it
+would find it.

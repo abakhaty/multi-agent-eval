@@ -10,7 +10,8 @@ a lead, who decides. The lead used what it received almost exactly as an ideal r
 would. The analysts were the weak point: 68% of the time they forwarded a hunch that
 they had themselves marked as proving nothing, and team accuracy fell from 83% to 60%
 as a result. A follow-up found that forwarding a hunch only pays when hunches are right
-about three times in four, and that the model shares as if they were that reliable.
+about three times in four, and that the model shares as if they were that reliable. A
+later diagnostic found that four sentences of instruction remove nearly all of the gap.
 
 ## The question
 
@@ -108,7 +109,9 @@ given privileged annotations**: it read each finding's true role and exact elimi
 set from the plan the case was built from. The model's analysts had the finding text
 only; even the causes their own reader said a finding rules out were not passed to
 them or to the lead. The comparison is therefore between a model working from text and
-a rule working from ground truth, not between two policies with equal information. A further 14
+a rule working from ground truth, not between two policies with equal information. A
+later diagnostic (below) found that giving the analysts their reader's annotations did
+not close the gap, and that a four-sentence instruction did. A further 14
 points separate the benchmark from the structural oracle, because no analyst can know what
 the other holds. That part is not a failure of the model.
 
@@ -191,6 +194,30 @@ The model beats random choice by 13.3 points (5.9 to 20.7). The last row is the 
 possible" figure quoted in result 5; it is chosen and scored on the same outcomes and is
 optimistic by about 8 points relative to the honest version two rows above it.
 
+## Sender diagnostic (run 2026-11-30, exploratory)
+
+The review asked whether the gap in result 3 came from the benchmark having information
+the analysts lacked. All 243 main-study cases were rerun with the same reader findings,
+three times per cell, 8,748 calls, 2.48 US dollars.
+
+| Sender sees | Instruction | Accuracy | Hunch forwarded |
+|---|---|---|---|
+| Finding text only (as in the main study) | As in the main study | 60.9% (55.8 to 66.0) | 68% |
+| Text plus its reader's own "rules out" list | As in the main study | 62.3% (57.1 to 67.5) | 66% |
+| Finding text only | Adds four sentences: decisive findings first; a suggestion may be wrong | 80.8% (76.4 to 84.9) | 10% |
+| Text plus "rules out" list | Adds the four sentences | 80.9% (76.8 to 85.0) | 10% |
+| Benchmark rule, main study, same cases | n/a | 82.7% | 0% |
+
+Passing on the reader's annotations changed nothing measurable (+1.4 points, -2.1 to
++4.9). The instruction closed almost all of the gap (+19.9 points, 15.0 to 25.0); what
+remains against the benchmark rule is 1.8 points (-2.6 to +6.0). So the 23-point gap is
+not explained by the model lacking the benchmark's information about which findings are
+decisive. It reflects what the model does by default when nobody tells it how to treat
+a suggestion, and four sentences of instruction remove it. The instruction was written
+after the results were known and says, in effect, what the benchmark does, in a study
+where every suggestion was false. This shows the model can follow the rule, not that it
+would find it.
+
 ## Corrections made on 2026-11-30
 
 - "Pre-registered" is replaced by "pre-specified in a committed protocol".
@@ -203,7 +230,7 @@ optimistic by about 8 points relative to the honest version two rows above it.
   retried reader call.
 - The failed comparability check is no longer said to bias the break-even in a
   particular direction.
-- The offline baselines above are new.
+- The offline baselines and the sender diagnostic above are new.
 
 Original run records and reports are unchanged.
 

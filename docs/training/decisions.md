@@ -30,7 +30,7 @@ entries below have not been reviewed and are open to change.
 | 23 | 2026-11-30 | Review follow-up: finish the pilot as configured; add dated checks without changing original protocols, logs or reports (`docs/followup-2026-11-30.md`) | User (uploaded review notes) | Claude | no |
 | 24 | 2026-11-30 | Log rollout, branch, token, optimizer and time counts separately; record the policy version of every rollout; keep replayable episode records | User (requirement), Claude (fields) | Claude (`98c282c`) | no |
 | 25 | 2026-11-30 | Four held-out logical structures (`triple`, `no-pair`, `conflict`, `dual`), fixed before text is generated; evaluated in a separate Stage 5b, not folded into the pilot's own test | User (requirement), Claude (which structures) | Claude (`9641712`); not yet run | no |
-| 26 | 2026-11-30 | First-study sender diagnostic (annotations off or on, instruction neutral or explicit) prepared but not run; estimated 2.69 US dollars from logged token counts | User (requirement), Claude (design) | Claude (code only) | awaiting a yes on the spend |
+| 26 | 2026-11-30 | First-study sender diagnostic (annotations off or on, instruction neutral or explicit) run on 2026-11-30 for 2.48 US dollars; annotations +1.4 points, explicit instruction +19.9 | User (requirement and yes on the spend), Claude (design, instruction wording) | Claude | results not yet reviewed |
 | 27 | 2026-11-30 | The first study's estimator ranking is carried into training as a hypothesis only | User | Claude (wording) | no |
 | 28 | 2026-11-30 | The demo's `site/` folder was ignored by a stock `.gitignore` rule and had never been committed; the rule is removed and the folder is tracked | Claude (found while committing) | Claude | no |
 
