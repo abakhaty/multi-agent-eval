@@ -596,3 +596,118 @@ def r_cost(input_tokens: int, output_tokens: int, model: str = "claude-haiku-5-5
 
 if __name__ == "__main__":
     main()
+
+
+# ---------- follow-up checks requested by review, 2026-11-30 (exploratory) ----------
+
+def audit_baselines(run_dir, k: int = 2) -> dict:
+    """Offline baselines on the audit cases, from stored outcomes only. No model calls.
+
+    Convention: each audit case has every sharing pattern run six times. Replicates 0-2
+    are the ESTIMATOR half; replicates 3-5 are the REFERENCE half. Every accuracy below
+    is a pattern's mean over the reference half, so nothing is scored on outcomes that
+    were used to choose it.
+
+    Budgets in the estimator audit are RESAMPLED OUTCOME DRAWS: an estimator "spending"
+    a call draws, with replacement, one of the three stored estimator-half outcomes for
+    that pattern. No new model observation is acquired at any budget."""
+    import itertools
+
+    from .structure import local_rule_mask, oracle_mask
+
+    tasks, records = load(run_dir)
+    indexed = index_records(records, tasks)
+    rows = {}
+    for tid, task in tasks.items():
+        s = task.structure
+        tables = audit_tables(indexed[tid], s.n)
+        if tables is None:
+            continue
+        pool, reference = tables
+        estimate = [sum(p) / len(p) for p in pool]
+        bits = [s.reader_bits(r) for r in READERS]
+        exactly_two = [sum(1 << b for b in a) | sum(1 << b for b in c)
+                       for a in itertools.combinations(bits[0], 2) for c in itertools.combinations(bits[1], 2)]
+        at_most_two = feasible_masks(s, k)
+
+        def chosen_masks(note):
+            return [key["mask"] for key, _, _ in indexed[tid].get("chosen", []) if key.get("note") == note]
+
+        def rule_masks(note):
+            return [key["mask"] for key, _, _ in indexed[tid].get("rule", []) if key.get("note") == note]
+
+        def ref(masks):
+            return sum(reference[m] for m in masks) / len(masks) if masks else None
+
+        rows[tid] = {
+            "family": s.family,
+            "none": reference[0],
+            "everything": reference[(1 << s.n) - 1],
+            "random_exactly_two_each": ref(exactly_two),
+            "model_chosen_without_note": ref(chosen_masks(False)),
+            "model_chosen_with_note": ref(chosen_masks(True)),
+            "structural_rule_without_note": ref(rule_masks(False)),
+            "structural_rule_with_note": ref(rule_masks(True)),
+            "structural_oracle": reference[oracle_mask(s, k)],
+            # Chosen on the estimator half, scored on the reference half: unbiased.
+            "empirical_selector_exactly_two": reference[max(exactly_two, key=lambda m: (estimate[m], -m))],
+            "empirical_selector_at_most_two": reference[max(at_most_two, key=lambda m: (estimate[m], -bin(m).count("1"), -m))],
+            # Chosen and scored on the SAME reference half: biased upward by selection.
+            "retrospective_max_at_most_two": max(reference[m] for m in at_most_two),
+            "retrospective_max_exactly_two": max(reference[m] for m in exactly_two),
+            # The same conditions as separately recorded (three lead calls each), for comparison.
+            "recorded_model_chosen_without_note": condition_mean(indexed[tid], "chosen", False),
+            "recorded_structural_rule_without_note": condition_mean(indexed[tid], "rule", False),
+            "recorded_structural_oracle": condition_mean(indexed[tid], "oracle"),
+        }
+    names = [n for n in next(iter(rows.values())) if n != "family"]
+    families = sorted({r["family"] for r in rows.values()})
+
+    def table(ids):
+        return {name: bootstrap([rows[t][name] for t in ids]) for name in names}
+
+    ids = list(rows)
+    return {
+        "note": "Exploratory follow-up, 2026-11-30. Stored outcomes only; reference half = replicates 3-5.",
+        "audit_cases": len(rows),
+        "patterns_exactly_two_each": 36,
+        "patterns_at_most_two_each": 121,
+        "all": table(ids),
+        "by_family": {f: table([t for t in ids if rows[t]["family"] == f]) for f in families},
+        "contrasts_all": {
+            "model_chosen_minus_random": bootstrap([rows[t]["model_chosen_without_note"] - rows[t]["random_exactly_two_each"] for t in ids]),
+            "structural_rule_minus_model_chosen": bootstrap([rows[t]["structural_rule_without_note"] - rows[t]["model_chosen_without_note"] for t in ids]),
+            "retrospective_max_minus_empirical_selector": bootstrap([rows[t]["retrospective_max_at_most_two"] - rows[t]["empirical_selector_at_most_two"] for t in ids]),
+            "retrospective_max_minus_structural_oracle": bootstrap([rows[t]["retrospective_max_at_most_two"] - rows[t]["structural_oracle"] for t in ids]),
+        },
+    }
+
+
+def reader_output_counts(run_dir) -> dict:
+    """How the same model, as reader, annotated each kind of finding, counting exactly
+    one accepted extraction per task and reader (retried attempts are excluded)."""
+    tasks, records = load(run_dir)
+    accepted = {}
+    for r in records:
+        key = r["key"]
+        if key["role"] != "reader" or not r["valid"]:
+            continue
+        task = tasks[key["task"]]
+        wanted = sorted(task.passage_ids[f] for f in task.reader_fids(key["reader"]))
+        got = sorted(f["passage_id"].strip("[]") for f in r["parsed"]["findings"])
+        slot = (key["task"], key["reader"])
+        if got == wanted and (slot not in accepted or key["attempt"] < accepted[slot]["key"]["attempt"]):
+            accepted[slot] = r
+    counts = defaultdict(lambda: {"findings": 0, "matches_plan": 0, "says_rules_out_nothing": 0})
+    for (tid, _), r in accepted.items():
+        task = tasks[tid]
+        for finding in r["parsed"]["findings"]:
+            fid = task.fid_of_passage(finding["passage_id"].strip("[]"))
+            fact = task.structure.fact_by_id[fid]
+            c = counts[fact.role]
+            c["findings"] += 1
+            c["matches_plan"] += set(finding["rules_out"]) == {cause_id(x) for x in fact.elim}
+            c["says_rules_out_nothing"] += not finding["rules_out"]
+    reader_records = sum(1 for r in records if r["key"]["role"] == "reader")
+    return {"tasks": len(tasks), "reader_slots": len(accepted), "reader_records_including_retries": reader_records,
+            "by_role": {role: dict(c) for role, c in sorted(counts.items())}}

@@ -27,6 +27,12 @@ entries below have not been reviewed and are open to change.
 | 20 | 2026-11-30 | Oracle reference prefers decisive evidence and uses a suggestion only when eliminations cannot finish | Claude (after the CPU run showed it posting one lucky suggestion) | Claude | no |
 | 21 | 2026-11-30 | Retry starting the instance automatically, run one pilot sitting, and stop the instance afterwards; IAM policy extended to start, stop and resize this instance only | Claude (option A), User (chose it and edited the policy) | not yet run | yes |
 | 22 | 2026-11-30 | Sizes up to g6e.4xlarge; window of 7 days; one sitting; hard stop 7.5 hours after start | User (ceiling and window), Claude (one sitting, hard stop) | not yet run | ceiling and window yes |
+| 23 | 2026-11-30 | Review follow-up: finish the pilot as configured; add dated checks without changing original protocols, logs or reports (`docs/followup-2026-11-30.md`) | User (uploaded review notes) | Claude | no |
+| 24 | 2026-11-30 | Log rollout, branch, token, optimizer and time counts separately; record the policy version of every rollout; keep replayable episode records | User (requirement), Claude (fields) | Claude (`98c282c`) | no |
+| 25 | 2026-11-30 | Four held-out logical structures (`triple`, `no-pair`, `conflict`, `dual`), fixed before text is generated; evaluated in a separate Stage 5b, not folded into the pilot's own test | User (requirement), Claude (which structures) | Claude (`9641712`); not yet run | no |
+| 26 | 2026-11-30 | First-study sender diagnostic (annotations off or on, instruction neutral or explicit) prepared but not run; estimated 2.69 US dollars from logged token counts | User (requirement), Claude (design) | Claude (code only) | awaiting a yes on the spend |
+| 27 | 2026-11-30 | The first study's estimator ranking is carried into training as a hypothesis only | User | Claude (wording) | no |
+| 28 | 2026-11-30 | The demo's `site/` folder was ignored by a stock `.gitignore` rule and had never been committed; the rule is removed and the folder is tracked | Claude (found while committing) | Claude | no |
 
 ## Reasons and caveats
 

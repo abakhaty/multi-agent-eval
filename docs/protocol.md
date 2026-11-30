@@ -712,3 +712,61 @@ are right 7 times in 10. It adjusts in the right direction when told otherwise, 
 still forwards a suggestion 40% of the time when told it is right 1 time in 10.
 
 **Spending to date:** 56.34 US dollars by the harness's arithmetic, across all runs.
+
+### Errata and follow-up checks, 2026-11-30. After external review.
+
+Everything above this heading is left as written. Where it conflicts with an item
+here, this section is the correction.
+
+**E1. Wording.** Where the write-up and demo said "pre-registered", read "pre-specified
+in a committed protocol". Nothing was registered with a third party.
+
+**E2. Five fixed logical templates.** The 243 main-study cases are instances of five
+logical templates (AND, SUB, COM, CONF, PAIR). Cases differ in wording, in which cause
+is true and in which reader plays which role. No result here concerns a structure
+outside those five.
+
+**E3. Order of events around pilot 1.** The redesign in Amendment 2 followed pilot 1's
+gate results only. The comparison of pilot 1's model-chosen sharing with rule-based
+sharing (the "1% forwarded when distractors were neutral" observation) was computed
+after the main run. The main run record says so; the write-up's and demo's design
+history implied it was known at the time of the redesign.
+
+**E4. What sits beside the 23-point choice gap.** (a) Every distractor in the main run
+pointed at a false cause, by design. (b) The rule-based benchmark read each finding's
+true role and elimination set from the task plan. The model's senders received finding
+text only; the reader's own `rules_out` annotation was recorded but passed neither to
+the sender nor to the Lead. So the gap compares a policy with privileged structural
+annotations against one without them. It is not a comparison at equal information.
+`src/teamshare/diagnostic.py` prepares the paired check (annotations and instruction
+varied separately on the same cases and frozen findings); it has not been run.
+
+**E5. The 0.63 and 0.53 figures.** In H3c these are absolute accuracies on the reference
+half of the audit outcomes, not fractions of achievable accuracy. "Budget" there means
+resampled draws from three stored outcomes per pattern; no new model call was made at
+any budget. The "best possible under the limit" of 0.99 is the maximum of 121 noisy
+reference means, chosen and scored on the same outcomes, so it is biased upward.
+Choosing the best pattern on the estimator half and scoring it on the reference half
+gives 0.907 (0.840 to 0.960); the structural oracle's pattern scores 0.967 (0.913 to
+1.000) on the reference half.
+
+**E6. Reader count.** The same model, as reader, marked a distractor as ruling nothing
+out in 481 of 486 findings, counting the one accepted reading per task and reader. The
+earlier "482 of 487" counted one retried reader call as well.
+
+**E7. PAIR forwarding.** A holder forwarded its half of a pair 54% of the time without
+the coverage note (52% with it). The main run record's "53%" was a rounding of the two
+pooled.
+
+**E8. The failed comparability check (F4).** The follow-up record states that the
+failure biases the break-even reliability downward. That direction is not established:
+senders forwarded true versions more often and the probe rated them slightly stronger,
+which shows the versions were distinguishable, but not how the Lead's use of them
+differed. Read the reliability curve and the 78% figure as limited by this, without a
+known sign.
+
+**New offline baselines** (`runs/main/followup-2026-11-30.json`, from stored outcomes
+only, exploratory). On the 50 audit cases, scored on the reference half: uniform random
+choice of exactly two findings per reader (36 patterns) 0.381; model-chosen 0.513;
+rule-based 0.844; structural oracle 0.967. Model-chosen minus random: 0.133 (0.059 to
+0.207).

@@ -171,20 +171,27 @@ def kinds_export(tasks, records, indexed, k: int) -> list[dict]:
     return rows
 
 
-def reader_marked(tasks, records) -> list[int]:
-    """[times a reader marked a hunch as ruling nothing out, hunch findings written]."""
-    right = total = 0
-    for r in records:
-        key = r["key"]
-        if key["role"] != "reader" or not r["valid"]:
-            continue
-        task = tasks[key["task"]]
-        for finding in r["parsed"]["findings"]:
-            fid = task.fid_of_passage(finding["passage_id"].strip("[]"))
-            if fid and task.structure.fact_by_id[fid].role == DISTRACTOR:
-                total += 1
-                right += not finding["rules_out"]
-    return [right, total]
+def reader_marked() -> list[int]:
+    """[hunch findings the reader marked as ruling nothing out, hunch findings], counting
+    one accepted reading per case and analyst (retried reader calls are excluded)."""
+    counts = A.reader_output_counts(ROOT / "runs/main")["by_role"]["distractor"]
+    return [counts["says_rules_out_nothing"], counts["findings"]]
+
+
+def audit_rows() -> dict:
+    """Offline baselines on the fully-run cases (follow-up of 2026-11-30)."""
+    b = A.audit_baselines(ROOT / "runs/main")
+    labels = [
+        ("none", "No findings reach the lead", "none"),
+        ("random", "Two findings each, chosen at random (36 patterns)", "random_exactly_two_each"),
+        ("model", "The model's own choice", "model_chosen_without_note"),
+        ("rule", "Benchmark rule, with privileged annotations", "structural_rule_without_note"),
+        ("selector", "Best set, chosen on half the outcomes and scored on the other half", "empirical_selector_at_most_two"),
+        ("oracle", "Best set by the case's plan", "structural_oracle"),
+        ("hindsight", "Best set in hindsight (chosen and scored on the same outcomes)", "retrospective_max_at_most_two"),
+    ]
+    return {"cases": b["audit_cases"],
+            "rows": [{"id": i, "label": label, **stat(b["all"][key])} for i, label, key in labels]}
 
 
 def bland_rate() -> float:
@@ -220,10 +227,10 @@ def build_data(k: int = 2) -> dict:
         ("independent", "Each analyst answers alone; the more confident answer wins", ref["independent_agents_combined"]),
         ("half", "One agent with half the documents", ref["solo_half"]),
         ("chosen", "Analysts choose two findings each (the model's own choice)", choice["without_note"]["all"]["accuracy_model_chosen"]),
-        ("rule", "Fair benchmark: forward decisive facts, never hunches", choice["without_note"]["all"]["accuracy_rule_based"]),
+        ("rule", "Benchmark rule: decisive facts first, never a hunch (privileged annotations)", choice["without_note"]["all"]["accuracy_rule_based"]),
         ("solo", "One agent with every document", ref["solo_all"]),
         ("full", "Every finding reaches the lead", ref["full"]),
-        ("oracle", "Best possible two findings each", ref["oracle"]),
+        ("oracle", "Best two findings each by the case's plan (oracle)", ref["oracle"]),
     ]
 
     achieved, families = A.audit_values(tasks, indexed, k)
@@ -277,7 +284,7 @@ def build_data(k: int = 2) -> dict:
             "calls": sum(
                 sum(1 for _ in open(ROOT / run / "calls.jsonl")) for run in ("runs/main", "runs/followup")
             ),
-            "readerMarkedHunch": reader_marked(tasks, records),
+            "readerMarkedHunch": reader_marked(),
             "blandForwardRate": bland_rate(),
             "distractorPassages": distractor,
             "leakP": extra["leak_test_p"],
@@ -313,6 +320,7 @@ def build_data(k: int = 2) -> dict:
             },
         },
         "estimators": {"budgets": list(A.BUDGETS), "labels": ESTIMATORS, "scopes": estimators},
+        "auditBaselines": audit_rows(),
         "tests": {
             "h1e": stat(
                 report["effects_of_sharing"]["distractor_effect_when_suggested_cause_already_ruled_out"]

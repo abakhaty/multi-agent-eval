@@ -32,6 +32,8 @@ the evidence.
 | Reader notes, baselines, evaluation from a saved adapter | Built, tested on CPU |
 | Training loop with team credit and counterfactual credit | Built, tested on CPU with a tiny random model and a 0.6B model |
 | Anything on a GPU; any result about learning | **None** |
+| Held-out logical structures and their evaluation (runbook Stage 5b) | Built, tested on CPU |
+| Review follow-up of 2026-11-30 (errata, offline baselines, diagnostic prepared) | See `docs/followup-2026-11-30.md` |
 
 How it runs: `python -m teamshare.train.rl --config train/configs/<name>.json` does
 everything in one process on one GPU (cases, reader notes, baselines, training,
@@ -40,10 +42,12 @@ adapter in a fresh process and scores held-out cases against the untrained model
 
 ## The GPU host
 
-- Instance `i-0e47315d45ab715d6`, us-east-2, g6e.12xlarge when last seen (4 x L40S,
-  48 vCPU, 372 GiB), Amazon Linux 2023, **no NVIDIA driver and nothing installed**.
-  The user stopped it on 2026-11-30 to stop charges and may change its type.
-- Root volume 30 GB (durable). Two 1.7 TB instance-store disks, wiped on every stop.
+- Instance `i-0e47315d45ab715d6`, us-east-2, Amazon Linux 2023, **no NVIDIA driver and
+  nothing installed**. Stopped. The user changed it to g6e.xlarge (1 x L40S) with a
+  150 GB root volume on 2026-11-30. Starting it has failed for lack of capacity.
+- An hourly scheduled task in the operator session retries the start until 2026-12-07
+  23:59 UTC, then runs one sitting from `docs/training/runbook.md` and stops the
+  instance. `runs/train/host/sitting-1.md` appears when a sitting starts.
 - Reached only through AWS Systems Manager: `train/remote/ssm.py`. The AWS variables
   exist only in sessions started after 2026-11-30; SSH is not possible from cloud
   sessions.
