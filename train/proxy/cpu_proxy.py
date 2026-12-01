@@ -70,6 +70,17 @@ def main() -> None:
                 else:
                     while not episode.done:
                         episode.act(oracle_policy(episode.observe(), episode))
+                    if what.startswith("oraclepair"):
+                        # The second half of a pair to reach the board declares what the
+                        # pair rules out, as an investigator who can see the first half could.
+                        items = {x.eid: x for x in case.items()}
+                        seen = set()
+                        for post in episode.board:
+                            target = items[post["eid"]].pair
+                            if target is not None and target in seen:
+                                post["rules_out"] = [episode.cause(target)]
+                            if target is not None:
+                                seen.add(target)
                     messages = episode.lead_prompt()
                 if what.endswith("old"):
                     messages = [{"role": "system", "content": old(messages[0]["content"])}, messages[1]]
