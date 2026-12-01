@@ -31,7 +31,8 @@ the evidence.
 | Environment: cases, redistribution, turns, requests, snapshots | Built, tested on CPU |
 | Reader notes, baselines, evaluation from a saved adapter | Built, tested on CPU |
 | Training loop with team credit and counterfactual credit | Built, tested on CPU with a tiny random model and a 0.6B model |
-| Anything on a GPU; any result about learning | **None** |
+| GPU sitting 1 (2026-11-30) | Setup and smoke run passed; preflight failed four gates; **no pilot, no result about learning**. See `docs/training/sitting-1-review.md` |
+| Changes for sitting 2 (reader notes from Haiku, rewritten evidence, pair declarations, memory fix) | Built, tested on CPU and with a CPU proxy of the 4B model; **not run on the GPU**; needs the user's go-ahead |
 | Held-out logical structures and their evaluation (runbook Stage 5b) | Built, tested on CPU |
 | Review follow-up of 2026-11-30 (errata, offline baselines, diagnostic prepared) | See `docs/followup-2026-11-30.md` |
 
@@ -45,9 +46,9 @@ adapter in a fresh process and scores held-out cases against the untrained model
 - Instance `i-0e47315d45ab715d6`, us-east-2, Amazon Linux 2023, **no NVIDIA driver and
   nothing installed**. Stopped. The user changed it to g6e.xlarge (1 x L40S) with a
   150 GB root volume on 2026-11-30. Starting it has failed for lack of capacity.
-- An hourly scheduled task in the operator session retries the start until 2026-12-07
-  23:59 UTC, then runs one sitting from `docs/training/runbook.md` and stops the
-  instance. `runs/train/host/sitting-1.md` appears when a sitting starts.
+- The host is set up (driver, Python environment, model cache) from sitting 1. The
+  hourly retry task is disabled. A second sitting follows "Sitting 2: start" in
+  `docs/training/runbook.md` and needs the user's go-ahead in the operator session.
 - Reached only through AWS Systems Manager: `train/remote/ssm.py`. The AWS variables
   exist only in sessions started after 2026-11-30; SSH is not possible from cloud
   sessions.

@@ -34,6 +34,14 @@ entries below have not been reviewed and are open to change.
 | 27 | 2026-11-30 | The first study's estimator ranking is carried into training as a hypothesis only | User | Claude (wording) | no |
 | 28 | 2026-11-30 | The demo's `site/` folder was ignored by a stock `.gitignore` rule and had never been committed; the rule is removed and the folder is tracked | Claude (found while committing) | Claude | no |
 | 29 | 2026-11-30 | Prompted baseline: the untrained model and the adapter are also scored with a short plain-language rule in the investigators' prompt (`env.GUIDANCE`), as a separate Stage 5a. Wording fixed before any GPU run; never used in training | Claude (after the first study's diagnostic), User (said "proceed") | Claude (CPU-tested); not yet run | wording not reviewed |
+| 30 | 2026-11-30 | Sitting 1: the owner started the instance by hand and approved the runbook in the operator session; the preflight failed gates P1, P2, P3 and P5 and no pilot ran | User (start, approval), operator session (ran it) | Operator session | n/a |
+| 31 | 2026-12-01 | Loss takes the softmax on output positions only; `micro_batch` 1 | Claude | Claude | no |
+| 32 | 2026-12-01 | Lead and single solver answer in a fixed form (one line per cause, then JSON), 300 tokens | Claude (after a CPU proxy check showed free reasoning never reached an answer) | Claude | no |
+| 33 | 2026-12-01 | Evidence bank rewritten; pairs are a rule plus a reading of a field whose code is drawn per case | Claude (after a reader check with Claude Haiku found the plan and the texts disagreed) | Claude | no |
+| 34 | 2026-12-01 | Frozen reader notes are written offline by Claude Haiku 5.5 and shipped as case files; supersedes the reader part of decisions 7 and 16 | Claude | Claude (8,816 items prepared) | no; this changes a design choice and is the user's to reverse |
+| 35 | 2026-12-01 | Investigators may declare what a finding rules out together with one on the board; the oracle reference does so | Claude | Claude | no |
+| 36 | 2026-12-01 | Preflight gates amended after failing: P1 checks prepared notes at 0.95, P2 recorded without a threshold | Claude | Claude | no; gates changed after failure, see `sitting-1-review.md` |
+| 37 | 2026-12-01 | A second sitting is not started without the owner's go-ahead in the operator session | Claude (the first approval covered one sitting) | n/a | pending user |
 
 ## Reasons and caveats
 

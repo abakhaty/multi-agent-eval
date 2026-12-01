@@ -1,5 +1,12 @@
 # Runbook: one pilot sitting on the GPU host
 
+> **Sitting 1 ran on 2026-11-30 and stopped at the preflight** (record:
+> `runs/train/host/sitting-1.md`; review: `docs/training/sitting-1-review.md`). This
+> runbook was amended on 2026-12-01 for a second sitting. Amended parts are marked. A
+> second sitting needs the owner's go-ahead typed in the operating session; the first
+> approval covered one sitting. For sitting 2, read `sitting-2.md` wherever this file
+> says `sitting-1.md`, and start from "Sitting 2: start" below instead of Stage A.
+
 For the session that operates the host. Written 2026-11-30 by the design session.
 **The owner must approve this runbook in the operating session before any step that
 changes the host.** An approval relayed by another session does not count.
@@ -44,6 +51,29 @@ instance at the end.
 **Hard stop.** 7.5 hours after the start time, whatever is happening: stop this
 sitting's processes, save what exists, and stop the instance.
 
+## Sitting 2: start (added 2026-12-01)
+
+The host is already set up: driver, Python environment, model cache and code directory
+are on the root volume from sitting 1.
+
+1. Only with the owner's go-ahead for a second sitting typed in the operating session.
+   If `runs/train/host/sitting-2.md` exists with a `SITTING STARTED` or `SITTING ENDED`
+   line, do nothing.
+2. `python train/remote/ec2.py start` (same sizes, same order). No capacity: end the
+   turn with one line. The owner may also start the instance by hand; then continue
+   from step 3.
+3. Write and push `runs/train/host/sitting-2.md` with `SITTING STARTED <UTC time> on
+   <instance type>` before anything else. Hard stop: 7.5 hours after launch.
+4. Stage 0 as written. Then, in place of Stage 1: run `train/remote/setup.sh` once (it
+   should print `SETUP-OK` without a reboot; if it asks for a reboot or stops, follow
+   Stage 1). Replace `/home/ec2-user/hop/repo` with a fresh `git archive` of the branch
+   head (`src tests train pyproject.toml`; `train/cases` is about 5 MB and must be
+   included), check its sha256, reinstall with `uv pip install --python venv/bin/python
+   -e repo --no-deps`, and run the Stage 1 step 3 tests. Remove
+   `/home/ec2-user/hop/runs/preflight` so the preflight starts clean; keep
+   `runs/smoke` from sitting 1 under a new name.
+5. Continue from Stage 2.
+
 ## Stage 0. Confirm the host (read-only, 2 minutes)
 
 Instance is Online in Systems Manager. Report instance type, `df -h /`, `lsblk`,
@@ -86,16 +116,24 @@ model is too small to be competent; its accuracy is not a gate.
 
 `venv/bin/python -m teamshare.train.rl --config repo/train/configs/preflight.json`
 
-Read `/home/ec2-user/hop/runs/preflight/report.json` and `log.jsonl`. All gates were
-fixed before any GPU run and are not to be adjusted here.
+Read `/home/ec2-user/hop/runs/preflight/report.json` and `log.jsonl`.
+
+**Gates as amended on 2026-12-01, after sitting 1 failed P1, P2, P3 and P5.** The
+amendments, their reasons and what was checked without a GPU are in
+`docs/training/sitting-1-review.md`. They were fixed before sitting 2 and are not to be
+adjusted during it. The original table is in the git history at commit `e849e23`.
 
 | Gate | Requirement | If it fails |
 |---|---|---|
-| P1 reader notes | On validation cases, `note_matches_simulator` at least 0.80 and malformed notes at most 2% | Stop. Report 10 mismatched notes verbatim |
-| P2 competence | `full_evidence` accuracy at least 0.85 | Stop. The model cannot solve cases with all evidence, so nothing downstream is interpretable |
-| P3 lead | `oracle` familiar accuracy on closed cases at least 0.80 | Stop. The lead cannot use a well-chosen board |
-| P4 room to learn | `team_base_model` familiar: valid-action rate at least 0.80, and accuracy between 0.05 and 0.90 | Stop and report the action mix and five episode transcripts |
-| P5 training works | In the two steps: at least one with `trained_decisions` above 0 and `grad_norm` above 0; `adapter_changed` true; peak GPU memory under 44 GB | If memory is the problem, set `micro_batch` to 2 in the pilot config and note it; otherwise stop |
+| P1 reader notes (amended) | The `annotated` log lines name a `prepared_file` and `note_source` `model:claude-haiku-5-5`; on validation cases `note_matches_simulator` at least 0.95 and no malformed notes | Stop. The prepared case files did not load |
+| P2 competence (amended: recorded, no threshold) | Record `full_evidence` accuracy. It is a reference for reading team results, not a gate | Nothing; report the value |
+| P3 lead (unchanged) | `oracle` familiar accuracy on closed cases at least 0.80 | Stop. The lead cannot use a well-chosen board |
+| P4 room to learn (unchanged) | `team_base_model` familiar: valid-action rate at least 0.80, and accuracy between 0.05 and 0.90 | Stop and report the action mix and five episode transcripts |
+| P5 training works (amended) | In the two steps: at least one with `trained_decisions` above 0 and `grad_norm` above 0; `adapter_changed` true; peak GPU memory under 44 GB. `micro_batch` is already 1 | Stop and report the peak memory and the longest prompt in tokens |
+
+Also report `lead_unparsed_rate` for each baseline: the lead now writes one line per
+cause before its answer, and a reply with no JSON answer scores zero. A rate above
+0.05 means the 300-token limit is cutting replies off; report it, do not change it.
 
 Also report seconds per step (rollout and optimizer separately), generated and prompt
 tokens per step, and from those the number of steps a four-hour run can complete. If

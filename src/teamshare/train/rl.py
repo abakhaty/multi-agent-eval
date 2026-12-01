@@ -33,7 +33,7 @@ from .annotate import SYSTEM as READER_SYSTEM
 from .annotate import parse_note
 from .baseline import full_evidence_prompt
 from .cases import Case
-from .env import Episode
+from .env import Episode, parse_answer
 from .io import build_split, paired_redistribution, save_cases
 from .policies import note_rule_policy, oracle_policy
 from .policy import Decision, Policy
@@ -323,7 +323,8 @@ def evaluate(policy: Policy, cases: list[Case], cfg: Config, adapter: bool, kind
             keep.extend({"condition": label or kind, "case_id": c.case_id, "variant": c.variant,
                          "open": c.open, "lead_output": t, "reward": r}
                         for c, t, r in zip(cases, texts, scores))
-        return {"n": len(cases), "accuracy": sum(scores) / len(scores)}
+        return {"n": len(cases), "accuracy": sum(scores) / len(scores),
+                "lead_unparsed_rate": sum(parse_answer(t) is None for t in texts) / len(texts)}
     episodes = [Episode(c, 0, guidance=guidance) for c in cases]
     if kind == "team":
         made = advance(policy, episodes, cfg, sample=False, adapter=adapter, role="eval")
@@ -349,6 +350,7 @@ def evaluate(policy: Policy, cases: list[Case], cfg: Config, adapter: bool, kind
             })
     closed = [r for r, e in zip(rewards, episodes) if not e.case.open]
     return {"n": len(cases), "accuracy": sum(rewards) / len(rewards),
+            "lead_unparsed_rate": sum(parse_answer(t) is None for t in lead_texts) / len(lead_texts),
             "accuracy_closed_cases": sum(closed) / len(closed) if closed else None,
             "reference_value_of_posts": sum(e.reference_value() for e in episodes) / len(episodes),
             "posts_per_episode": sum(len(e.board) for e in episodes) / len(episodes), **stats}

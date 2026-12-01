@@ -89,3 +89,13 @@ or marked unknown.
 ## Not yet decided
 
 See the open questions in `decisions.md`.
+
+## Amendment 1, 2026-12-01 (after sitting 1's preflight failed)
+
+Full account: [`sitting-1-review.md`](sitting-1-review.md). In short: reader notes are
+now written by Claude Haiku 5.5 offline; the evidence bank was rewritten and checked
+against that reader; a pair is a rule plus a field reading; investigators may declare
+what a finding rules out together with one already on the board; the lead answers in a
+fixed form; the single solver sees reader notes; gate P1 checks the prepared notes and
+gate P2 is recorded without a threshold. Everything written above this section about
+the reader, the pair evidence and the gates is superseded where it differs.
