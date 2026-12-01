@@ -33,6 +33,8 @@ the evidence.
 | Training loop with team credit and counterfactual credit | Built, tested on CPU with a tiny random model and a 0.6B model |
 | GPU sitting 1 (2026-11-30) | Setup and smoke run passed; preflight failed four gates; **no pilot, no result about learning**. See `docs/training/sitting-1-review.md` |
 | Changes for sitting 2 (reader notes from Haiku, rewritten evidence, pair declarations, memory fix) | Built, tested on CPU and with a CPU proxy of the 4B model; **not run on the GPU**; needs the user's go-ahead |
+| GPU sitting 2 (2026-12-01): team-credit pilot, one seed, 4 hours | **Done.** Trained minus untrained +5.7 points (0.3 to 11.0); no gain over a prompted baseline. See `docs/training/pilot-report.md` |
+| Counterfactual-credit arm, more seeds, held-out structures on the GPU | **Not run** |
 | Held-out logical structures and their evaluation (runbook Stage 5b) | Built, tested on CPU |
 | Review follow-up of 2026-11-30 (errata, offline baselines, diagnostic prepared) | See `docs/followup-2026-11-30.md` |
 

@@ -42,6 +42,7 @@ entries below have not been reviewed and are open to change.
 | 35 | 2026-12-01 | Investigators may declare what a finding rules out together with one on the board; the oracle reference does so | Claude | Claude | no |
 | 36 | 2026-12-01 | Preflight gates amended after failing: P1 checks prepared notes at 0.95, P2 recorded without a threshold | Claude | Claude | no; gates changed after failure, see `sitting-1-review.md` |
 | 37 | 2026-12-01 | A second sitting is not started without the owner's go-ahead in the operator session | Claude (the first approval covered one sitting) | n/a | pending user |
+| 38 | 2026-12-01 | Sitting 2: the owner approved it in the operator session and started the instance by hand; all gates passed; the team-credit pilot ran 77 steps in 4 hours. Report: `pilot-report.md` | User (approval, start), operator session (ran it), Claude (report) | done | results not yet reviewed |
 
 ## Reasons and caveats
 
