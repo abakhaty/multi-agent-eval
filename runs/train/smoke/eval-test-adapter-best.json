@@ -1,0 +1,123 @@
+{
+  "run": "/home/ec2-user/hop/runs/smoke",
+  "adapter": "adapter-best",
+  "adapter_fingerprint_loaded": "31344727677fe7b0",
+  "adapter_fingerprint_saved": "31344727677fe7b0",
+  "fingerprint_matches": true,
+  "selected_at_step": 4,
+  "test_cases": 8,
+  "full_evidence_base": {
+    "n": 8,
+    "accuracy": 0.125
+  },
+  "team_trained_adapter": {
+    "familiar": {
+      "n": 8,
+      "accuracy": 0.125,
+      "accuracy_closed_cases": 0.25,
+      "reference_value_of_posts": 0.3958333333333333,
+      "posts_per_episode": 3.125,
+      "decisions": 112,
+      "valid_rate": 0.8392857142857143,
+      "action_mix": {
+        "inspect": 36,
+        "send": 25,
+        "pass": 51
+      }
+    },
+    "redistributed": {
+      "n": 8,
+      "accuracy": 0.25,
+      "accuracy_closed_cases": 0.5,
+      "reference_value_of_posts": 0.26875,
+      "posts_per_episode": 2.875,
+      "decisions": 112,
+      "valid_rate": 0.8392857142857143,
+      "action_mix": {
+        "inspect": 38,
+        "send": 23,
+        "pass": 51
+      }
+    }
+  },
+  "team_base_model": {
+    "familiar": {
+      "n": 8,
+      "accuracy": 0.125,
+      "accuracy_closed_cases": 0.25,
+      "reference_value_of_posts": 0.3729166666666667,
+      "posts_per_episode": 2.0,
+      "decisions": 112,
+      "valid_rate": 0.875,
+      "action_mix": {
+        "inspect": 16,
+        "send": 16,
+        "request": 8,
+        "pass": 72
+      }
+    },
+    "redistributed": {
+      "n": 8,
+      "accuracy": 0.125,
+      "accuracy_closed_cases": 0.25,
+      "reference_value_of_posts": 0.33125,
+      "posts_per_episode": 2.5,
+      "decisions": 112,
+      "valid_rate": 0.8660714285714286,
+      "action_mix": {
+        "inspect": 20,
+        "send": 20,
+        "pass": 66,
+        "request": 6
+      }
+    }
+  },
+  "note_rule": {
+    "familiar": {
+      "n": 8,
+      "accuracy": 0.125,
+      "accuracy_closed_cases": 0.25,
+      "reference_value_of_posts": 0.24166666666666667,
+      "posts_per_episode": 1.125
+    },
+    "redistributed": {
+      "n": 8,
+      "accuracy": 0.25,
+      "accuracy_closed_cases": 0.5,
+      "reference_value_of_posts": 0.24791666666666667,
+      "posts_per_episode": 1.0
+    }
+  },
+  "oracle_reference": {
+    "familiar": {
+      "n": 8,
+      "accuracy": 0.5,
+      "accuracy_closed_cases": 0.75,
+      "reference_value_of_posts": 1.0,
+      "posts_per_episode": 3.5
+    },
+    "redistributed": {
+      "n": 8,
+      "accuracy": 0.125,
+      "accuracy_closed_cases": 0.25,
+      "reference_value_of_posts": 1.0,
+      "posts_per_episode": 3.5
+    }
+  },
+  "none": {
+    "familiar": {
+      "n": 8,
+      "accuracy": 0.125,
+      "accuracy_closed_cases": 0.25,
+      "reference_value_of_posts": 0.16666666666666666,
+      "posts_per_episode": 0.0
+    },
+    "redistributed": {
+      "n": 8,
+      "accuracy": 0.125,
+      "accuracy_closed_cases": 0.25,
+      "reference_value_of_posts": 0.16666666666666666,
+      "posts_per_episode": 0.0
+    }
+  }
+}

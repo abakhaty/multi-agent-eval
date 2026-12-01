@@ -51,3 +51,14 @@ download, vLLM or trainer process. **Reboot: none.**
 - The tentatively resolved Python stack (`train/requirements.resolved.txt`) uses torch 2.14.0
   with CUDA 13 runtime libraries. Which driver version the AL2023 repository installs, and
   whether it is new enough for CUDA 13, is unknown until `dnf` is queried on the host.
+
+## 2026-11-30 to 2026-12-01, sitting 1 (owner approved the runbook in the operator session)
+
+Commands run on the host as root, by class: `train/remote/setup.sh` twice (dnf install of
+cloud-utils-growpart, git, tmux, gcc, make, kernel6.18-devel and headers, nvidia-release,
+nvidia-driver-cuda 620.70.06; growpart and xfs_growfs, both no change; creation of
+/home/ec2-user/hop); `shutdown -r +0` once; writing and removing scratch files in /tmp
+(setup.sh, code archive, output archive); a copy of the first setup log at /root/setup-1.log,
+removed before the stop; read-only checks. As ec2-user: uv and a Python 3.12 environment,
+unpacking the code archive, pytest, and the smoke and preflight runs in tmux.
+**Reboot: one**, at 23:45 UTC. Instance stopped at 00:15 UTC. Details: `sitting-1.md`.
