@@ -47,8 +47,9 @@ SYSTEM = (
 # (2026-12-01) the lead had to reply with the JSON object alone, 40 tokens, and scored
 # 0.57 on closed cases even when the board held a complete set of eliminations.
 ANSWER_FORMAT = (
-    "First go through the evidence briefly: say which causes are ruled out and which "
-    "remain. Then end your reply with one JSON object on its own line: "
+    "Reply in exactly this form and nothing else. One line for each candidate cause, in "
+    "order, either 'H1: ruled out' or 'H1: not ruled out', followed by a reason of at "
+    "most ten words. Then a last line with one JSON object: "
     '{"cause": "H1", "confidence": 0.0}'
 )
 LEAD_SYSTEM = (
