@@ -36,7 +36,7 @@ SITTING STARTED 2026-12-01T03:33:40Z on g6e.4xlarge
 
   | Step | Familiar | Redistributed | Familiar, closed cases | Valid rate |
   |---|---|---|---|---|
-  | base model (baseline) | 0.300 | see report.json | 0.379 | 0.843 |
+  | base model (baseline) | 0.300 | 0.200 | 0.379 | 0.843 |
   | 15 | 0.350 | 0.300 | 0.414 | 0.845 |
   | 30 | 0.350 | 0.300 | 0.414 | 0.880 |
   | 45 | 0.300 | 0.300 | 0.379 | 0.952 |
