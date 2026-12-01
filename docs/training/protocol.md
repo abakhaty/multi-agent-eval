@@ -99,3 +99,43 @@ what a finding rules out together with one already on the board; the lead answer
 fixed form; the single solver sees reader notes; gate P1 checks the prepared notes and
 gate P2 is recorded without a threshold. Everything written above this section about
 the reader, the pair evidence and the gates is superseded where it differs.
+
+## Amendment 2, 2026-12-01: the first comparison of the two credit methods
+
+Written before the counterfactual-credit run. Requested by the user ("B": one
+counterfactual-credit run at equal time, plus held-out structures for both adapters).
+Design and analysis proposed by Claude; not reviewed.
+
+**Runs compared.** `pilot-team-s0` (done, code `4355173`) and `pilot-cf-s0` (to run,
+`train/configs/pilot_cf.json`). Same model, seed, cases, reader notes, adapter shape,
+learning rate, generation settings and prompts. They differ only in `credit`.
+
+**Counterfactual settings, fixed before any GPU data and unchanged from decision 14:**
+per case one base episode; two decision points drawn uniformly from its turns; at each,
+four alternative actions sampled from the current policy at the restored state; each
+continued once to the end; advantage is the alternative's outcome minus the mean of the
+other three. That is eight extra terminal outcomes per case, the budget C3 uses. Only
+the alternatives are trained on.
+
+**Equal compute means equal wall-clock time:** 14,400 seconds including preparation, on
+the same instance size (g6e.4xlarge, one L40S), with the same rollout and update code.
+Between the two runs the code changed only in evaluation options and reporting. Steps,
+updates, episodes, branches, agent turns, tokens by role and optimizer tokens are
+reported for both, so a reader can normalise differently. The methods will complete
+different numbers of steps; that is part of what is being compared.
+
+**Primary comparison.** Counterfactual `adapter-best` minus team `adapter-best` on the
+150 test cases, both allocations pooled by case, 95% bootstrap interval
+(`python -m teamshare.train.report runs/train/pilot-cf-s0 runs/train/pilot-team-s0`).
+Reading, fixed now: an interval above zero favours counterfactual credit; below zero
+favours team credit; otherwise "no detectable difference at this scale". With 150
+cases the interval will be roughly plus or minus 6 points.
+
+**Secondary, all labelled as such.** The same difference on the four held-out
+structures pooled, on each allocation, and on final checkpoints if they are scored;
+each adapter against the untrained and the prompted model; loss under redistribution.
+
+**Known limits, stated in advance.** One seed per method, so seed-to-seed variation is
+unmeasured and could exceed any difference seen. `adapter-best` is the best of a few
+checkpoints on 40 validation cases, which is a noisy choice. The lead caps accuracy
+near 67%. A null result here would not show the methods are equivalent.

@@ -481,10 +481,14 @@ def train(cfg: Config, policy: Policy | None = None) -> dict:
     return report
 
 
-def evaluate_run(run_dir, which: str = "adapter-best", policy_factory=None) -> dict:
+def evaluate_run(run_dir, which: str = "adapter-best", policy_factory=None, adapter_only: bool = False) -> dict:
     """Held-out test evaluation in a NEW process state: load the base model and the saved
     adapter from disk, confirm the adapter is the one the run saved, then score the
-    trained adapter and the untrained base model under identical settings."""
+    trained adapter and the untrained base model under identical settings.
+
+    `adapter_only` scores just the trained adapter (used for a second checkpoint of a
+    run whose base-model and reference conditions are already on file) and writes
+    eval-test-<which>-only.json."""
     from .io import load_cases
 
     run = Path(run_dir)
@@ -506,13 +510,17 @@ def evaluate_run(run_dir, which: str = "adapter-best", policy_factory=None) -> d
         "fingerprint_matches": saved.get("fingerprint") in (None, fingerprint) and saved.get("fingerprint") is not None,
         "selected_at_step": saved.get("step"),
         "test_cases": len(test),
-        "full_evidence_base": evaluate(policy, test, cfg, False, "full_evidence", kept, "full_evidence_base"),
         "team_trained_adapter": evaluate_pair(policy, test, twins, cfg, True, "team", kept, "team_trained_adapter"),
-        "team_base_model": evaluate_pair(policy, test, twins, cfg, False, "team", kept, "team_base_model"),
-        "note_rule": evaluate_pair(policy, test, twins, cfg, False, "note_rule", kept, "note_rule"),
-        "oracle_reference": evaluate_pair(policy, test, twins, cfg, False, "oracle", kept, "oracle_reference"),
-        "none": evaluate_pair(policy, test, twins, cfg, False, "none", kept, "none"),
     }
+    if not adapter_only:
+        result.update({
+            "full_evidence_base": evaluate(policy, test, cfg, False, "full_evidence", kept, "full_evidence_base"),
+            "team_base_model": evaluate_pair(policy, test, twins, cfg, False, "team", kept, "team_base_model"),
+            "note_rule": evaluate_pair(policy, test, twins, cfg, False, "note_rule", kept, "note_rule"),
+            "oracle_reference": evaluate_pair(policy, test, twins, cfg, False, "oracle", kept, "oracle_reference"),
+            "none": evaluate_pair(policy, test, twins, cfg, False, "none", kept, "none"),
+        })
+    which = f"{which}-only" if adapter_only else which
     (run / f"eval-test-{which}.json").write_text(json.dumps(result, indent=2))
     with (run / f"episodes-test-{which}.jsonl").open("w") as handle:
         for row in kept:
@@ -558,7 +566,7 @@ def evaluate_prompted(run_dir, which: str = "adapter-best", policy_factory=None)
 
 
 def evaluate_structural(run_dir, which: str = "adapter-best", per_suite: int = 60, team4: int = 30,
-                        seed: int = 2026, policy_factory=None) -> dict:
+                        seed: int = 2026, policy_factory=None, adapter_only: bool = False) -> dict:
     """FOLLOW-UP EVALUATION, added 2026-11-30 after review; not part of the pilot as
     first configured. Scores a saved adapter and the untrained base model on suites that
     separate three things the pilot's own test set mixes or omits:
@@ -593,14 +601,20 @@ def evaluate_structural(run_dir, which: str = "adapter-best", per_suite: int = 6
         cases, notes = prepared_or_annotated(policy, cfg, f"cases-structural-{name}.jsonl", raw)
         twins = paired_redistribution(cases, seed)
         save_cases(cases, run / f"cases-structural-{name}.jsonl")
-        result["suites"][name] = {
+        suite = {
             "cases": len(cases), "notes": notes,
-            "full_evidence_base": evaluate(policy, cases, cfg, False, "full_evidence", kept, f"{name}/full_evidence_base"),
             "team_trained_adapter": evaluate_pair(policy, cases, twins, cfg, True, "team", kept, f"{name}/team_trained_adapter"),
-            "team_base_model": evaluate_pair(policy, cases, twins, cfg, False, "team", kept, f"{name}/team_base_model"),
-            "note_rule": evaluate_pair(policy, cases, twins, cfg, False, "note_rule", kept, f"{name}/note_rule"),
-            "oracle_reference": evaluate_pair(policy, cases, twins, cfg, False, "oracle", kept, f"{name}/oracle_reference"),
         }
+        if not adapter_only:  # a second run on the same suites need not repeat these
+            suite.update({
+                "full_evidence_base": evaluate(policy, cases, cfg, False, "full_evidence", kept, f"{name}/full_evidence_base"),
+                "team_base_model": evaluate_pair(policy, cases, twins, cfg, False, "team", kept, f"{name}/team_base_model"),
+                "note_rule": evaluate_pair(policy, cases, twins, cfg, False, "note_rule", kept, f"{name}/note_rule"),
+                "oracle_reference": evaluate_pair(policy, cases, twins, cfg, False, "oracle", kept, f"{name}/oracle_reference"),
+            })
+        result["suites"][name] = suite
+    result["per_suite"], result["team4"], result["adapter_only"] = per_suite, team4, adapter_only
+    which = f"{which}-only" if adapter_only else which
     (run / f"eval-structural-{which}.json").write_text(json.dumps(result, indent=2))
     with (run / f"episodes-structural-{which}.jsonl").open("w") as handle:
         for row in kept:
@@ -615,13 +629,18 @@ def main() -> None:
     parser.add_argument("--config", help="train from a config file")
     parser.add_argument("--evaluate", help="evaluate a finished run directory on its held-out test cases")
     parser.add_argument("--adapter", default="adapter-best")
+    parser.add_argument("--adapter-only", action="store_true",
+                        help="score only the trained adapter; base and reference conditions are on file")
+    parser.add_argument("--per-suite", type=int, default=60)
+    parser.add_argument("--team4", type=int, default=30)
     args = parser.parse_args()
     if args.evaluate_prompted:
         print(json.dumps(evaluate_prompted(args.evaluate_prompted, args.adapter), indent=2))
     elif args.evaluate_structural:
-        print(json.dumps(evaluate_structural(args.evaluate_structural, args.adapter), indent=2))
+        print(json.dumps(evaluate_structural(args.evaluate_structural, args.adapter, args.per_suite, args.team4,
+                                             adapter_only=args.adapter_only), indent=2))
     elif args.evaluate:
-        print(json.dumps(evaluate_run(args.evaluate, args.adapter), indent=2))
+        print(json.dumps(evaluate_run(args.evaluate, args.adapter, adapter_only=args.adapter_only), indent=2))
     else:
         cfg = Config(**json.loads(Path(args.config).read_text()))
         print(json.dumps(train(cfg), indent=2))

@@ -262,6 +262,33 @@ def test_prompted_baseline_adds_guidance_only_where_asked(tmp_path):
     assert GUIDANCE.strip()[:30] not in (out / "log.jsonl").read_text()
 
 
+def test_two_runs_are_compared_on_the_cases_both_were_scored_on(tmp_path):
+    from teamshare.train import report
+
+    runs = []
+    for name, credit in (("a", "counterfactual"), ("b", "team")):
+        cfg = rl.Config(out=str(tmp_path / name), credit=credit, train_cases=3, val_cases=2, test_cases=3, steps=1,
+                        cases_per_step=1, group_size=2, eval_every=1, save_every=1, max_new_tokens=4,
+                        lead_max_new_tokens=3, lr=1e-2)
+        rl.train(cfg, policy=tiny_policy())
+        factory = lambda path: tiny_policy(adapter_path=path)
+        rl.evaluate_run(cfg.out, policy_factory=factory)
+        only = rl.evaluate_run(cfg.out, "adapter-last", policy_factory=factory, adapter_only=True)
+        assert set(only) & {"team_base_model", "note_rule", "oracle_reference"} == set()
+        assert (Path(cfg.out) / "eval-test-adapter-last-only.json").exists()
+        structural = rl.evaluate_structural(cfg.out, per_suite=2, team4=1, policy_factory=factory,
+                                            adapter_only=(name == "a"))
+        assert ("team_base_model" in structural["suites"]["dual"]) == (name == "b")
+        runs.append(cfg.out)
+    result = report.between(*runs)
+    assert result["test"]["test"]["n"] == 3 and result["test"]["test/familiar"]["n"] == 3
+    assert result["structural"]["new structures, pooled"]["n"] == 8  # four structures, two cases each
+    assert report.between(*runs, which="adapter-last")["test"]["test"]["n"] == 3
+    assert -1.0 <= result["test"]["test"]["mean"] <= 1.0
+    # the single-run comparison still works and ignores the single solver's rows
+    assert "team_trained_adapter minus team_base_model" in report.compare(runs[1])["comparisons"]
+
+
 def test_time_limit_stops_the_run(tmp_path):
     cfg = rl.Config(out=str(tmp_path / "t"), train_cases=3, val_cases=2, test_cases=2, steps=50,
                     cases_per_step=1, group_size=2, eval_every=100, save_every=100, max_new_tokens=3,

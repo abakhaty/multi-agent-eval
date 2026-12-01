@@ -88,5 +88,10 @@ def stop() -> dict:
 
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else "status"
+    if command == "start" and len(sys.argv) > 2:  # e.g. `start g6e.4xlarge`: try only these sizes
+        wanted = [t for t in sys.argv[2:] if t in ALLOWED_TYPES]
+        if not wanted:
+            raise SystemExit(f"sizes must be among {ALLOWED_TYPES}")
+        ALLOWED_TYPES[:] = wanted
     result = {"status": status, "start": start, "stop": stop}.get(command, lambda: wait(sys.argv[2]))()
     print(json.dumps(result, indent=2))

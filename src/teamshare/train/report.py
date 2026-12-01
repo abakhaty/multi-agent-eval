@@ -40,7 +40,7 @@ def load(run_dir) -> dict:
             continue
         for line in path.read_text().splitlines():
             row = json.loads(line)
-            if "variant" in row and "steps" in row or row.get("condition") in ("none", "note_rule", "oracle_reference"):
+            if "steps" in row:  # team and scripted conditions; the single solver has no episode
                 by[(row["condition"], row["variant"])][row["case_id"]] = row
     return by
 
@@ -75,7 +75,56 @@ def compare(run_dir) -> dict:
     return out
 
 
+def adapter_rows(run_dir, which: str, kind: str) -> dict:
+    """(suite, variant, case) -> episode of the trained adapter, from a run's test or
+    structural episode file for one checkpoint. Reads the "-only" file if that is the
+    one that exists."""
+    run = Path(run_dir)
+    path = next((q for q in (run / f"episodes-{kind}-{which}.jsonl", run / f"episodes-{kind}-{which}-only.jsonl")
+                 if q.exists()), None)
+    rows = {}
+    for line in (path.read_text().splitlines() if path else []):
+        row = json.loads(line)
+        suite, _, condition = row["condition"].rpartition("/")
+        if condition == "team_trained_adapter":
+            rows[(suite or "test", row["variant"], row["case_id"])] = row
+    return rows
+
+
+NEW_STRUCTURES = ("triple", "no-pair", "conflict", "dual")
+
+
+def between(run_a, run_b, which: str = "adapter-best") -> dict:
+    """Run A's trained adapter minus run B's, on the cases both were scored on. The two
+    runs must have used the same case files. Pooled figures average a case's two
+    allocations first, so the case is the unit."""
+    out: dict = {"a": str(run_a), "b": str(run_b), "checkpoint": which}
+    for kind in ("test", "structural"):
+        a, b = adapter_rows(run_a, which, kind), adapter_rows(run_b, which, kind)
+        shared = sorted(set(a) & set(b))
+        if not shared:
+            continue
+        groups: dict[str, dict] = defaultdict(lambda: defaultdict(list))
+        for suite, variant, case in shared:
+            d = a[(suite, variant, case)]["reward"] - b[(suite, variant, case)]["reward"]
+            groups[suite][case].append(d)
+            groups[f"{suite}/{variant}"][case].append(d)
+            if suite in NEW_STRUCTURES:
+                groups["new structures, pooled"][(suite, case)].append(d)
+        out[kind] = {name: bootstrap([sum(v) / len(v) for v in cases.values()])
+                     for name, cases in sorted(groups.items())}
+    return out
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 2:  # two runs: A minus B
+        which = sys.argv[3] if len(sys.argv) > 3 else "adapter-best"
+        result = between(sys.argv[1], sys.argv[2], which)
+        Path(sys.argv[1], f"between-{Path(sys.argv[2]).name}-{which}.json").write_text(json.dumps(result, indent=2))
+        for kind in ("test", "structural"):
+            for name, p in result.get(kind, {}).items():
+                print(f"{kind} {name}: {100 * p['mean']:+.1f} points ({100 * p['low']:+.1f} to {100 * p['high']:+.1f}), n={p['n']}")
+        sys.exit(0)
     result = compare(sys.argv[1])
     Path(sys.argv[1], "comparisons.json").write_text(json.dumps(result, indent=2))
     for name, entry in result["comparisons"].items():

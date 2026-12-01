@@ -43,6 +43,9 @@ entries below have not been reviewed and are open to change.
 | 36 | 2026-12-01 | Preflight gates amended after failing: P1 checks prepared notes at 0.95, P2 recorded without a threshold | Claude | Claude | no; gates changed after failure, see `sitting-1-review.md` |
 | 37 | 2026-12-01 | A second sitting is not started without the owner's go-ahead in the operator session | Claude (the first approval covered one sitting) | n/a | pending user |
 | 38 | 2026-12-01 | Sitting 2: the owner approved it in the operator session and started the instance by hand; all gates passed; the team-credit pilot ran 77 steps in 4 hours. Report: `pilot-report.md` | User (approval, start), operator session (ran it), Claude (report) | done | results not yet reviewed |
+| 39 | 2026-12-01 | Next step is one counterfactual-credit run at equal time plus held-out structures for both adapters (option B), not the three-seed campaign | Claude (options and recommendation), User (chose B) | prepared; not yet run | yes |
+| 40 | 2026-12-01 | Equal compute is equal wall-clock time on the same instance size; primary comparison and its reading fixed in Amendment 2 before the run | Claude | Claude | no |
+| 41 | 2026-12-01 | Held-out structures use 40 cases per suite, not 60, so both adapters fit in one sitting | Claude | Claude | no |
 
 ## Reasons and caveats
 

@@ -74,6 +74,48 @@ are on the root volume from sitting 1.
    `runs/smoke` from sitting 1 under a new name.
 5. Continue from Stage 2.
 
+## Sitting 3: counterfactual-credit run and held-out structures (added 2026-12-01)
+
+The owner chose this on 2026-12-01 in the design session ("B"). It needs the owner's
+go-ahead typed in the operating session, like every sitting. Marker file:
+`runs/train/host/sitting-3.md`. Hard stop 7.5 hours after launch. Stop the instance at
+the end in every outcome.
+
+**Do not delete or overwrite `/home/ec2-user/hop/runs/pilot-team-s0`.** Its adapters
+exist nowhere else and are evaluated again here.
+
+1. **Same instance size as the team run.** Start with `python train/remote/ec2.py start
+   g6e.4xlarge` (that size only). If the owner starts the instance by hand, check the
+   type: if it is not g6e.4xlarge, stop the instance, write `SITTING ABORTED: wrong
+   size` and report. The two training runs are compared at equal wall-clock time, so
+   they must run on the same hardware.
+2. Marker first, then Stage 0. Run `train/remote/setup.sh` (expect `SETUP-OK`), replace
+   `/home/ec2-user/hop/repo` with a fresh archive of the branch head including
+   `train/cases`, reinstall, run the Stage 1 step 3 tests. No smoke run.
+3. **C1, counterfactual preflight (at most 20 minutes).** `venv/bin/python -m
+   teamshare.train.rl --config repo/train/configs/preflight_cf.json`. Gates: exit 0;
+   prepared notes loaded (P1 as amended); in the two steps `branches` above 0, at least
+   one step with `trained_decisions` above 0 and `grad_norm` above 0; `adapter_changed`
+   true. Report seconds per step and trained decisions per step. If a gate fails, stop.
+4. **C2, counterfactual pilot (four hours, enforced twice).** `timeout 15300
+   venv/bin/python -m teamshare.train.rl --config repo/train/configs/pilot_cf.json` in
+   tmux. Same rules as Stage 4: check every 15 minutes, change nothing, no restart.
+5. **C3, evaluation from disk (about 40 minutes).** `--evaluate
+   /home/ec2-user/hop/runs/pilot-cf-s0`, exactly as Stage 5.
+6. **C4, held-out structures for both adapters.** If at least 80 minutes remain:
+   `--evaluate-structural /home/ec2-user/hop/runs/pilot-team-s0 --per-suite 40 --team4
+   20` (expected about 60 minutes; not measured). Then, if at least 45 minutes remain:
+   `--evaluate-structural /home/ec2-user/hop/runs/pilot-cf-s0 --per-suite 40 --team4 20
+   --adapter-only` (expected about 30 minutes). Both read the same prepared case files.
+7. **C5, final checkpoints, only if at least 40 minutes remain after C4.** `--evaluate
+   <run> --adapter adapter-last --adapter-only` for `pilot-cf-s0`, then for
+   `pilot-team-s0`.
+8. Stage 6. Copy `runs/pilot-cf-s0` outputs, the new `eval-structural-*`,
+   `episodes-structural-*`, `eval-test-*-only.json` and `episodes-test-*-only.jsonl`
+   files of both runs, and the preflight's log and report. Record each adapter's path,
+   size and sha256. Report every number the Stage 6 list asks for, for the
+   counterfactual run, plus `branches` and `trained_decisions` per step.
+
 ## Stage 0. Confirm the host (read-only, 2 minutes)
 
 Instance is Online in Systems Manager. Report instance type, `df -h /`, `lsblk`,
