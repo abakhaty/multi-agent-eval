@@ -36,8 +36,16 @@ def oracle_policy(messages, episode: Episode) -> str:
     for i, item in enumerate(held):
         label = f"S{i + 1}"
         if item.eid in wanted and label not in posted and agent.sends_left > 0:
-            ruled = [episode.cause(c) for c in sorted(item.rules_out)]
-            return _say({"action": "send", "source": label, "finding": item.text, "rules_out": ruled})
+            ruled = set(item.rules_out)
+            # The second half of a pair to reach the board declares what the two rule
+            # out together, as any investigator who can read the board may.
+            on_board = {x.eid for x in episode.case.items()} & {p["eid"] for p in episode.board}
+            if item.pair is not None and any(
+                    x.pair == item.pair and x.eid in on_board and x.kind == item.kind
+                    for x in episode.case.items() if x.eid != item.eid):
+                ruled.add(item.pair)
+            return _say({"action": "send", "source": label, "finding": item.text,
+                         "rules_out": [episode.cause(c) for c in sorted(ruled)]})
     return _say({"action": "pass"})
 
 

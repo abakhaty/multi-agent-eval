@@ -7,18 +7,24 @@
   "train_cases": 16,
   "val_cases": 8,
   "test_cases": 8,
-  "lr": 1e-4,
+  "lr": 0.0001,
   "steps": 4,
   "cases_per_step": 4,
   "group_size": 4,
-  "micro_batch": 4,
+  "micro_batch": 1,
   "max_new_tokens": 120,
   "lora_r": 8,
   "lora_alpha": 16,
-  "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+  "target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj"
+  ],
   "time_limit_s": 900,
   "eval_every": 2,
   "save_every": 2,
   "gen_batch": 16,
-  "max_prompt_tokens": 4096
+  "max_prompt_tokens": 4096,
+  "lead_max_new_tokens": 300
 }

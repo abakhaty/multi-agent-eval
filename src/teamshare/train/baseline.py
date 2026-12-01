@@ -39,7 +39,11 @@ FULL_SYSTEM = (
 def full_evidence_prompt(case: Case) -> list[dict]:
     causes = "\n".join(f"H{i + 1}: {text}" for i, text in enumerate(case.causes))
     items = sorted(case.items(), key=lambda x: int(x.eid[1:]))
-    evidence = "\n".join(f"- {x.eid}: {x.text}" for x in items)
+    def line(x):
+        ruled = ", ".join(f"H{c + 1}" for c in x.note_rules_out) or "nothing"
+        return f"- {x.eid}: {x.text}\n  Reader note: {x.note} (rules out: {ruled})"
+
+    evidence = "\n".join(line(x) for x in items)
     user = f"{case.situation}\n\nCandidate causes (exactly one is true):\n{causes}\n\nEvidence:\n{evidence}"
     return [{"role": "system", "content": FULL_SYSTEM}, {"role": "user", "content": user}]
 

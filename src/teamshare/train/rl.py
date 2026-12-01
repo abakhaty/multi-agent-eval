@@ -75,6 +75,9 @@ class Config:
     save_every: int = 25
     gen_batch: int = 32
     max_prompt_tokens: int = 4096
+    # Directory of case files whose reader notes were written offline by a stronger
+    # frozen reader (train/prepare.py). Empty: the base model writes the notes.
+    cases_dir: str = ""
 
 
 # ---------- running episodes in batches ----------
@@ -278,6 +281,31 @@ def annotate(policy: Policy, cases: list[Case]) -> tuple[list[Case], dict]:
                   "note_matches_simulator": match / max(1, len(jobs))}
 
 
+def prepared_or_annotated(policy: Policy, cfg: Config, filename: str, fresh: list[Case]) -> tuple[list[Case], dict]:
+    """Reader notes for `fresh` cases: from a prepared file if the run names a
+    `cases_dir`, otherwise written by the base model. A prepared file must hold exactly
+    the cases this run would generate, so a stale file cannot be used by accident."""
+    if not cfg.cases_dir:
+        return annotate(policy, fresh)
+    from .io import load_cases
+    path = Path(cfg.cases_dir) / filename
+    if not path.is_absolute() and not path.exists():
+        path = Path(__file__).resolve().parents[3] / path
+    prepared = load_cases(path)[: len(fresh)]
+    strip = lambda c: replace(c, holdings=tuple(tuple(replace(x, note="", note_rules_out=(), note_source="none")
+                                                      for x in h) for h in c.holdings))
+    if [strip(c) for c in prepared] != [strip(c) for c in fresh]:
+        raise ValueError(f"{path} does not match the cases this configuration generates; "
+                         "run train/prepare.py again with this code and config")
+    items = [x for c in prepared for x in c.items()]
+    sources = sorted({x.note_source for x in items})
+    if any(not s.startswith("model:") for s in sources):
+        raise ValueError(f"{path} has items without model-written notes: {sources}")
+    return prepared, {"items": len(items), "malformed_notes": sum(x.note == x.text and not x.note_rules_out for x in items),
+                      "note_matches_simulator": sum(set(x.note_rules_out) == set(x.rules_out) for x in items) / max(1, len(items)),
+                      "note_source": sources, "prepared_file": str(path)}
+
+
 def evaluate(policy: Policy, cases: list[Case], cfg: Config, adapter: bool, kind: str = "team",
              keep: list | None = None, label: str = "", guidance: str = "") -> dict:
     """Greedy evaluation of one condition on a list of cases. `adapter` says whose
@@ -358,7 +386,8 @@ def train(cfg: Config, policy: Policy | None = None) -> dict:
     report: dict = {"config": asdict(cfg)}
     data = {}
     for split, count in (("train", cfg.train_cases), ("val", cfg.val_cases), ("test", cfg.test_cases)):
-        cases, note_stats = annotate(policy, build_split(split, count, cfg.n_agents, cfg.seed))
+        cases, note_stats = prepared_or_annotated(policy, cfg, f"cases-{split}.jsonl",
+                                                  build_split(split, count, cfg.n_agents, cfg.seed))
         data[split] = cases
         save_cases(cases, out / f"cases-{split}.jsonl")
         emit({"event": "annotated", "split": split, **note_stats})
@@ -559,7 +588,7 @@ def evaluate_structural(run_dir, which: str = "adapter-best", per_suite: int = 6
                     "label": "follow-up evaluation, added 2026-11-30", "suites": {}}
     kept: list[dict] = []
     for name, raw in suites.items():
-        cases, notes = annotate(policy, raw)
+        cases, notes = prepared_or_annotated(policy, cfg, f"cases-structural-{name}.jsonl", raw)
         twins = paired_redistribution(cases, seed)
         save_cases(cases, run / f"cases-structural-{name}.jsonl")
         result["suites"][name] = {

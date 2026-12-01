@@ -33,7 +33,8 @@ SYSTEM = (
     "Each turn, reply with exactly one JSON object and nothing else:\n"
     '  {{"action": "inspect", "source": "S2"}}  read one of your sources\n'
     '  {{"action": "send", "source": "S2", "finding": "...", "rules_out": ["H3"]}}  post a '
-    "finding from a source you have read; list the causes it rules out, or []\n"
+    "finding from a source you have read; list the causes it rules out, alone or "
+    "together with a finding already on the board, or []\n"
     '  {{"action": "request", "to": "I2", "about": "H4"}}  ask a teammate what they hold '
     "about one cause\n"
     '  {{"action": "reply", "request": "R1", "source": "S1", "finding": "..."}}  answer a '
