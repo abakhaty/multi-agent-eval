@@ -62,7 +62,7 @@ class Config:
     grad_clip: float = 1.0
     temperature: float = 1.0
     max_new_tokens: int = 160
-    lead_max_new_tokens: int = 40
+    lead_max_new_tokens: int = 300
     # adapter
     lora_r: int = 16
     lora_alpha: int = 32

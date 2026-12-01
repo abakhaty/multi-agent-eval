@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import random
 from dataclasses import dataclass, field
 
@@ -41,6 +42,33 @@ SYSTEM = (
     "You have {rounds} turns, may post at most {sends} findings and make at most "
     "{requests} requests. Posts are limited, so choose what will most help the lead."
 )
+
+# The lead reasons in the open before it answers. In the first GPU preflight
+# (2026-12-01) the lead had to reply with the JSON object alone, 40 tokens, and scored
+# 0.57 on closed cases even when the board held a complete set of eliminations.
+ANSWER_FORMAT = (
+    "First go through the evidence briefly: say which causes are ruled out and which "
+    "remain. Then end your reply with one JSON object on its own line: "
+    '{"cause": "H1", "confidence": 0.0}'
+)
+LEAD_SYSTEM = (
+    "You are the lead investigator. Decide which candidate cause is true using only "
+    "the findings on the board. Some findings rule causes out; some only suggest a "
+    "cause. " + ANSWER_FORMAT
+)
+
+
+def parse_answer(text: str) -> str | None:
+    """The cause named by the last JSON object in a reply, or None."""
+    for found in reversed(re.findall(r"\{[^{}]*\}", text)):
+        try:
+            cause = json.loads(found).get("cause")
+        except (ValueError, AttributeError):
+            continue
+        if isinstance(cause, str):
+            return cause.strip()
+    return None
+
 
 # PROMPTED BASELINE ONLY (added 2026-11-30, before any GPU run). A plain-language version
 # of the scripted note rule. Never part of a training prompt: it exists so a trained
@@ -288,12 +316,7 @@ class Episode:
         posts = list(self.board)
         random.Random(f"{case.case_id}:{len(posts)}:{self.turn}").shuffle(posts)
         body = "\n".join(f"- {self._post_text(p)}" for p in posts) or "No findings were posted."
-        system = (
-            "You are the lead investigator. Decide which candidate cause is true using only "
-            "the findings on the board. Some findings rule causes out; some only suggest a "
-            "cause. Reply with one JSON object: "
-            '{"cause": "H1", "confidence": 0.0}'
-        )
+        system = LEAD_SYSTEM
         user = f"{case.situation}\n\nCandidate causes (exactly one is true):\n{causes}\n\nBoard:\n{body}"
         return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
@@ -302,11 +325,7 @@ class Episode:
 
     def score(self, lead_output: str) -> float:
         """Independent check of the lead's answer against the case's true cause."""
-        try:
-            answer = json.loads(lead_output[lead_output.index("{") : lead_output.rindex("}") + 1])
-            return float(answer.get("cause") == self.cause(self.case.truth))
-        except (ValueError, json.JSONDecodeError, AttributeError):
-            return 0.0
+        return float(parse_answer(lead_output) == self.cause(self.case.truth))
 
     def reference_value(self) -> float:
         """ORACLE REFERENCE, for analysis only: what a face-value lead would score on the

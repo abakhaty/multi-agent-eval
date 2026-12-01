@@ -25,15 +25,14 @@ from collections import Counter
 from pathlib import Path
 
 from .cases import Case
-from .env import Episode
+from .env import ANSWER_FORMAT, Episode
 from .io import load_cases, paired_redistribution
 from .llm import Chat, parallel
 from .policies import note_rule_policy, oracle_policy
 
 FULL_SYSTEM = (
     "You are an investigator. Decide which candidate cause is true using the evidence "
-    "below. Some evidence rules causes out; some only suggests a cause. Reply with one "
-    'JSON object: {"cause": "H1", "confidence": 0.0}'
+    "below. Some evidence rules causes out; some only suggests a cause. " + ANSWER_FORMAT
 )
 
 

@@ -137,13 +137,16 @@ class Policy:
             ids[row, : len(seq)] = torch.tensor(seq)
             mask[row, : len(seq)] = 1
         logits = self.model(input_ids=ids.to(self.device), attention_mask=mask.to(self.device)).logits
-        logp = torch.log_softmax(logits.float(), dim=-1)
         out = []
         for row, d in enumerate(batch):
             start, n = len(d.prompt_ids), len(d.output_ids)
             targets = torch.tensor(d.output_ids, device=self.device)
-            # the token at position p is predicted from position p - 1
-            out.append(logp[row, start - 1 : start - 1 + n].gather(1, targets[:, None])[:, 0])
+            # The token at position p is predicted from position p - 1. The softmax is
+            # taken on the output positions only: over the whole sequence it is
+            # (tokens x vocabulary) floats, which is what ran the first preflight out
+            # of memory.
+            logp = torch.log_softmax(logits[row, start - 1 : start - 1 + n].float(), dim=-1)
+            out.append(logp.gather(1, targets[:, None])[:, 0])
         return out
 
     def loss(self, batch: list[Decision]) -> torch.Tensor:
