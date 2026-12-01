@@ -30,3 +30,29 @@ SITTING STARTED 2026-12-01T03:33:40Z on g6e.4xlarge
   Other baselines (familiar / redistributed accuracy): none 0.167 / 0.167; note_rule 0.333 / 0.367; oracle 0.733 / 0.700 (closed 0.841 / 0.841); team_base_model 0.300 / 0.400 (closed 0.318 / 0.432; valid 0.825 / 0.862). After 2 steps: 0.283 / 0.367.
   Timing: setup (notes load and baselines) 563.1 s; step 1 rollout 128.75 s, step 2 rollout 134.33 s; optimizer_s logged 24.7 then 49.68 (report total 74.4); wall clock between step lines 184 s; final evaluation of 60 cases about 494 s. Per step: about 14,200 generated and 360,000 prompt tokens. Estimate for a four-hour run with 40 validation cases every 15 steps: roughly 65 to 70 steps (not the configured 400).
 - Stage 4 pilot started 04:12 (`timeout 15300`, config limit 14400 s). No pilot setting changed.
+- Stage 4 pilot, 04:11:21 to 08:12:31: exit 0, `stopped_by` "time limit", 77 steps done, 70 optimizer updates (policy version did not advance at steps 24, 25, 26, 28, 42, 49, 65), 2,464 episodes, 10,360 trained decisions. total_seconds 14,468; setup 376.5 s; rollout 9,879.5 s; optimizer 2,290.3 s; evaluation 1,912.8 s; about 183 s per step. Training tokens: 1,252,083 generated, 33,486,495 prompt. adapter_changed true (0b7c2650aef0af34 to a0d332b39466b74f). No setting was changed and nothing was restarted.
+  Checks every 15 minutes, 04:11 to 08:27: process alive at each check until the end, 0 tracebacks. nvidia-smi memory used: 16.3, 24.5, 30.5, 30.5, 33.5, 36.6, 42.7 GB through 05:41, 23.7 GB at 07:27 (full list in the operator's check log, not committed). Logged `gpu_mem_gb` (max allocated) 18.47 to 19.61. Two recovered allocator OOM warnings in pilot.log (04:19:33 during baselines, 06:11:08 during training); the run continued both times.
+  Validation (40 cases; familiar / redistributed accuracy; valid rate familiar):
+
+  | Step | Familiar | Redistributed | Familiar, closed cases | Valid rate |
+  |---|---|---|---|---|
+  | base model (baseline) | 0.300 | see report.json | 0.379 | 0.843 |
+  | 15 | 0.350 | 0.300 | 0.414 | 0.845 |
+  | 30 | 0.350 | 0.300 | 0.414 | 0.880 |
+  | 45 | 0.300 | 0.300 | 0.379 | 0.952 |
+  | 60 | 0.350 | 0.250 | 0.414 | 0.977 |
+  | 75 | 0.300 | 0.225 | 0.345 | 0.955 |
+
+  best_val: score 0.325 at step 15 (adapter-best saved 05:05). Other validation baselines (familiar): full_evidence 0.375; none 0.150; note_rule 0.375; oracle 0.625 (closed 0.828). Mean training reward per 11 steps: 0.409, 0.375, 0.347, 0.361, 0.446, 0.435, 0.446. Training valid rate 0.804 to 0.991.
+- Stage 5 evaluation started 08:27:52 in tmux `evals`, which runs Stage 5, then 5a if at least 45 minutes remain before 11:02, then 5b if at least 75 remain, each under a timeout ending 10:45.
+- Outputs copied so far (sha256 verified): pilot to `runs/train/pilot-team-s0/`; this sitting's smoke and preflight to `runs/train/smoke-sitting2/` and `runs/train/preflight-sitting2/` (sitting 1's stay in `smoke/` and `preflight/`).
+
+## Adapters (on the host only)
+| Path under /home/ec2-user/hop/runs | Bytes (directory) | sha256 of adapter_model.safetensors |
+|---|---|---|
+| pilot-team-s0/adapter-best | 132196268 | 78adf27ddd2f767a4742d7e54f2f5ac643cef0c45a8344998e22d595b2a845a5 |
+| pilot-team-s0/adapter-last | 132194385 | a25b2546c7d5f2e7a414fb755402e5d3a571c541b798b6ea9d59912ec4a907ed |
+| preflight/adapter-best | 132196326 | f977d62a16991c756ba50a60fd54ebff9875368e3dd1adcec29fe5e6be22c4cd |
+| preflight/adapter-last | 132194385 | f977d62a16991c756ba50a60fd54ebff9875368e3dd1adcec29fe5e6be22c4cd |
+| smoke/adapter-best | 9212605 | 9d756c2a52079e9f626bbe2cf247c761f1ecddea6fcebdbd21140e6ca7d2c2c1 |
+| smoke/adapter-last | 9210923 | 9d756c2a52079e9f626bbe2cf247c761f1ecddea6fcebdbd21140e6ca7d2c2c1 |
