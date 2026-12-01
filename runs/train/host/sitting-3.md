@@ -20,3 +20,15 @@ trig_01LLLe22oEsSGzcqEVEJjnZM ("Sitting 3: retry instance start") disabled. Inst
 `stopped`. Instance type reads g6e.xlarge at 16:45; it read g6e.4xlarge at 14:44 and 15:45
 before each attempt. Cause of the change not established; not altered by the operator session
 at 16:45. Nothing on the host was changed today after the sitting-2 stop.
+
+## Approval, 2026-12-01 about 17:25
+The owner typed in the operator session: "i approve sitting 3. auto retry frequently with x
+then 2x then 4x. let's take this study home". Sitting 3 is approved from this point.
+Open question put to the owner: the runbook's Sitting 3 section allows g6e.4xlarge only (the
+two training runs are compared at equal wall-clock time on the same hardware), so until the
+owner confirms the smaller sizes knowing that, only g6e.4xlarge is tried. No end date was
+given; the earlier window (2026-12-07 23:59) is assumed.
+
+Start attempts after approval (g6e.4xlarge), every 10 minutes from the operator session; only
+the first and any notable ones are listed here:
+- 17:25: InsufficientInstanceCapacity. Instance remains stopped (type set back to g6e.4xlarge).
