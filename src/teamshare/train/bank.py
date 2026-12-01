@@ -4,6 +4,14 @@ nothing to generate and wording cannot depend on which cause is true.
 Each cause type has: a statement of the cause, two independent refutations, a pair of
 facts that refute it only together, and one suggestive observation. The suggestive
 observation is the same text whether or not the cause is true.
+
+Revised 2026-12-01 after the first GPU preflight. A check with a stronger reader (Claude
+Haiku 5.5) showed that some refutations only weakened their cause and that pair halves
+of the form "the decline is only in segment X" argued against other causes by
+themselves. Refutations now deny the event outright. A pair is a rule ("whenever the
+event happens, field K changes") and a reading ("field K did not change"), with a counter
+code drawn per case, so neither half means anything alone and the code cannot be
+memorised.
 """
 
 COMPANIES = [
@@ -20,118 +28,132 @@ METRICS = [
     ("seven-day retention of new users", "dropped from 41% to 33%"),
 ]
 
-# name: (cause, refutation 1, refutation 2, pair half 1, pair half 2, suggestion)
+PAIR_READING = "The reference field {code} kept the same value throughout the period."
+
+
+def new_code(rng) -> str:
+    """A counter code with no meaning, drawn per case."""
+    return f"{rng.choice('BCDFGHJKLMNPQRSTVWXZ')}-{rng.randrange(10, 100)}"
+
+
+def pair_halves(cause_type: str, code: str) -> tuple[str, str]:
+    """The rule and the reading that refute a cause only together."""
+    entry = CAUSES[cause_type]
+    return entry[3].format(code=code), entry[4].format(code=code)
+
+
+# name: (cause, refutation 1, refutation 2, pair rule, pair reading, suggestion)
 CAUSES = {
     "price": (
         "A list-price increase took effect at the start of the period.",
         "Pricing configuration history shows no list-price change to any plan in the last six months.",
         "Finance confirms every invoice in the period used the same price table as the quarter before.",
-        "The only pricing change this year was applied to the enterprise tier.",
-        "The entire decline is among self-serve customers, who cannot buy the enterprise tier.",
+        "Whenever a list-price increase takes effect, the reference field {code} changes its value.",
+        PAIR_READING,
         "Two customers wrote to support saying the product felt expensive lately.",
     ),
     "release": (
         "A mobile app release introduced a defect on the main purchase screen.",
         "The release log shows no mobile deployments during or in the month before the period.",
-        "Crash and error rates on the purchase screen were flat week over week on every app version.",
-        "The latest mobile release went only to Android devices.",
-        "The decline is the same size on iOS, Android and web.",
+        "The app stores show the same mobile app version live since three months before the period.",
+        "Whenever a mobile app release goes out, the reference field {code} changes its value.",
+        PAIR_READING,
         "An engineer mentioned in standup that the purchase screen 'felt sluggish' on a test phone.",
     ),
     "payments": (
         "The card processor began declining a larger share of payments.",
         "Processor reports show the card approval rate unchanged at 94% before and during the period.",
         "Payment-declined events per thousand attempts were level across the last eight weeks.",
-        "The processor's stricter fraud rules apply only to cards issued outside the country.",
-        "Domestic cards account for the whole decline; foreign-card volume was unchanged.",
+        "Whenever the card processor's decline rate rises, the reference field {code} changes its value.",
+        PAIR_READING,
         "A support agent recalled 'a few' callers whose cards did not go through.",
     ),
     "ads": (
         "Paid advertising spend was cut, reducing qualified traffic.",
         "Ad platform billing shows spend within 1% of the prior period, with no paused campaigns.",
         "Paid traffic sessions and their share of all sessions were unchanged.",
-        "The marketing budget cut applied only to the display channel.",
-        "Display accounts for under 1% of sessions, and its sessions converted as before.",
+        "Whenever paid advertising spend is cut, the reference field {code} changes its value.",
+        PAIR_READING,
         "The marketing lead said in a weekly note that budgets 'feel tight' this quarter.",
     ),
     "competitor": (
         "A competitor launched an aggressive discount that drew customers away.",
         "The competitor's discount, by its own announcement, began two weeks after the period ended.",
-        "Exit surveys in the period show no increase in customers naming a rival.",
-        "The competitor's discount is offered only in the northern region.",
-        "The decline is uniform across regions, including those where the rival does not operate.",
+        "The competitor's pricing page and its public archive show no discount or promotion at any point in the period.",
+        "Whenever a competitor launches a discount, the reference field {code} changes its value.",
+        PAIR_READING,
         "A sales rep noted two prospects 'were also looking at' a rival product.",
     ),
     "seo": (
         "Organic search rankings fell after a search-engine update.",
         "Rank tracking shows the same positions for all tracked terms on every day of the period.",
-        "Organic search sessions were level with the prior period.",
-        "The ranking change affected only the blog subdomain.",
-        "Blog visitors make up under 1% of purchasers, and that share did not move.",
+        "The search engine's own console reports no change in average position during the period.",
+        "Whenever organic search rankings fall, the reference field {code} changes its value.",
+        PAIR_READING,
         "A contractor commented that 'search has been weird lately'.",
     ),
     "email": (
-        "Marketing emails began landing in spam for a major mailbox provider.",
+        "Marketing emails began landing in spam.",
         "Inbox-placement monitoring shows 97% inbox delivery at every provider throughout the period.",
         "Email open rates were unchanged for each mailbox provider.",
-        "The spam-folder problem was confined to one small mailbox provider.",
-        "Customers on that provider behaved the same as before; the decline is entirely among others.",
+        "Whenever marketing emails land in spam, the reference field {code} changes its value.",
+        PAIR_READING,
         "One subscriber replied that a newsletter 'went to junk'.",
     ),
     "onboarding": (
         "A redesigned onboarding flow confused new users.",
         "The onboarding flow has had no design or copy changes since last year.",
-        "Completion rate of each onboarding step matched the prior period.",
-        "The redesigned onboarding was shown only to accounts created through partners.",
-        "Partner-created accounts performed as before; the decline is among direct signups.",
+        "Version history of the onboarding screens shows the same build live for the last fourteen months.",
+        "Whenever the onboarding flow is redesigned, the reference field {code} changes its value.",
+        PAIR_READING,
         "A new user tweeted that getting started 'took a while'.",
     ),
     "stock": (
         "Popular items went out of stock.",
         "Inventory reports show every top-200 item in stock on every day of the period.",
-        "Out-of-stock page views were at their usual low level.",
-        "The stock-outs were limited to the seasonal category.",
-        "Seasonal items are under 2% of orders, and orders excluding them fell just as much.",
+        "The stock system logged zero out-of-stock events for any item during the period.",
+        "Whenever a popular item goes out of stock, the reference field {code} changes its value.",
+        PAIR_READING,
         "A warehouse note mentions 'tight supply' on some lines.",
     ),
     "outage": (
         "A site outage made the service unavailable for part of the period.",
         "Uptime monitoring recorded 99.99% availability with no incidents in the period.",
-        "Hourly traffic shows no gaps, and the decline is spread evenly across all days.",
-        "The only outage in the period lasted forty minutes on a Sunday night.",
-        "Excluding that Sunday entirely, the decline is the same size.",
+        "The incident log and the status page show no outage or degraded service on any day of the period.",
+        "Whenever the site is unavailable, even briefly, the reference field {code} changes its value.",
+        PAIR_READING,
         "Someone posted in chat that the site 'seemed down for a minute'.",
     ),
     "shipping": (
         "Shipping fees were raised at checkout.",
         "Checkout configuration shows shipping fees unchanged for over a year.",
         "Average shipping charged per order was identical to the prior period.",
-        "The shipping fee increase applied only to oversize items.",
-        "Orders without oversize items fell by the same amount.",
+        "Whenever shipping fees are raised, the reference field {code} changes its value.",
+        PAIR_READING,
         "A reviewer wrote that delivery 'isn't cheap'.",
     ),
     "seasonal": (
         "A normal seasonal lull explains the change.",
-        "In each of the last three years the metric rose slightly across these same weeks.",
-        "The year-over-year comparison for the period shows the same decline.",
-        "A seasonal dip of this kind appears in past years only in the southern market.",
-        "The southern market is the one place the metric held steady.",
+        "In each of the last three years the affected metric rose slightly across these same weeks, with no dip.",
+        "The same weeks last year showed no dip at all; the decline is just as large when measured against them.",
+        "Whenever a seasonal lull begins, the reference field {code} changes its value.",
+        PAIR_READING,
         "An analyst remarked that 'this time of year is usually slow'.",
     ),
     "tracking": (
         "A measurement change undercounts events that still happen.",
         "The analytics pipeline had no schema, tag or definition changes in the last quarter.",
         "Finance's independent count from billing records shows the same decline.",
-        "The tracking tag was changed only on the help-centre pages.",
-        "The metric is computed from server-side order records, which do not use that tag.",
+        "Whenever a measurement definition changes, the reference field {code} changes its value.",
+        PAIR_READING,
         "A dashboard owner said some numbers 'looked off' last month.",
     ),
     "support": (
         "Support response times lengthened, and waiting customers gave up.",
-        "Median first-response time was 11 minutes both before and during the period.",
-        "The share of customers who contacted support before leaving was unchanged.",
-        "Slower support responses affected only the phone channel.",
-        "Phone handles under 3% of contacts, and customers who never contacted support declined equally.",
+        "Every support ticket in the period got its first response within the same 15-minute target as before.",
+        "The support queue report shows no backlog and no change in response times on any day of the period.",
+        "Whenever support response times lengthen, the reference field {code} changes its value.",
+        PAIR_READING,
         "A customer complained in a review about 'waiting ages' for a reply.",
     ),
 }

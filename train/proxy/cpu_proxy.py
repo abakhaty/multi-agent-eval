@@ -38,6 +38,11 @@ def main() -> None:
 
     llm = Llama(args.gguf, n_ctx=4096, n_threads=4, verbose=False)
     cases = load_cases(args.cases)[: args.n]
+    # Lead and full-evidence prompts never show reader notes, so cases without model
+    # notes can be used for those checks by filling the field from the plan.
+    from teamshare.train.cases import with_simulator_notes
+    cases = [c if all(x.note_source.startswith('model') for x in c.items()) else with_simulator_notes(c)
+             for c in cases]
     out = Path(args.out).open("a")
 
     def ask(messages, max_tokens):
@@ -64,7 +69,7 @@ def main() -> None:
             summary = {k: [sum(v), len(v)] for k, v in by_kind.items()}
         else:
             for case in cases:
-                episode = env.Episode(case, 0)
+                episode = env.Episode(case, 0, allow_simulator_notes=True)
                 if what.startswith("full"):
                     messages = baseline.full_evidence_prompt(case)
                 else:

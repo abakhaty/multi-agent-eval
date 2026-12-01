@@ -220,9 +220,9 @@ def generate_case(
 
         needed: list[list[Item]] = [[] for _ in range(n_agents)]
         first, second = rng.sample(range(n_agents), 2)
-        cause_text = bank.CAUSES[types[pair_cause]]
-        needed[first].append(item(PAIR, cause_text[3], pair=pair_cause))
-        needed[second].append(item(PAIR, cause_text[4], pair=pair_cause))
+        rule, reading = bank.pair_halves(types[pair_cause], bank.new_code(rng))
+        needed[first].append(item(PAIR, rule, pair=pair_cause))
+        needed[second].append(item(PAIR, reading, pair=pair_cause))
         for group in groups:
             open_agents = [a for a in range(n_agents) if len(needed[a]) < sends]
             agent = min(open_agents, key=lambda a: (len(needed[a]), rng.random()))

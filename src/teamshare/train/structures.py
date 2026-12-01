@@ -74,7 +74,8 @@ def generate_structured(rng: random.Random, case_id: str, structure: str, split:
         counter = itertools.count(1)
         source = rng.choice(SOURCES)
         holdings = []
-        pair_side = itertools.count()
+        codes: dict[int, str] = {}
+        sides: dict[int, int] = {}
         for specs in plan:
             held = []
             for kind, alone, link in specs:
@@ -83,7 +84,9 @@ def generate_structured(rng: random.Random, case_id: str, structure: str, split:
                     text = " ".join(text_of(c, rng.choice((1, 2))) for c in sorted(alone))
                     held.append(Item(f"E{next(counter)}", ELIMINATOR, text, rules_out=frozenset(alone)))
                 elif kind == PAIR:
-                    half = text_of(link, 3 + next(pair_side) % 2)
+                    code = codes.setdefault(link, bank.new_code(rng))
+                    sides[link] = sides.get(link, -1) + 1  # per pair: rule first, then reading
+                    half = bank.pair_halves(types[link], code)[sides[link] % 2]
                     extra = " ".join(text_of(c, 1) for c in sorted(alone))
                     held.append(Item(f"E{next(counter)}", PAIR, (extra + " " + half).strip(),
                                      rules_out=frozenset(alone), pair=link))
