@@ -56,3 +56,35 @@ SITTING STARTED 2026-12-01T03:33:40Z on g6e.4xlarge
 | preflight/adapter-last | 132194385 | f977d62a16991c756ba50a60fd54ebff9875368e3dd1adcec29fe5e6be22c4cd |
 | smoke/adapter-best | 9212605 | 9d756c2a52079e9f626bbe2cf247c761f1ecddea6fcebdbd21140e6ca7d2c2c1 |
 | smoke/adapter-last | 9210923 | 9d756c2a52079e9f626bbe2cf247c761f1ecddea6fcebdbd21140e6ca7d2c2c1 |
+- Stage 5 evaluation, 08:27:52 to 09:07:59 (40.1 min): exit 0. adapter-best (selected at step 15), fingerprint 5cde5ee6cd9fc690 loaded and saved, fingerprint_matches true. 150 test cases; lead_unparsed_rate 0.0 throughout. One recovered allocator OOM warning at 08:33:14.
+
+  | Condition | Familiar accuracy | Redistributed accuracy | Familiar, closed | Redistributed, closed | Valid rate (fam / red) | Posts per episode (fam / red) |
+  |---|---|---|---|---|---|---|
+  | Team, trained adapter | 0.407 | 0.407 | 0.515 | 0.485 | 0.853 / 0.851 | 3.72 / 3.71 |
+  | Team, base model | 0.340 | 0.360 | 0.371 | 0.402 | 0.829 / 0.823 | 3.12 / 3.03 |
+  | note_rule | 0.373 | 0.387 | 0.474 | 0.474 | n/a | 2.09 / 2.04 |
+  | oracle_reference (ORACLE) | 0.667 | 0.680 | 0.845 | 0.876 | n/a | 3.68 / 3.68 |
+  | none | 0.160 | 0.160 | 0.165 | 0.165 | n/a | 0 |
+  | full_evidence_base (single model) | 0.453 | | | | | |
+
+  reference_value_of_posts (fam / red): trained 0.532 / 0.568; base 0.488 / 0.529; note_rule 0.441 / 0.440; oracle 0.983 / 0.983.
+
+## Follow-up: prompted baseline (Stage 5a, added 2026-11-30)
+- 09:07:59 to 09:47:24 (39.4 min): exit 0; started with 114 minutes remaining (45 required). Same adapter-best, 150 test cases, guidance text added to investigators' prompt.
+
+  | Condition | Familiar accuracy | Redistributed accuracy | Familiar, closed | Redistributed, closed | Valid rate (fam / red) | Posts per episode (fam / red) |
+  |---|---|---|---|---|---|---|
+  | Team, base model, with guidance | 0.393 | 0.387 | 0.474 | 0.464 | 0.875 / 0.871 | 3.61 / 3.35 |
+  | Team, trained adapter, with guidance | 0.400 | 0.433 | 0.495 | 0.526 | 0.894 / 0.900 | 3.77 / 3.77 |
+
+## Follow-up: held-out structures (Stage 5b): NOT RUN
+- At 09:47:24, 74 minutes remained before the hard stop; the runbook requires at least 75. Skipped by the rule. No `eval-structural-*` files exist.
+
+## Stage 6
+- Evaluation outputs and logs copied to `runs/train/pilot-team-s0/` (archive sha256 e69c7462f842ed593ccfcc19dfddde05956762da37ca9829bed565556062d807 verified). Adapters stay on the host (table above).
+- 09:49: `tmux ls` no server; no trainer process; nvidia-smi 0 MiB, 0 compute processes. Scratch archives removed from the host's /tmp. Root disk 20G used of 150G.
+- `ec2.py stop` sent 09:49:50; state `stopped` confirmed (state_reason Client.UserInitiatedShutdown) by 09:56:00.
+
+SITTING ENDED 2026-12-01T09:56:00Z, instance stopped. Instance time from launch (03:32:36) to the stop request: 377 minutes; to the confirmation: at most 384 minutes, on g6e.4xlarge.
+
+Not done or not verified: Stage 5b; any seed other than 0; the counterfactual-credit arm; adapter-last was not evaluated on the test cases; no significance test was run on any difference; the exact minute the instance reached `stopped` (only bounded).
