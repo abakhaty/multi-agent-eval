@@ -6,3 +6,4 @@ hourly capacity retries on g6e.4xlarge until 2026-12-07 23:59, instance stopped 
 
 NOT STARTED YET. Start attempts (g6e.4xlarge only):
 - 2026-12-01 14:44: InsufficientInstanceCapacity. Instance remains stopped.
+- 2026-12-01 15:45: InsufficientInstanceCapacity. Instance remains stopped.
