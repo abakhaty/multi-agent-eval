@@ -33,3 +33,4 @@ Start attempts after approval (g6e.4xlarge), every 10 minutes from the operator 
 the first and any notable ones are listed here:
 - 17:25: InsufficientInstanceCapacity. Instance remains stopped (type set back to g6e.4xlarge).
 - 17:36 to 19:16: 11 further attempts at 10-minute intervals, all InsufficientInstanceCapacity. Instance stopped. Retries continue.
+- 19:17 to 20:57: 11 further attempts, all InsufficientInstanceCapacity. Instance stopped. Retries continue.
