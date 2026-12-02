@@ -500,6 +500,12 @@ def evaluate_run(run_dir, which: str = "adapter-best", policy_factory=None, adap
     else:
         policy = policy_factory(str(adapter_dir))
     saved = json.loads((adapter_dir / "provenance.json").read_text()) if (adapter_dir / "provenance.json").exists() else {}
+    if not saved and which == "adapter-last" and (run / "report.json").exists():
+        # The final checkpoint has no provenance file of its own; the run report records
+        # its fingerprint. (Sitting 4's final-checkpoint files predate this and show
+        # fingerprint_matches false although the fingerprints agree with the report.)
+        final = json.loads((run / "report.json").read_text())
+        saved = {"fingerprint": final.get("adapter_fingerprint_final"), "step": final.get("steps_done")}
     fingerprint = policy.adapter_fingerprint()
     test = load_cases(run / "cases-test.jsonl")
     twins = paired_redistribution(test, cfg.seed)

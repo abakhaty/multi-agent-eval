@@ -35,7 +35,9 @@ the evidence.
 | Changes for sitting 2 (reader notes from Haiku, rewritten evidence, pair declarations, memory fix) | Built, tested on CPU and with a CPU proxy of the 4B model; **not run on the GPU**; needs the user's go-ahead |
 | GPU sitting 2 (2026-12-01): team-credit pilot, one seed, 4 hours | **Done.** Trained minus untrained +5.7 points (0.3 to 11.0); no gain over a prompted baseline. See `docs/training/pilot-report.md` |
 | GPU sitting 3 (2026-12-02): counterfactual-credit run at equal time; held-out structures for the team adapter | **Done.** Counterfactual minus team -2.3 points (-7.0 to +2.3). See `docs/training/comparison-report.md` |
-| Held-out structures for the counterfactual adapter, final checkpoints, more seeds | **Not run** |
+| GPU sitting 4 (2026-12-02): counterfactual held-out structures, both final checkpoints | **Done.** No detectable difference between the methods anywhere; both beat the untrained model by about 8 points (test) and 11 to 12 (new structures) |
+| More seeds, four investigators in training, single-agent baseline, transfer test | **Not run** |
+| The four adapters | On the instance's disk only; not yet copied anywhere durable |
 | Held-out logical structures and their evaluation (runbook Stage 5b) | Built, tested on CPU |
 | Review follow-up of 2026-11-30 (errata, offline baselines, diagnostic prepared) | See `docs/followup-2026-11-30.md` |
 

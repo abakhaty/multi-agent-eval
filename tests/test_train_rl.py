@@ -275,6 +275,7 @@ def test_two_runs_are_compared_on_the_cases_both_were_scored_on(tmp_path):
         rl.evaluate_run(cfg.out, policy_factory=factory)
         only = rl.evaluate_run(cfg.out, "adapter-last", policy_factory=factory, adapter_only=True)
         assert set(only) & {"team_base_model", "note_rule", "oracle_reference"} == set()
+        assert only["fingerprint_matches"] is True and only["selected_at_step"] == 1
         assert (Path(cfg.out) / "eval-test-adapter-last-only.json").exists()
         structural = rl.evaluate_structural(cfg.out, per_suite=2, team4=1, policy_factory=factory,
                                             adapter_only=(name == "a"))
