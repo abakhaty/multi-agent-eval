@@ -115,7 +115,15 @@ python handoff_audit.py --tasks tasks.jsonl --receiver "python my_receiver.py" -
 ```
 
 The first command prints how many receiver calls the run will make, roughly
-tasks x (masks + 12). Thirty tasks is about 1,100 calls.
+tasks x (masks + 12). Thirty tasks is about 1,100 calls. Finished calls are saved as the
+run goes; if it stops part way, run the same command again and it continues. With more
+than about ten items per task, use roughly four random subsets per item (`--masks 80`
+for 20 items).
+
+Two cautions when building tasks from past cases. Cut each task off at the moment the
+decision was made, or the replayed receiver may be reading the resolution. And if a
+task has a known right decision, add it as `"known_decision"`: it is reported on its
+own line as a check and never shown to the receiver.
 
 ### Read the output
 
@@ -124,16 +132,16 @@ tasks x (masks + 12). Thirty tasks is about 1,100 calls.
 
 - Receiver repeats its own full-information decision: 97%
 - Decision from what was actually sent matches the full-information decision: 51%
-- Same number of items chosen at random: 39%
+- Same number of items chosen at random: 41%
 
 | | Items | Pull | Swing | Sent |
 |---|---|---|---|---|
-| conditional | 30 | +0.07 | 0.33 | 47% |
-| decisive | 270 | +0.13 | 0.40 | 40% |
-| hunch | 100 | -0.03 | 0.34 | 78% |
+| conditional | 30 | +0.12 | 0.33 | 47% |
+| decisive | 270 | +0.12 | 0.40 | 40% |
+| hunch | 100 | -0.05 | 0.32 | 78% |
 
 ## Flags
-- Hunches pull the decision away from the full-information one (pull -0.03).
+- Hunches pull the decision away from the full-information one (pull -0.05).
 - Senders pass on hunches at least as often as decisive items (78% against 40%).
 ```
 
@@ -142,7 +150,7 @@ That is real output, from the measuring study's recorded data. Read it in this o
 1. **Stability.** If the receiver does not repeat its own decision at least about 80%
    of the time when given everything, fix the receiver first.
 2. **Sent against random.** If what senders chose is not clearly better than a random
-   pick of the same size, the selection is adding little. Here: 51% against 39%.
+   pick of the same size, the selection is adding little. Here: 51% against 41%.
 3. **Pull by status.** Decisive items should pull hardest toward the full-information
    decision. A hunch row with negative pull, or with swing as high as the decisive
    row, means guesses are steering the receiver.
@@ -163,8 +171,14 @@ Add the sender block or the receiver block, not both at once, and rerun on the s
 tasks. A receiver change needs only the rerun. A sender change needs the new senders
 run on the same tasks first, so that `sent` describes them.
 
-Then run a rule-based sender through the same audit: decisive items first, in order of
-how much they bear on, never a hunch. If your agents do not beat it, improve the prompt
+Then run a rule-based sender through the same audit: decisive items first, then
+conditional ones, never a hunch.
+
+```bash
+python rule_sender.py --tasks tasks.jsonl --per-sender 2 --out tasks-rule.jsonl
+python handoff_audit.py --tasks tasks-rule.jsonl --receiver "python my_receiver.py" --out audit-rule.json
+```
+ If your agents do not beat it, improve the prompt
 or use the rule. In the studies, fine-tuning bought about what the prompt did.
 
 ## What the audit cannot tell you

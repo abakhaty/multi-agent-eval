@@ -13,7 +13,10 @@ import sys
 
 import anthropic
 
+# Set RECEIVER_MODEL to the model your receiver runs on in production.
 MODEL = os.environ.get("RECEIVER_MODEL", "claude-sonnet-5-5")
+# Generous on purpose: a reply cut off before its last line has no decision in it.
+MAX_TOKENS = int(os.environ.get("RECEIVER_MAX_TOKENS", "4000"))
 
 # Your receiver's own instructions go here, unchanged, so the audit measures the system
 # you run. The last sentence is the only addition: it makes the decision comparable.
@@ -33,11 +36,12 @@ def main() -> None:
     ) or "(no items were passed on)"
     user = f"{payload['task'].get('context', '')}\n\nItems passed to you:\n{items}"
     reply = anthropic.Anthropic().messages.create(
-        model=MODEL, max_tokens=1500, system=SYSTEM, messages=[{"role": "user", "content": user}]
+        model=MODEL, max_tokens=MAX_TOKENS, system=SYSTEM, messages=[{"role": "user", "content": user}]
     )
     text = "".join(block.text for block in reply.content if block.type == "text")
     decision = next((line.split(":", 1)[1] for line in reversed(text.splitlines())
-                     if line.upper().startswith("DECISION:")), "no decision")
+                     if line.strip().upper().startswith("DECISION:")), "no decision")
+    # "no decision" is counted by the audit and flagged if it is common.
     print(text)
     print(decision.strip())
 

@@ -13,6 +13,8 @@ tasks.jsonl, one task per line:
      "items": [{"id": "a1", "sender": "researcher", "label": "decisive", "sent": true, "text": "..."}]}
   label  optional: decisive | conditional | hunch | context (see the handoff contract)
   sent   optional: true for items the sender actually passed on in production
+  known_decision  optional, per task: the right decision where you happen to know it.
+                  Reported separately as a check on the audit; never used to score items.
 
 The receiver command gets one JSON object on stdin, {"task": {...}, "items": [...]},
 and must print its decision as the last non-empty line of stdout. A decision is a short
@@ -51,10 +53,13 @@ def _swing(a: list[str], b: list[str]) -> float | None:
     return 0.5 * sum(abs(ca[k] / len(a) - cb[k] / len(b)) for k in set(ca) | set(cb))
 
 
-def plan(task: dict, masks: int, repeats: int, rng: random.Random) -> list[tuple[str, tuple[int, ...]]]:
-    """The receiver calls for one task: (kind, indices of the items included)."""
+def plan(task: dict, masks: int, repeats: int, seed: int) -> list[tuple[str, tuple[int, ...]]]:
+    """The receiver calls for one task: (kind, indices of the items included). The
+    random subsets depend only on the seed and the task id, so they stay the same when
+    `sent` changes and two audits of the same tasks can be compared."""
     n = len(task["items"])
     everything = tuple(range(n))
+    rng = random.Random(f"{seed}:{task['task_id']}:subsets")
     calls = [("full", everything)] * repeats
     # Random subsets, each item in or out by a fair coin. Not leave-one-out: removing one
     # of two redundant items changes nothing, so leave-one-out scores both as worthless.
@@ -66,25 +71,57 @@ def plan(task: dict, masks: int, repeats: int, rng: random.Random) -> list[tuple
         for i, item in enumerate(task["items"]):
             by_sender[item.get("sender", "")].append(i)
         quota = Counter(task["items"][i].get("sender", "") for i in sent)
+        rng = random.Random(f"{seed}:{task['task_id']}:same-size")
         for _ in range(max(repeats, 6)):  # same number of items per sender, chosen at random
             pick = [i for sender, k in quota.items() for i in rng.sample(by_sender[sender], k)]
             calls.append(("same_size_random", tuple(sorted(pick))))
     return calls
 
 
-def audit(tasks: list[dict], decide, masks: int = 24, repeats: int = 3, seed: int = 0, workers: int = 1) -> dict:
-    rng = random.Random(seed)
-    jobs = [(t, kind, subset) for t in tasks for kind, subset in plan(t, masks, repeats, rng)]
+UNDECIDED = ("no decision", "")
 
-    def run(job):
-        task, _, subset = job
-        return _norm(decide(task, [task["items"][i] for i in subset]))
+
+def audit(tasks: list[dict], decide, masks: int = 24, repeats: int = 3, seed: int = 0, workers: int = 1,
+          journal: str | None = None) -> dict:
+    """`journal`, if given, is a JSONL file that every finished receiver call is
+    appended to. A rerun with the same file skips the calls already in it, so a run that
+    dies part way loses nothing."""
+    jobs = [(t, kind, subset) for t in tasks for kind, subset in plan(t, masks, repeats, seed)]
+    occurrence: Counter = Counter()
+    keys = []
+    for task, kind, subset in jobs:  # repeats of the same call are told apart by a counter
+        base = (task["task_id"], kind, subset)
+        keys.append(json.dumps([*base[:2], list(subset), occurrence[base]]))
+        occurrence[base] += 1
+    done: dict[str, str] = {}
+    if journal:
+        try:
+            for line in open(journal):
+                row = json.loads(line)
+                done[row["key"]] = row["decision"]
+        except FileNotFoundError:
+            pass
+    log = open(journal, "a") if journal else None
+    lock = __import__("threading").Lock()
+
+    def run(indexed):
+        key, (task, _, subset) = indexed
+        if key in done:
+            return done[key]
+        decision = _norm(decide(task, [task["items"][i] for i in subset]))
+        if log:
+            with lock:
+                log.write(json.dumps({"key": key, "decision": decision}) + "\n")
+                log.flush()
+        return decision
 
     if workers > 1:
         with ThreadPoolExecutor(workers) as pool:
-            decisions = list(pool.map(run, jobs))
+            decisions = list(pool.map(run, zip(keys, jobs)))
     else:
-        decisions = [run(j) for j in jobs]
+        decisions = [run(x) for x in zip(keys, jobs)]
+    if log:
+        log.close()
 
     per_task: dict = defaultdict(lambda: defaultdict(list))
     for (task, kind, subset), decision in zip(jobs, decisions):
@@ -100,6 +137,10 @@ def audit(tasks: list[dict], decide, masks: int = 24, repeats: int = 3, seed: in
         if got["sent"]:
             row["fidelity_sent"] = _share([d for _, d in got["sent"]], reference)
             row["fidelity_same_size_random"] = _share([d for _, d in got["same_size_random"]], reference)
+        if task.get("known_decision") is not None:
+            known = _norm(task["known_decision"])
+            row["known"] = {"full": _share(full, known), "sent": _share([d for _, d in got["sent"]], known),
+                            "same_size_random": _share([d for _, d in got["same_size_random"]], known)}
         task_rows.append(row)
         for i, item in enumerate(task["items"]):
             with_it = [d for s, d in got["random"] if i in s]
@@ -125,19 +166,33 @@ def audit(tasks: list[dict], decide, masks: int = 24, repeats: int = 3, seed: in
                          "sent_rate": mean(float(x["sent"]) for x in rows) if any(x["sent"] for x in items) else None}
         return out
 
+    known_rows = [r["known"] for r in task_rows if "known" in r]
     summary = {
         "tasks": len(tasks), "receiver_calls": len(jobs),
+        "undecided": sum(d in UNDECIDED for d in decisions) / max(1, len(decisions)),
+        "known_outcomes": {"tasks": len(known_rows), **{k: mean(r[k] for r in known_rows) for k in ("full", "sent", "same_size_random")}}
+        if known_rows else None,
         "stability": mean(r["stability"] for r in task_rows),
         "fidelity_sent": mean(r.get("fidelity_sent") for r in task_rows),
         "fidelity_same_size_random": mean(r.get("fidelity_same_size_random") for r in task_rows),
         "by_label": group("label"), "by_sender": group("sender"),
     }
+    calls = [{"task_id": t["task_id"], "kind": kind, "items": [t["items"][i].get("id", str(i)) for i in subset], "decision": d}
+             for (t, kind, subset), d in zip(jobs, decisions)]
     return {"settings": {"masks": masks, "repeats": repeats, "seed": seed}, "summary": summary,
-            "flags": flags(summary, items), "tasks": task_rows, "items": items}
+            "flags": flags(summary, items), "tasks": task_rows, "items": items, "calls": calls}
 
 
 def flags(summary: dict, items: list[dict]) -> list[str]:
     out = []
+    if summary.get("undecided", 0) > 0.05:
+        out.append(f"The receiver gave no usable decision in {summary['undecided']:.0%} of calls. Check its output "
+                   "format and length limit before reading anything else.")
+    known = summary.get("known_outcomes")
+    if known and known["full"] is not None and known["full"] < 0.7:
+        out.append(f"On the {known['tasks']} tasks with a known outcome, the receiver is right only {known['full']:.0%} of "
+                   "the time even with everything. Agreement with its full-information decision is then a poor "
+                   "stand-in for being right; fix the receiver or the evidence first.")
     stability = summary["stability"]
     if stability is not None and stability < 0.8:
         out.append(f"Receiver is unstable: given everything, it repeats its own decision {stability:.0%} of the time. "
@@ -169,6 +224,10 @@ def render(result: dict) -> str:
     num = lambda x: "n/a" if x is None else f"{x:+.2f}"
     lines = [f"# Handoff audit: {s['tasks']} tasks, {s['receiver_calls']} receiver calls", "",
              f"- Receiver repeats its own full-information decision: {pct(s['stability'])}"]
+    if s.get("known_outcomes"):
+        k = s["known_outcomes"]
+        lines.append(f"- On {k['tasks']} tasks with a known outcome, right with everything: {pct(k['full'])}; "
+                     f"with what was sent: {pct(k['sent'])}; with a random pick: {pct(k['same_size_random'])}")
     if s["fidelity_sent"] is not None:
         lines += [f"- Decision from what was actually sent matches the full-information decision: {pct(s['fidelity_sent'])}",
                   f"- Same number of items chosen at random: {pct(s['fidelity_same_size_random'])}"]
@@ -183,16 +242,22 @@ def render(result: dict) -> str:
     return "\n".join(lines)
 
 
-def command_receiver(command: str, timeout: int = 300):
+def command_receiver(command: str, timeout: int = 300, retries: int = 2):
     def decide(task: dict, items: list[dict]) -> str:
-        payload = json.dumps({"task": {k: v for k, v in task.items() if k != "items"}, "items": items})
-        done = subprocess.run(command, shell=True, input=payload, capture_output=True, text=True, timeout=timeout)
-        if done.returncode != 0:
-            raise RuntimeError(f"receiver failed: {done.stderr.strip()[:300]}")
-        lines = [line for line in done.stdout.splitlines() if line.strip()]
-        if not lines:
-            raise RuntimeError("receiver printed no decision")
-        return lines[-1]
+        # the receiver never sees the known outcome
+        payload = json.dumps({"task": {k: v for k, v in task.items() if k not in ("items", "known_decision")}, "items": items})
+        problem = ""
+        for _ in range(retries + 1):
+            try:
+                done = subprocess.run(command, shell=True, input=payload, capture_output=True, text=True, timeout=timeout)
+            except subprocess.TimeoutExpired:
+                problem = f"timed out after {timeout} seconds"
+                continue
+            lines = [line for line in done.stdout.splitlines() if line.strip()]
+            if done.returncode == 0 and lines:
+                return lines[-1]
+            problem = done.stderr.strip()[-600:] or "printed no decision"  # the end of a traceback is the useful part
+        raise RuntimeError(f"receiver failed {retries + 1} times on task {task['task_id']}: {problem}")
     return decide
 
 
@@ -205,6 +270,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--out", default="audit.json")
+    parser.add_argument("--retries", type=int, default=2, help="retries of a failed receiver call")
     parser.add_argument("--report", help="print the summary of an earlier audit.json and exit")
     parser.add_argument("--estimate", action="store_true", help="print the number of receiver calls and exit")
     args = parser.parse_args()
@@ -213,10 +279,11 @@ def main() -> None:
         return
     tasks = [json.loads(line) for line in open(args.tasks) if line.strip()]
     if args.estimate:
-        rng = random.Random(args.seed)
-        print(sum(len(plan(t, args.masks, args.repeats, rng)) for t in tasks), "receiver calls")
+        print(sum(len(plan(t, args.masks, args.repeats, args.seed)) for t in tasks), "receiver calls")
         return
-    result = audit(tasks, command_receiver(args.receiver), args.masks, args.repeats, args.seed, args.workers)
+    # Finished calls are kept beside the output, so a rerun after a failure continues.
+    result = audit(tasks, command_receiver(args.receiver, retries=args.retries), args.masks, args.repeats, args.seed,
+                   args.workers, journal=args.out + ".calls.jsonl")
     json.dump(result, open(args.out, "w"), indent=2)
     print(render(result))
 

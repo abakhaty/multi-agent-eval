@@ -45,8 +45,8 @@ most of them. If it was not, fix the receiver or the evidence before auditing ha
 
 In the replay that validates this script on recorded study data, where answers were
 known, the two did move together: what senders chose matched the full-information
-decision 51% of the time against 39% for a random pick, and was actually correct 50% of
-the time. Item pull correlated 0.62 with each item's true effect on accuracy.
+decision 51% of the time against 41% for a random pick, and was actually correct 50% of
+the time. Item pull correlated 0.65 with each item's true effect on accuracy.
 
 ## Step 1: build tasks.jsonl
 
@@ -71,8 +71,25 @@ One line per task. A task is one decision the receiver made.
   yours.
 - `sent` marks what was actually passed on. Leave it out and the fidelity lines are
   skipped.
+- `known_decision`, on a task, is the right decision where you happen to know it. It is
+  reported on its own line as a check, never shown to the receiver and never used to
+  score items.
 - Twenty to fifty tasks is enough to see the pattern. Five to ten items per task works
-  well; with more, raise `--masks`.
+  well. With more items use about four random subsets per item (`--masks 80` for 20
+  items), or each item is in too few replays to score.
+
+To get candidates that were not sent, have each sender reply in two parts for the
+sampled tasks: first every item it considered, each with an id and a status, then the
+ids it passes on in order. The first part becomes `items`; the second sets `sent`.
+
+Two cautions when building tasks from past cases:
+
+- **Leakage.** Logs of past cases often contain the resolution. Cut each task's context
+  and items off at the moment the decision was made, or the replayed receiver is
+  reading the answer.
+- **Decisions with two parts** (a category and an action, say). Either join them into
+  one label, which counts a replay as agreeing only when both match, or run the audit
+  once per part. Start with the part that matters most.
 
 ## Step 2: wrap the receiver
 
@@ -96,10 +113,19 @@ python scripts/handoff_audit.py --tasks tasks.jsonl --receiver "python my_receiv
 Calls are roughly tasks x (masks + 2 x repeats + 6). Thirty tasks at the defaults is
 about 1,100 receiver calls. Tell the user the number before running; it is their bill.
 
+Every finished call is appended to `audit.json.calls.jsonl`. If the run dies (a rate
+limit, a crashed receiver), run the same command again and it continues from there. A
+failed call is retried twice before the run stops, and the error shows the end of the
+receiver's stderr. The random subsets depend only on the seed and each task's id, so
+two audits of the same tasks use the same subsets even if `sent` differs.
+`audit.json` also keeps every call's decision under `calls`, for your own scoring.
+
 ## Step 4: read it
 
 Go through the output in this order.
 
+0. **"No usable decision" above a few percent**: the receiver's replies are being cut
+   off or are not ending in a decision. Fix the output format or length limit first.
 1. **Stability below about 80%**: stop. Fix the receiver (the fixed-form receiver block
    in the contract usually helps) and rerun.
 2. **Fidelity of what was sent against the random pick**: if they are close, the
@@ -125,6 +151,13 @@ there is no match), and set `sent` from that. The random-subset rows do not depe
 `sent` and will be unchanged; the fidelity lines and the sent rates are what move. Compare fidelity and the hunch row. In the study the sender
 block alone took hunch forwarding from 68% to 10%.
 
-Before investing in fine-tuning, also run a rule-based sender (pass decisive items in
-order of how much they bear on, never a hunch) through the same audit. If the agents do
-not beat it, improve the prompt or use the rule.
+Before investing in fine-tuning, also run a rule-based sender through the same audit:
+
+```bash
+python scripts/rule_sender.py --tasks tasks.jsonl --per-sender 2 --out tasks-rule.jsonl
+python scripts/handoff_audit.py --tasks tasks-rule.jsonl --receiver "python my_receiver.py" --out audit-rule.json
+```
+
+It sets `sent` by rule (decisive first, then conditional, never a hunch) and leaves
+everything else alone, so the two audits differ only in the "sent" lines. If the agents
+do not beat the rule, improve the prompt or use the rule.

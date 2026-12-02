@@ -13,7 +13,8 @@ decision. None of it needs a ground-truth answer.
 
 ## Why this exists
 
-Two studies sit behind it (see the repository this skill ships in for the write-ups).
+Two studies sit behind it. The write-ups are in `writeups/` of the repository this
+skill ships in (github.com/abakhaty/hunch-or-proof-multi-agent-framework).
 
 - When agents could pass on only part of what they found, they passed on a suggestive
   guess two times in three, even though the same model had marked that guess as proving
@@ -44,7 +45,9 @@ they want a second opinion. Read the material, classify what is being passed on,
 report what you find using the review format below.
 
 **Audit** — they want numbers. Help them replay their receiver on withheld subsets with
-`scripts/handoff_audit.py`. Read `references/audit-guide.md`.
+`scripts/handoff_audit.py`, and compare against `scripts/rule_sender.py`. Read
+`references/audit-guide.md`. `scripts/example_receiver.py` is a receiver wrapper to
+adapt.
 
 If the user has only a vague worry ("the orchestrator keeps trusting bad sub-agent
 reports"), start with Review on whatever they can show you, then propose the smallest
@@ -95,6 +98,9 @@ You can pass on at most {N} items, so choose them.
 For each item give: claim, status (decisive / conditional / hunch / context),
 what it bears on, and its basis.
 ```
+
+Drop the "do not repeat" line when senders run in parallel and cannot see each other's
+reports; it has nothing to act on.
 
 Receiver, added to whatever tells the agent how to decide:
 
