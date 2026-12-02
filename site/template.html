@@ -353,7 +353,7 @@ footer { padding-block: 32px 56px; border-top: 1px solid var(--line); color: var
     <details class="table"><summary>View as table</summary><div class="scroll" id="trTable"></div></details>
   </div>
   <div class="callouts" id="trCallouts"></div>
-  <p class="readout"><b>How to read this.</b> Both ways of training taught the investigators something: each trained team beats the untrained one, on cases like those it trained on and on logical structures it never saw. The two methods cannot be told apart, in accuracy or in how they cope when the same evidence is dealt differently. Neither clearly beats simply telling the untrained model how to choose, and both trail a simple rule on the new structures. This is one training run per method, so differences between runs of the same method are unmeasured.</p>
+  <p class="readout"><b>How to read this.</b> The primary comparison uses checkpoints selected on validation cases: counterfactual minus team reward is −2.3 points (95% interval −7.0 to +2.3). The familiar-case chart shows secondary final checkpoints, where that contrast is −0.7 points (−6.3 to +5.3). Final checkpoints beat the untrained model, but neither clearly beats the five-sentence prompt; the prompt-only gain is also uncertain, +4.0 points (−2.0 to +10.0). The new-structure chart uses validation-selected checkpoints: both improve over the untrained model but trail the scripted note rule by roughly six to seven points in the point estimates. No prompted baseline was run on those structures. This is one training run per method. No detectable difference does not establish equivalence or greater sample efficiency.</p>
   <div class="figure">
     <div class="fig-title"><h3>What the same four hours bought</h3><p>Both runs had the same model, cases, settings and time limit on the same hardware. Counterfactual credit spends its time replaying episodes and trains on far fewer decisions.</p></div>
     <div class="scroll" id="trCompute"></div>
@@ -375,7 +375,7 @@ footer { padding-block: 32px 56px; border-top: 1px solid var(--line); color: var
   </div>
   <div class="two">
     <div class="col">
-      <h3>The setup</h3>
+      <h3>The frozen-model setup</h3>
       <ul class="list">
         <li>Each case is a synthetic investigation: a business metric moved and <b>exactly one of six causes is true</b>. Evidence works by elimination.</li>
         <li>All cases come from <b>five fixed logical templates</b>, the five case types on this page. Cases differ in wording, in which cause is true and in which analyst plays which role, not in logic.</li>
@@ -388,7 +388,7 @@ footer { padding-block: 32px 56px; border-top: 1px solid var(--line); color: var
       <h3>What it does not show</h3>
       <ul class="list">
         <li><b>The training study is a pilot.</b> One run per method, four GPU-hours each, a 4B model whose lead tops out near 67% even with an ideal board. Its answer on counterfactual credit is "no detectable advantage at this scale", which is not the same as "no advantage".</li>
-        <li><b>One model, one round, two analysts, five logical templates, synthetic cases.</b> Nothing here speaks to larger or interactive teams, to other models, or to case structures outside those five.</li>
+        <li><b>The frozen-model study used one model, one round, two analysts and five fixed logical templates.</b> The separate training study used a multi-turn environment with requests, replies and a shared board, and tested four unfamiliar structures. It trained two investigators; its four-investigator check was inference-only. All tasks were synthetic.</li>
         <li><b>The size of the gap depends on design choices.</b> Every hunch in the main study pointed at a false cause. The benchmark read each finding's true role from the plan the case was built from, while the model's analysts had finding text only. And in an earlier pilot with bland distractors, analysts ignored them and matched the benchmark, something noticed only after the main study.</li>
         <li><b>One design check failed.</b> In the follow-up, analysts forwarded true hunches more often than false ones (<span id="f4"></span>), so the two versions were distinguishable. That limits how the reliability curve and the break-even point can be read; the data do not show which way the estimate is off.</li>
         <li>With no evidence the lead found the true cause slightly more often than its guessing habits explain (p = <span id="leak"></span>), a small shift that affects every condition alike.</li>

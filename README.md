@@ -1,16 +1,24 @@
-# multi-agent-eval
+# Hunch or Proof — multi-agent evaluation and RL
 
-A measurement study of what language-model agents should share when each holds part of
-the evidence, and of which credit scores identify the messages that mattered.
+Research on what language-model agents should share when each holds part of the
+evidence, followed by pilot-scale training with team reward and counterfactual credit.
 
-**Status (2026-11-27): study complete, write-up and demo built.** Main run: 243 cases,
-100,094 model calls. Follow-up: 89 cases, 22,273 calls. Total API spend 56.34 US
-dollars.
+**Status (2026-12-02): both studies complete.** The frozen-model study includes 243
+main cases and 89 follow-up cases. The training study trains two Qwen3-4B investigators with a shared adapter,
+comparing two credit methods with one seed per method. It found no
+detectable counterfactual-credit advantage at the pre-specified checkpoints.
 
-- [Write-up](docs/writeup.md): the study in two pages.
-- [Demo](site/index.html): a single self-contained page that replays recorded runs.
-- [Protocol and pre-specified hypotheses](docs/protocol.md), committed before any data,
-  with dated amendments in section 15.
+- [Public interactive demo](https://claude.ai/artifact/Pp3ziqjT8u99Jus6cTgUC4)
+- [Frozen-model study](docs/writeup.md)
+- [Training study](docs/writeup-training.md), including primary and secondary results
+- [Reusable framework and tutorial](https://github.com/abakhaty/hunch-or-proof-multi-agent-framework)
+- [Project ownership and AI-assisted workflow](AUTHORS.md)
+- [Frozen-model protocol](docs/protocol.md) and [training protocol](docs/training/protocol.md),
+  including dated amendments
+
+The training comparison uses validation-selected checkpoints; final-checkpoint results
+are secondary. Both trained teams trailed a scripted rule on unfamiliar structures.
+The write-ups report the uncertainty and limits of these comparisons.
 
 ## Layout
 
