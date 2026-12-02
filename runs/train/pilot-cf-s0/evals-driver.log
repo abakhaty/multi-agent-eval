@@ -1,0 +1,11 @@
+WAITING for pilot 2026-12-02T06:07:39Z
+PILOT_ENDED rc=0 2026-12-02T08:09:20Z
+START c3-eval-cf 2026-12-02T08:09:20Z remaining_min=189
+EXIT c3-eval-cf rc=0 2026-12-02T08:50:19Z
+START c4-struct-team 2026-12-02T08:50:19Z remaining_min=148
+EXIT c4-struct-team rc=0 2026-12-02T10:18:10Z
+START c4-struct-cf 2026-12-02T10:18:10Z remaining_min=60
+EXIT c4-struct-cf rc=124 2026-12-02T10:55:00Z
+SKIP c5-last-cf remaining_min=24 need=40
+SKIP c5-last-team (C5 not started)
+ALLDONE 2026-12-02T10:55:00Z

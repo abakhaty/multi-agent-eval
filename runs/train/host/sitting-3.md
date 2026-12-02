@@ -65,3 +65,21 @@ SITTING STARTED 2026-12-02T03:50:10Z on g6e.4xlarge
 - 06:07:39 UTC: evaluation driver `/home/ec2-user/hop/evals3.sh` (sha256 f3fcb3ee…c9854551) started in tmux `evals`. It waits for the pilot's `END` line, proceeds only if the trainer's exit code is 0, then runs C3, C4, C5 with the runbook's time guards (80, 45, 40 minutes to the 11:19 hard stop); every stage is cut off at 10:55 UTC to leave time for Stage 6. It does not touch the running pilot.
 - C2 ended 08:09:19 UTC: trainer exit 0, stopped by time limit, 49 steps, train 14,184.6 s, total 14,561.7 s; `branches` 64 in every step; peak `gpu_mem_gb` 19.68; one allocator out-of-memory warning (05:16:02), no traceback.
 - C3 08:09:20 to 08:50:19 UTC, exit 0. C4 held-out structures for `pilot-team-s0` started 08:50:19 with 148 minutes remaining.
+- C4 held-out structures, `pilot-team-s0` (adapter-best, with baselines): 08:50:19 to 10:18:10 UTC, exit 0 (88 minutes; the runbook expected about 60).
+- C4 held-out structures, `pilot-cf-s0` (`--adapter-only`): started 10:18:10 with 60 minutes remaining (45 required); cut off by the 10:55:00 timeout (exit 124) while on the sixth of seven suites. The evaluator writes its result files only at the end, so **no counterfactual held-out result was saved**; only the per-suite case files exist on the host.
+- C5 not run: 24 minutes remained, 40 required.
+- Stage 6: outputs copied with sha256 verified (`runs/train/pilot-cf-s0/`, and `eval-structural-adapter-best.json`, `episodes-structural-adapter-best.jsonl`, `eval-structural.log` in `runs/train/pilot-team-s0/`). No training process, no tmux session, GPU memory 0 MiB before the stop. Root disk 20 GB of 150 GB used.
+
+Adapters on the host (not copied; `adapter_model.safetensors` sha256, directory size in bytes):
+
+| Path under /home/ec2-user/hop/runs | Bytes | sha256 |
+|---|---|---|
+| pilot-cf-s0/adapter-best (step 15) | 132196287 | 965c7b740be3a11120b3801c3fd7da6a2dcede7a24ce227aeb9b8fec4dec65f0 |
+| pilot-cf-s0/adapter-last (step 49) | 132194385 | 590bc3b8380ff3a3b29dfadbb53394f663481827aba3f734316a9cb3d6f9d7dc |
+| pilot-team-s0/adapter-best | 132196268 | 78adf27ddd2f767a4742d7e54f2f5ac643cef0c45a8344998e22d595b2a845a5 |
+| pilot-team-s0/adapter-last | 132194385 | a25b2546c7d5f2e7a414fb755402e5d3a571c541b798b6ea9d59912ec4a907ed |
+| preflight-cf/adapter-best and adapter-last | 132196245 / 132194385 | f229aca1df71f560b4047ed84c0c982cb7d67f35e0747b3339a7967574907bdf |
+
+Stop requested 10:58:02 UTC; state `stopped` confirmed by 11:04:24 UTC (hard stop was 11:19).
+
+SITTING ENDED 2026-12-02T11:04:24Z, instance stopped. Instance minutes on g6e.4xlarge: 428 to 435 (launch 03:49:40; stop requested 10:58:02, confirmed stopped 11:04:24).
