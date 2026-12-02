@@ -1,0 +1,48 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 5785.51it/s]
+[W1202 16:08:15.572788052 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1186988032 bytes (free: 950403072, total: 47719186432).
+[W1202 16:11:53.298316198 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1470103552 bytes (free: 472252416, total: 47719186432).
+{
+  "run": "/home/ec2-user/hop/runs/pilot-cf-s0",
+  "adapter": "adapter-last",
+  "adapter_fingerprint_loaded": "13a4373d8bf7773b",
+  "adapter_fingerprint_saved": null,
+  "fingerprint_matches": false,
+  "selected_at_step": null,
+  "test_cases": 150,
+  "team_trained_adapter": {
+    "familiar": {
+      "n": 150,
+      "accuracy": 0.4,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.5051546391752577,
+      "reference_value_of_posts": 0.5594444444444445,
+      "posts_per_episode": 3.986666666666667,
+      "decisions": 2100,
+      "valid_rate": 0.9947619047619047,
+      "action_mix": {
+        "inspect": 1196,
+        "send": 598,
+        "pass": 300,
+        "request": 3,
+        "reply": 3
+      }
+    },
+    "redistributed": {
+      "n": 150,
+      "accuracy": 0.4533333333333333,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.5567010309278351,
+      "reference_value_of_posts": 0.5677777777777778,
+      "posts_per_episode": 3.9466666666666668,
+      "decisions": 2100,
+      "valid_rate": 0.9861904761904762,
+      "action_mix": {
+        "inspect": 1194,
+        "send": 592,
+        "pass": 312,
+        "request": 1,
+        "reply": 1
+      }
+    }
+  }
+}

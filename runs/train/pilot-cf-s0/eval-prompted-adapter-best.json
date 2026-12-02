@@ -1,0 +1,80 @@
+{
+  "run": "/home/ec2-user/hop/runs/pilot-cf-s0",
+  "adapter": "adapter-best",
+  "label": "follow-up evaluation, added 2026-11-30",
+  "adapter_fingerprint_loaded": "15c49c9faf370dcd",
+  "test_cases": 150,
+  "guidance": "\n\nHow to choose: read all of your sources before you post. A finding that rules causes out is decisive. A finding that only suggests a cause is not decisive and may point at the wrong cause. Post the finding that rules out the most causes the board has not already ruled out, and do not repeat what the board already covers. Post a finding that rules nothing out only if it could matter in combination with something a teammate may hold.",
+  "team_base_model_with_guidance": {
+    "familiar": {
+      "n": 150,
+      "accuracy": 0.3933333333333333,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.4742268041237113,
+      "reference_value_of_posts": 0.47111111111111115,
+      "posts_per_episode": 3.6066666666666665,
+      "decisions": 2100,
+      "valid_rate": 0.8752380952380953,
+      "action_mix": {
+        "inspect": 1019,
+        "send": 541,
+        "request": 123,
+        "pass": 403,
+        "reply": 14
+      }
+    },
+    "redistributed": {
+      "n": 150,
+      "accuracy": 0.38666666666666666,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.4639175257731959,
+      "reference_value_of_posts": 0.47388888888888886,
+      "posts_per_episode": 3.3466666666666667,
+      "decisions": 2100,
+      "valid_rate": 0.8714285714285714,
+      "action_mix": {
+        "inspect": 1035,
+        "send": 502,
+        "pass": 418,
+        "request": 136,
+        "reply": 9
+      }
+    }
+  },
+  "team_trained_adapter_with_guidance": {
+    "familiar": {
+      "n": 150,
+      "accuracy": 0.37333333333333335,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.4639175257731959,
+      "reference_value_of_posts": 0.47,
+      "posts_per_episode": 3.7,
+      "decisions": 2100,
+      "valid_rate": 0.8966666666666666,
+      "action_mix": {
+        "inspect": 1063,
+        "send": 555,
+        "pass": 375,
+        "request": 91,
+        "reply": 16
+      }
+    },
+    "redistributed": {
+      "n": 150,
+      "accuracy": 0.38,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.4639175257731959,
+      "reference_value_of_posts": 0.525,
+      "posts_per_episode": 3.5933333333333333,
+      "decisions": 2100,
+      "valid_rate": 0.8971428571428571,
+      "action_mix": {
+        "inspect": 1077,
+        "send": 539,
+        "pass": 382,
+        "request": 88,
+        "reply": 14
+      }
+    }
+  }
+}
