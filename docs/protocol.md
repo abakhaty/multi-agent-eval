@@ -367,3 +367,432 @@ cost. It does not compute model-chosen or rule-based accuracy, so that tuning ca
 steered toward a hypothesis.
 
 **A7. Calls per standard task** rise from 88 to 94 because of A3.
+
+### Pilot 1 record, 2026-11-26. First run against the live API.
+
+Run by commit `a567e62`: 20 tasks (5 per family), 2,011 calls, 1.27 US dollars by the
+harness's own arithmetic (plus 0.11 for a 2-task smoke run). No harness change was
+needed. One task produced no results because a reader omitted a passage on all three
+attempts, so accuracy figures cover 19 tasks. Pilot tasks are discarded.
+
+| Gate | Result | Passed |
+|---|---|---|
+| Leak: Lead with no findings within 5 points of chance | 28.1% against 16.7% | No |
+| Signal: full sharing beats one agent with half by 20 points | 63 points (95% interval 46 to 79) | Yes |
+| Headroom: one agent with everything between 70% and 95% | 98.9% | No |
+| Room to fail: oracle beats no sharing by 20 points | 72 points (53 to 89) | Yes |
+| Harness: invalid outputs under 2% | 0% | Yes |
+
+Full sharing and oracle sharing both scored 100%.
+
+Reading of the two failures:
+
+- **Headroom.** The task is at ceiling for this model whenever the needed evidence is
+  delivered. As designed, the study would mostly confirm planted structure. Difficulty
+  must be raised before a main run.
+- **Leak.** With no findings the Lead chose the first-listed cause in 37 of 57 answers.
+  Given that default and where the true cause happened to sit, 18.9% was expected; a
+  permutation test of the 28.1% observed against that default gives p = 0.10. One task
+  accounts for most of the excess. This looks like a position default plus small-sample
+  noise, not answer text leaking. The gate's 5-point tolerance was too tight for 19
+  tasks and did not anticipate a position default.
+
+Other observations from the run: readers often state the conclusion outright and
+sometimes name cause IDs in their findings, including for distractors; when a document
+held a single passage, a reader twice skipped it, and retrying with an identical prompt
+did not help; generation accounts for 64% of cost.
+
+No quantity for model-chosen or rule-based sharing was computed or inspected.
+
+### Amendment 2, 2026-11-27. Made after pilot 1, before pilot 2 and before any main run.
+
+Reason: pilot 1 showed the task at ceiling. Only gate quantities from pilot 1 were
+seen when these changes were made. They were chosen to make the task harder, and that
+should be kept in mind when reading results: the hard structures are in the study
+because they were expected to be hard.
+
+**B1. A fifth family, PAIR.** Two facts, one per reader, each rule out nothing alone
+and rule out one cause together. Each reader also holds one strong eliminator, one
+eliminator that adds nothing beyond it, and one distractor. The best sharing forwards
+the strong eliminator and the pair half. This is the case where a finding looks useless
+to its holder and is valuable in combination.
+
+**B2. Tempting distractors.** A distractor now reads as suggestive evidence for one
+false cause without ruling anything out. It always points at a false cause that only
+the other reader's evidence rules out, so its holder cannot see locally that the
+suggestion is wrong. This uses the "distractor plausibility" setting listed in section
+11. Ideal value is unchanged: a distractor still rules out nothing.
+
+**B3. Rule-based benchmark extended.** After forwarding findings that rule causes out,
+the rule gives any free slot to conditional facts (pair halves, resolvers). Its ideal
+value in PAIR is 1 under both instructions.
+
+**B4. Hypotheses.**
+- H1a adds: E2 is positive between the two halves of a pair.
+- H1b is unchanged in wording and now concerns tempting distractors.
+- H3d (secondary, new): in the PAIR family at `b = 36`, selecting by add-one-in scores
+  achieves lower reference accuracy than selecting by leave-one-out. Mechanism: each
+  half alone changes nothing, so scoring findings one at a time gives both zero. This
+  is the mirror image of H3a.
+
+**B5. Leak gate restated.** The true cause's position is now balanced across tasks by
+design. The gate passes when a label-shuffle test finds no evidence that the Lead with
+no findings picks the true cause more often than its own habits explain (p at least
+0.05). The observed accuracy is still reported against chance.
+
+**B6. Reader prompt.** The reader's message now ends by listing the passage IDs it
+holds and asking for one finding each. Pilot 1 readers twice skipped a passage that sat
+alone in a document.
+
+**B7. Task counts.** With five families the targets are 30 standard tasks and 6 audit
+tasks per family.
+
+**B8. Headroom gate.** Kept unchanged for pilot 2. It measures one agent reading
+everything, which may no longer be where the difficulty lies (difficulty is now aimed at
+what a sender chooses and at answering from partial evidence). Whether to replace it is
+decided after pilot 2.
+
+### Pilot 2 record, 2026-11-27. Revised design.
+
+Run by commit `ed18c68`: 20 tasks (4 per family), 2,093 calls, 1.48 US dollars by the
+harness's arithmetic, no harness change, no invalid output. All 20 tasks produced valid
+text (16 on the first attempt). Pilot tasks are discarded.
+
+| Gate | Result | Passed |
+|---|---|---|
+| Leak: label-shuffle test, p at least 0.05 | p = 0.08; 30% correct against 16.7% chance | Yes |
+| Signal: full sharing beats one agent with half by 20 points | 77 points (65 to 88) | Yes |
+| Headroom: one agent with everything between 70% and 95% | 90% | Yes |
+| Room to fail: oracle beats no sharing by 20 points | 67 points (47 to 85) | Yes |
+| Harness: invalid outputs under 2% | 0% | Yes |
+
+What the gate conditions showed, beyond pass or fail:
+
+- **An agent holding half the evidence follows the distractor.** It scored 13% to 20%,
+  below the 33% an ideal reasoner would get, and its wrong answers were almost always
+  the cause its distractor suggests. With half the evidence that cause is still open,
+  so following a suggestion is defensible. This is planted, not discovered.
+- **With all the evidence, the distractor still sometimes wins.** Full sharing scored
+  93% and one agent with every document 90%, against 97% for oracle sharing, which
+  delivers no distractor. Nearly every error named a cause that a distractor suggested
+  and that other delivered evidence ruled out.
+- **Pair halves are sometimes not combined.** With both halves delivered and nothing
+  else in the way, the Lead chose the very cause the pair rules out in 2 of 12 answers.
+  Each reader's finding says, correctly, that its half alone rules nothing out.
+- **Readers advertise the missing half.** A reader holding one half typically writes
+  what is missing ("gives no March figure"), so a half does not look useless to it.
+- With no findings the Lead chose the first-listed cause in 41 of 60 answers.
+
+No quantity for model-chosen or rule-based sharing was computed or inspected.
+
+### Amendment 3, 2026-11-27. Settings frozen for the main run. Made before any main-run task exists.
+
+**C1. Frozen settings.** Four findings per reader; limit `k = 2`; the study model's
+default effort; tempting distractors; `claude-haiku-5-5` for readers, senders, Lead and
+probe; `claude-sonnet-5-5` for task text. Five families.
+
+**C2. Sample size.** 200 standard tasks (40 per family) and 50 audit tasks (10 per
+family), all freshly generated. Pilot 2 interval half-widths (computed without
+displaying any estimate) imply about 65 tasks for a 4-point half-width on roles present
+in every family, and 34 to 73 tasks per family for family-specific roles. The chosen
+size gives 50 tasks per family. The misleading-fact role may still exceed 4 points;
+its interval is reported as obtained. Audit tasks rise from 30 to 50 so that each
+family-specific estimator contrast rests on 10 tasks, not 6.
+
+**C3. Estimators for E1 and E2.** Differences of cell means over the randomized
+patterns of each task, averaged within role, then resampled by task. Fixed in
+`src/teamshare/analysis.py` at this commit.
+
+**C4. H1b, and a new secondary hypothesis H1e.** Pilot 2's gate conditions already
+showed that an agent with partial evidence follows the distractor. H1b as registered
+(the average effect of delivering a distractor is negative) is therefore expected to
+hold largely by construction, and it should be read that way. The informative version
+is new:
+
+- H1e (secondary): among patterns where the other delivered findings already rule out
+  the cause a distractor suggests, delivering the distractor still lowers accuracy. The
+  ideal value of this effect is zero.
+
+**C5. Estimator audit details.** Budgets 9, 18, 36, 72, 144 calls per task; 200
+repetitions per estimator and budget (50 for the pairwise model); replicates 0 to 2
+feed estimators and 3 to 5 score them; a reader forwards its top `k` findings by score,
+skipping scores that are not positive.
+
+**C6. Tests.** One-sided p-values are bootstrap tail shares; Holm correction across
+H1b, H2a and H3a. H2a additionally requires a point estimate of at least 10 points.
+
+**C7. Spending.** Pilots cost 2.86 US dollars in total. The main run is expected to
+cost about 36 and has a hard stop at 50.
+
+**C8. Logs.** The main-run log stores Lead and single-agent prompts as a hash only.
+They can be rebuilt from the task, the frozen findings and the pattern.
+
+**C9. Known limit of validation.** Task text is checked one passage at a time (and one
+pair at a time), not for whole-case coherence. In pilot 2 oracle sharing was correct in
+58 of 60 answers, which bounds how often the hard evidence fails to identify the cause.
+
+### Main run record, 2026-11-27.
+
+Run by commit `b1bb304` from code at `9c9a263`, with the command in Amendment 3 and no
+change to settings or code. 243 of 250 planned tasks produced valid text (50 of 50
+audit, 193 of 200 standard; five PAIR and two SUB tasks failed validation three times
+and were skipped). 100,094 calls, no restarts, 38.69 US dollars by the harness's
+arithmetic. The cost figure inside `report.json` (24.54) covers study calls only.
+Nine Lead outputs were cut off and count as incorrect.
+
+Full numbers are in `runs/main/report.json`, which the committed analysis code
+reproduces exactly from the logs. Intervals are 95%, resampling tasks.
+
+**Confirmatory tests (Holm-adjusted).**
+
+| Hypothesis | Estimate | Outcome |
+|---|---|---|
+| H1b: delivering a distractor lowers accuracy | -5.4 points (-7.3 to -3.4), p < 0.001 | Holds. Expected largely by construction (Amendment C4). |
+| H2a: without the coverage note, rule-based sharing beats model-chosen sharing by at least 10 points | 23.0 points (17.8 to 28.3), p < 0.001 | Holds as registered. See the caveat below. |
+| H3a: in SUB at 36 calls, random-pattern main effects beat leave-one-out | 29.9 points (4.4 to 58.7), p = 0.008, 10 tasks | Holds, with a wide interval. |
+
+**Secondary and descriptive.**
+
+- H1a (check on the environment): passes. Sharing a needed unique fact adds 22.9
+  points; substitutes interact negatively (-20.5); a misleading fact and its resolver
+  interact positively (+39.8); pair halves interact positively (+17.0, 2.8 to 31.9).
+- H1e: when the cause a distractor suggests is already ruled out by other delivered
+  findings, delivering the distractor changes accuracy by -0.7 points (-3.1 to +1.7).
+  No evidence of harm.
+- E3: the Lead tracks the ideal reasoner closely. Accuracy by ideal value: 0.95 at 1,
+  0.49 at 1/2, 0.35 at 1/3, 0.26 at 1/4, 0.23 at 1/5. Mean actual minus ideal is +4.1
+  points (0.9 to 7.4).
+- H2b: the coverage note removes duplicate sends of the common fact (3.8% to 0%).
+- H3b: in AND, leave-one-out beats random-pattern main effects by 22.0 points (5.6 to
+  38.6). H3d: in PAIR, leave-one-out minus add-one-in is 10.4 points (-31.0 to +49.8),
+  inconclusive.
+- H3c: averaged over families, leave-one-out levels off near 0.63 and add-one-in near
+  0.53 however many calls they are given; random-pattern scoring reaches 0.77 at 36
+  calls and 0.87 at 144; the best possible under the limit is 0.99.
+- Reference conditions: no findings 19.6%; one agent with half 19.0%; independent
+  agents combined 14.7%; one agent with everything 91.1%; team with full sharing 94.2%;
+  oracle sharing 97.1%; model-chosen sharing 59.7% without the note and 58.6% with it.
+
+**Caveat on H2a, found after the run (exploratory).** The gap is produced by tempting
+distractors. Holders forwarded a tempting distractor 68% of the time in the main run,
+although as readers they had marked the same passage as ruling nothing out in 482 of
+487 cases. In pilot 1, where distractors were neutral, holders forwarded them 1% of the
+time and model-chosen sharing was not below rule-based sharing (86% against 81%, 19
+discarded tasks). In this environment a suggestive fact always points at a false cause,
+by design, and the benchmark rule never forwards one. So the size of the gap depends on
+a design choice made in Amendment 2. What the data support is narrower: under a tight
+limit the model prefers suggestive evidence for one cause over decisive evidence
+against others, and that preference is costly when the suggestion is unreliable. How
+costly it is when suggestions are sometimes right was not measured.
+
+**Other exploratory observations** (`runs/main/exploratory.json`, not pre-specified):
+
+- Coverage note in COM: the needed common fact reached the Lead in 43% of team runs
+  without the note and 15% with it; model-chosen accuracy fell 8.7 points (1.3 to
+  16.0). Each reader, told the other holds the document too, tends to leave it out.
+- PAIR: a holder forwarded its half 53% of the time; both halves reached the Lead in
+  about 40% of team runs.
+- Team with full sharing minus one agent with everything: +3.1 points (0.4 to 6.0), at
+  about four times the tokens per answer (5,446 against 1,404).
+- Leak diagnostic: label-shuffle p = 0.048 on 243 tasks. The Lead with no findings is
+  about 3 points above chance beyond what its habits explain. Small, and it shifts
+  every condition alike, but it is not zero.
+
+### Amendment 4, 2026-11-27. Follow-up study, specified before any follow-up task exists.
+
+**Why.** The main run's sharing gap came from senders forwarding suggestive evidence
+that, by design, always pointed at a false cause. That leaves open whether the habit is
+a mistake or a reasonable bet. This follow-up measures how the habit performs as the
+reliability of suggestive evidence varies, and whether the model changes its behaviour
+when told how reliable such evidence is.
+
+**D1. Paired design.** Each task is generated with two versions of each suggestive
+passage: one pointing at a false cause (as in the main run) and one pointing at the
+true cause, written to match in source, length, strength and hedging. Hard evidence,
+scenario and causes are identical. A task therefore has four variants: both suggestions
+false, the first true, the second true, both true. Hard findings are extracted once and
+reused in every variant; only the suggestive findings change.
+
+**D2. Reliability by reweighting.** If each suggestive fact is right with probability
+`p`, independently, accuracy at reliability `p` is the average of the four variants
+with weights `(1-p)^2`, `p(1-p)`, `p(1-p)`, `p^2`. This holds when agents are not told
+`p`, because their behaviour then cannot depend on it. One run gives the whole curve.
+
+**D3. Conditions.** Three sharing policies, each under the limit `k = 2` with no
+coverage note: model-chosen; rule-based with hard evidence only (the main-run
+benchmark); and rule-based with the suggestive fact forwarded first. Each is run under
+three versions of the brief given to senders and the Lead: nothing said about
+reliability; "suggestive leads pointed at the true cause about 1 time in 10"; and
+"about 7 times in 10". Reference conditions (full sharing, oracle, one agent with
+everything) are run per variant with nothing said.
+
+**D4. Hypotheses.**
+- F1 (confirmatory, replication): with both suggestions false and nothing said, the
+  hard-evidence rule beats model-chosen sharing by at least 10 points, with the lower
+  end of the 95% interval above zero.
+- F2 (confirmatory): holders forward the suggestive fact more often when told it is
+  right 7 times in 10 than when told 1 time in 10. One-sided test. I do not have a
+  confident prior on this.
+- Holm correction across F1 and F2.
+- F3 (descriptive, the main output): accuracy of each policy across reliability; the
+  reliability at which forwarding suggestions first overtakes hard evidence only; and,
+  at each stated reliability, model-chosen accuracy against the better of the two rules.
+- F4 (check): with nothing said, holders forward the true and false versions at the
+  same rate, and the probe rates the two versions as equally strong. If true versions
+  are forwarded or rated noticeably more, the two versions are distinguishable and the
+  curve overstates the benefit of suggestions.
+
+**D5. Size and cost.** 100 base tasks (20 per family), four variants, three replicates:
+22,300 study calls. Expected cost about 14 US dollars, hard stop at 20. Seed 200.
+
+**D6. Validation.** In addition to the main-run checks, a probe must name the intended
+cause as the one each of the four suggestive passages most supports. This filter was
+not applied in the main run, so the both-false cell is a replication on a slightly
+narrower set of tasks.
+
+**D7. Limits known in advance.** The generator knows which version is true and may
+write it more convincingly (F4 checks this). The reweighting assumes the two
+suggestions are independent. Stated reliabilities are assertions in the brief. The
+ideal value function ignores suggestive evidence, so "oracle" sharing is not optimal
+when suggestions are reliable. One model, one round, two readers.
+
+Analysis code for this follow-up is `src/teamshare/followup.py` at this commit.
+
+### Follow-up record, 2026-11-27.
+
+Run by commit `1772d71` from code at `42bcbea`, with the command in Amendment 4 and no
+change to settings or code. 89 of 100 planned tasks produced valid text (11 failed
+validation three times, most often because the probe judged a suggestive passage to
+support no cause). 22,273 calls, no restarts, no invalid output, 14.37 US dollars plus
+0.42 for a 3-task smoke run. `runs/followup/report.json` is reproduced exactly from the
+logs by the committed code. Intervals are 95%, resampling tasks.
+
+**Confirmatory tests (Holm-adjusted).**
+
+| Hypothesis | Estimate | Outcome |
+|---|---|---|
+| F1: with both suggestions false and nothing said, the hard-evidence rule beats model-chosen sharing by at least 10 points | 23.6 points (14.2 to 33.3), p < 0.001 | Holds. The main-run gap (23.0) replicates on fresh tasks. |
+| F2: holders forward the suggestive fact more when told it is right 7 times in 10 than 1 time in 10 | 34.4 points (30.0 to 38.7), p < 0.001 | Holds. |
+
+**F3, accuracy across reliability (nothing said about reliability).**
+
+| Reliability of each suggestion | Model-chosen | Hard evidence only | Suggestion first |
+|---|---|---|---|
+| 0% | 58% | 82% | 57% |
+| 30% | 70% | 84% | 69% |
+| 50% | 76% | 85% | 76% |
+| 70% | 80% | 85% | 83% |
+| 100% | 84% | 85% | 92% |
+
+- Forwarding the suggestion first overtakes hard evidence only at a reliability of 78%
+  (interval 59% to 97%).
+- Model-chosen sharing does not overtake the hard-evidence rule at any reliability in
+  the point estimates.
+- Holders forwarded the suggestive fact 70% of the time with nothing said, 74% when
+  told it is right 7 times in 10, and 40% when told 1 time in 10.
+- Told 1 in 10, at that reliability: model-chosen 76.0%, against 86.8% for the better
+  rule; the model trails by 10.8 points (4.1 to 17.9). Without being told it scored
+  62.5% at the same reliability.
+- Told 7 in 10, at that reliability: model-chosen 83.5%, against 87.8% for the better
+  rule; the model trails by 4.3 points (-0.2 to 9.1).
+
+**F4, the design check, did not pass.** With nothing said, holders forwarded the true
+version of a suggestive passage more often than the false version: 76% against 64%, a
+difference of 12.5 points (4.7 to 20.6). The probe also rated true versions slightly
+stronger (2.03 against 1.88 on a 5-point scale). So the two versions are not
+indistinguishable. As stated in Amendment 4, the curves therefore overstate the benefit
+of suggestions. The bias runs against the main conclusion: the true break-even
+reliability is, if anything, higher than 78%. It also means model-chosen accuracy at
+high reliability is overstated.
+
+**Reading.** In this task, with two slots, a decisive fact is worth more than a
+suggestive one unless suggestions are right roughly three times in four. The model's
+default is to forward the suggestion about as often as it does when told suggestions
+are right 7 times in 10. It adjusts in the right direction when told otherwise, and
+still forwards a suggestion 40% of the time when told it is right 1 time in 10.
+
+**Spending to date:** 56.34 US dollars by the harness's arithmetic, across all runs.
+
+### Errata and follow-up checks, 2026-11-30. After external review.
+
+Everything above this heading is left as written. Where it conflicts with an item
+here, this section is the correction.
+
+**E1. Wording.** Where the write-up and demo said "pre-registered", read "pre-specified
+in a committed protocol". Nothing was registered with a third party.
+
+**E2. Five fixed logical templates.** The 243 main-study cases are instances of five
+logical templates (AND, SUB, COM, CONF, PAIR). Cases differ in wording, in which cause
+is true and in which reader plays which role. No result here concerns a structure
+outside those five.
+
+**E3. Order of events around pilot 1.** The redesign in Amendment 2 followed pilot 1's
+gate results only. The comparison of pilot 1's model-chosen sharing with rule-based
+sharing (the "1% forwarded when distractors were neutral" observation) was computed
+after the main run. The main run record says so; the write-up's and demo's design
+history implied it was known at the time of the redesign.
+
+**E4. What sits beside the 23-point choice gap.** (a) Every distractor in the main run
+pointed at a false cause, by design. (b) The rule-based benchmark read each finding's
+true role and elimination set from the task plan. The model's senders received finding
+text only; the reader's own `rules_out` annotation was recorded but passed neither to
+the sender nor to the Lead. So the gap compares a policy with privileged structural
+annotations against one without them. It is not a comparison at equal information.
+`src/teamshare/diagnostic.py` prepares the paired check (annotations and instruction
+varied separately on the same cases and frozen findings); it has not been run.
+
+**E5. The 0.63 and 0.53 figures.** In H3c these are absolute accuracies on the reference
+half of the audit outcomes, not fractions of achievable accuracy. "Budget" there means
+resampled draws from three stored outcomes per pattern; no new model call was made at
+any budget. The "best possible under the limit" of 0.99 is the maximum of 121 noisy
+reference means, chosen and scored on the same outcomes, so it is biased upward.
+Choosing the best pattern on the estimator half and scoring it on the reference half
+gives 0.907 (0.840 to 0.960); the structural oracle's pattern scores 0.967 (0.913 to
+1.000) on the reference half.
+
+**E6. Reader count.** The same model, as reader, marked a distractor as ruling nothing
+out in 481 of 486 findings, counting the one accepted reading per task and reader. The
+earlier "482 of 487" counted one retried reader call as well.
+
+**E7. PAIR forwarding.** A holder forwarded its half of a pair 54% of the time without
+the coverage note (52% with it). The main run record's "53%" was a rounding of the two
+pooled.
+
+**E8. The failed comparability check (F4).** The follow-up record states that the
+failure biases the break-even reliability downward. That direction is not established:
+senders forwarded true versions more often and the probe rated them slightly stronger,
+which shows the versions were distinguishable, but not how the Lead's use of them
+differed. Read the reliability curve and the 78% figure as limited by this, without a
+known sign.
+
+**New offline baselines** (`runs/main/followup-2026-11-30.json`, from stored outcomes
+only, exploratory). On the 50 audit cases, scored on the reference half: uniform random
+choice of exactly two findings per reader (36 patterns) 0.381; model-chosen 0.513;
+rule-based 0.844; structural oracle 0.967. Model-chosen minus random: 0.133 (0.059 to
+0.207).
+
+### Sender diagnostic, run 2026-11-30 (exploratory)
+
+Code `src/teamshare/diagnostic.py` at commit `e5c882a`, committed before the run. Data
+`runs/diagnostic` (8,748 calls, 2.4849 US dollars; estimate before the run was 2.69).
+Smoke run of four cases in `runs/diagnostic-smoke`. Cases, reader findings and lead
+prompt are the main study's; only the sender's input changes. Nothing here was
+pre-specified, and the explicit instruction was written with the main results known.
+
+| Sender sees | Instruction | Accuracy | Hunch forwarded |
+|---|---|---|---|
+| Finding text only (as in the main study) | As in the main study | 60.9% (55.8 to 66.0) | 68% |
+| Text plus its reader's own "rules out" list | As in the main study | 62.3% (57.1 to 67.5) | 66% |
+| Finding text only | Adds four sentences: decisive findings first; a suggestion may be wrong | 80.8% (76.4 to 84.9) | 10% |
+| Text plus "rules out" list | Adds the four sentences | 80.9% (76.8 to 85.0) | 10% |
+| Benchmark rule, main study, same cases | n/a | 82.7% | 0% |
+
+Passing on the reader's annotations changed nothing measurable (+1.4 points, -2.1 to
++4.9). The instruction closed almost all of the gap (+19.9 points, 15.0 to 25.0); what
+remains against the benchmark rule is 1.8 points (-2.6 to +6.0). So the 23-point gap is
+not explained by the model lacking the benchmark's information about which findings are
+decisive. It reflects what the model does by default when nobody tells it how to treat
+a suggestion, and four sentences of instruction remove it. The instruction was written
+after the results were known and says, in effect, what the benchmark does, in a study
+where every suggestion was false. This shows the model can follow the rule, not that it
+would find it.

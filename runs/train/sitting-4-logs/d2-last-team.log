@@ -1,0 +1,47 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 5831.81it/s]
+[W1202 16:29:03.935233747 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1220542464 bytes (free: 1160118272, total: 47719186432).
+{
+  "run": "/home/ec2-user/hop/runs/pilot-team-s0",
+  "adapter": "adapter-last",
+  "adapter_fingerprint_loaded": "a0d332b39466b74f",
+  "adapter_fingerprint_saved": null,
+  "fingerprint_matches": false,
+  "selected_at_step": null,
+  "test_cases": 150,
+  "team_trained_adapter": {
+    "familiar": {
+      "n": 150,
+      "accuracy": 0.44666666666666666,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.5257731958762887,
+      "reference_value_of_posts": 0.5277777777777778,
+      "posts_per_episode": 3.96,
+      "decisions": 2100,
+      "valid_rate": 0.9352380952380952,
+      "action_mix": {
+        "inspect": 971,
+        "send": 594,
+        "pass": 442,
+        "request": 74,
+        "reply": 19
+      }
+    },
+    "redistributed": {
+      "n": 150,
+      "accuracy": 0.42,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.4845360824742268,
+      "reference_value_of_posts": 0.5894444444444444,
+      "posts_per_episode": 3.9266666666666667,
+      "decisions": 2100,
+      "valid_rate": 0.9385714285714286,
+      "action_mix": {
+        "inspect": 937,
+        "send": 589,
+        "request": 89,
+        "reply": 25,
+        "pass": 460
+      }
+    }
+  }
+}

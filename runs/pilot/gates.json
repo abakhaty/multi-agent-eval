@@ -1,0 +1,86 @@
+{
+  "tasks": 20,
+  "accuracy": {
+    "none": 0.2807017543859649,
+    "full": 1.0,
+    "oracle": 1.0,
+    "solo_all": 0.9894736842105264,
+    "solo_half_A": 0.3684210526315789,
+    "solo_half_B": 0.3684210526315789
+  },
+  "gates": {
+    "leak": {
+      "value": 0.2807017543859649,
+      "passed": false,
+      "rule": "Lead with no findings within 5 points of chance (16.7%)"
+    },
+    "signal": {
+      "value": 0.631578947368421,
+      "interval": [
+        0.46491228070175444,
+        0.7894736842105263
+      ],
+      "passed": true,
+      "rule": "Full sharing beats one agent with half by at least 20 points"
+    },
+    "headroom": {
+      "value": 0.9894736842105264,
+      "passed": false,
+      "rule": "One agent with everything scores between 70% and 95%"
+    },
+    "room_to_fail": {
+      "value": 0.7192982456140351,
+      "interval": [
+        0.5263157894736842,
+        0.8947368421052632
+      ],
+      "passed": true,
+      "rule": "Oracle sharing beats no sharing by at least 20 points"
+    },
+    "harness": {
+      "value": 0.0,
+      "passed": true,
+      "rule": "Unparseable or refused outputs under 2%"
+    }
+  },
+  "usage_by_role": {
+    "generator": {
+      "calls": 26,
+      "input_tokens": 32906,
+      "output_tokens": 75366,
+      "cost_usd": 0.8195
+    },
+    "probe": {
+      "calls": 194,
+      "input_tokens": 148346,
+      "output_tokens": 22046,
+      "cost_usd": 0.0259
+    },
+    "reader": {
+      "calls": 43,
+      "input_tokens": 53117,
+      "output_tokens": 32308,
+      "cost_usd": 0.0215
+    },
+    "lead": {
+      "calls": 1311,
+      "input_tokens": 1410677,
+      "output_tokens": 284240,
+      "cost_usd": 0.2832
+    },
+    "sender": {
+      "calls": 228,
+      "input_tokens": 305964,
+      "output_tokens": 80249,
+      "cost_usd": 0.0707
+    },
+    "solo": {
+      "calls": 209,
+      "input_tokens": 230556,
+      "output_tokens": 55520,
+      "cost_usd": 0.0508
+    }
+  },
+  "total_cost_usd": 1.2715,
+  "rejected_generation_attempts": 6
+}

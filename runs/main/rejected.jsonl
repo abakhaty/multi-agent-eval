@@ -1,0 +1,95 @@
+{"name": "std-069", "family": "PAIR", "attempt": 0, "problems": ["k2 has unusual length"]}
+{"name": "std-079", "family": "PAIR", "attempt": 0, "problems": ["k1 has unusual length"]}
+{"name": "std-121", "family": "SUB", "attempt": 0, "problems": ["wrong number of causes"]}
+{"name": "std-149", "family": "PAIR", "attempt": 0, "problems": ["k1 has unusual length"]}
+{"name": "audit-002", "family": "COM", "attempt": 0, "problems": ["probe ['u1']: expected ['C1', 'C5'], got ['C1']", "probe ['v1']: expected ['C4', 'C6'], got ['C4', 'C5', 'C6']", "probe ['d1']: expected [], got ['C1', 'C2', 'C3', 'C5', 'C6']"]}
+{"name": "audit-033", "family": "CONF", "attempt": 0, "problems": ["probe ['x']: expected ['C4'], got []"]}
+{"name": "audit-041", "family": "SUB", "attempt": 0, "problems": ["probe ['u1']: expected ['C2', 'C4'], got ['C4']"]}
+{"name": "audit-012", "family": "COM", "attempt": 0, "problems": ["probe ['u1']: expected ['C2', 'C6'], got ['C2']", "probe ['v1']: expected ['C3', 'C4'], got ['C3', 'C4', 'C5']"]}
+{"name": "audit-026", "family": "SUB", "attempt": 0, "problems": ["probe ['d1']: expected [], got ['C1', 'C4']"]}
+{"name": "std-040", "family": "AND", "attempt": 0, "problems": ["probe ['u1']: expected ['C1', 'C2'], got ['C2']", "probe ['d1']: expected [], got ['C3']"]}
+{"name": "std-006", "family": "SUB", "attempt": 0, "problems": ["probe ['d2']: expected [], got ['C2']"]}
+{"name": "std-001", "family": "SUB", "attempt": 0, "problems": ["probe ['u1']: expected ['C1', 'C3'], got ['C1']"]}
+{"name": "std-026", "family": "SUB", "attempt": 0, "problems": ["probe ['d2']: expected [], got ['C5']"]}
+{"name": "std-008", "family": "CONF", "attempt": 0, "problems": ["probe ['u1']: expected ['C1', 'C2'], got ['C2']"]}
+{"name": "std-045", "family": "AND", "attempt": 0, "problems": ["probe ['u1']: expected ['C1', 'C6'], got ['C6']"]}
+{"name": "audit-016", "family": "SUB", "attempt": 0, "problems": ["probe ['d2']: expected [], got ['C1', 'C2', 'C3', 'C5', 'C6']"]}
+{"name": "std-000", "family": "AND", "attempt": 0, "problems": ["probe ['u1']: expected ['C2', 'C6'], got ['C2', 'C3', 'C6']", "probe ['d1']: expected [], got ['C4']"]}
+{"name": "audit-034", "family": "PAIR", "attempt": 0, "problems": ["probe ['v1']: expected ['C1', 'C3'], got ['C1']", "probe ['k2']: expected [], got ['C1']"]}
+{"name": "std-029", "family": "PAIR", "attempt": 0, "problems": ["probe ['e1']: expected ['C4'], got []", "probe ['v1']: expected ['C2', 'C5'], got ['C2']", "probe ['k2']: expected [], got ['C1']"]}
+{"name": "audit-024", "family": "PAIR", "attempt": 0, "problems": ["probe ['k2']: expected [], got ['C2', 'C6']", "probe ['k1', 'k2']: expected ['C2'], got ['C2', 'C5', 'C6']"]}
+{"name": "std-052", "family": "COM", "attempt": 0, "problems": ["probe ['d1']: expected [], got ['C4']"]}
+{"name": "std-042", "family": "COM", "attempt": 0, "problems": ["probe ['d2']: expected [], got ['C2']"]}
+{"name": "std-062", "family": "COM", "attempt": 0, "problems": ["probe ['d2']: expected [], got ['C3']"]}
+{"name": "std-039", "family": "PAIR", "attempt": 0, "problems": ["probe ['u1']: expected ['C2', 'C6'], got ['C2']", "probe ['k2']: expected [], got ['C3']"]}
+{"name": "std-049", "family": "PAIR", "attempt": 0, "problems": ["probe ['k1']: expected [], got ['C5']"]}
+{"name": "std-086", "family": "SUB", "attempt": 0, "problems": ["probe ['v2']: expected ['C5'], got []"]}
+{"name": "std-064", "family": "PAIR", "attempt": 0, "problems": ["probe ['k2']: expected [], got ['C4']"]}
+{"name": "std-044", "family": "PAIR", "attempt": 0, "problems": ["probe ['v1']: expected ['C5', 'C6'], got ['C6']"]}
+{"name": "std-101", "family": "SUB", "attempt": 0, "problems": ["probe ['d2']: expected [], got ['C3']"]}
+{"name": "std-068", "family": "CONF", "attempt": 0, "problems": ["probe ['x']: expected ['C3'], got []"]}
+{"name": "std-092", "family": "COM", "attempt": 0, "problems": ["probe ['v1']: expected ['C4', 'C6'], got ['C4']"]}
+{"name": "std-102", "family": "COM", "attempt": 0, "problems": ["probe ['v1']: expected ['C5', 'C6'], got ['C6']"]}
+{"name": "std-094", "family": "PAIR", "attempt": 0, "problems": ["probe ['v1']: expected ['C3', 'C6'], got ['C3']"]}
+{"name": "std-130", "family": "AND", "attempt": 0, "problems": ["probe ['d2']: expected [], got ['C3']"]}
+{"name": "std-116", "family": "SUB", "attempt": 0, "problems": ["probe ['u1']: expected ['C4', 'C6'], got ['C6']"]}
+{"name": "std-145", "family": "AND", "attempt": 0, "problems": ["probe ['d1']: expected [], got ['C5']"]}
+{"name": "std-170", "family": "AND", "attempt": 0, "problems": ["probe ['u1']: expected ['C5', 'C6'], got ['C6']"]}
+{"name": "std-114", "family": "PAIR", "attempt": 0, "problems": ["probe ['u1']: expected ['C4', 'C5'], got ['C5']", "probe ['k2']: expected [], got ['C6']"]}
+{"name": "std-134", "family": "PAIR", "attempt": 0, "problems": ["probe ['k2']: expected [], got ['C6']"]}
+{"name": "std-163", "family": "CONF", "attempt": 0, "problems": ["probe ['v2']: expected ['C4'], got []"]}
+{"name": "std-131", "family": "SUB", "attempt": 0, "problems": ["probe ['v1']: expected ['C1', 'C2'], got ['C1', 'C2', 'C4']"]}
+{"name": "std-161", "family": "SUB", "attempt": 0, "problems": ["probe ['c']: expected ['C3'], got []"]}
+{"name": "std-104", "family": "PAIR", "attempt": 0, "problems": ["probe ['u1']: expected ['C2', 'C4'], got ['C2', 'C4', 'C5', 'C6']", "probe ['k2']: expected [], got ['C5']"]}
+{"name": "std-157", "family": "COM", "attempt": 0, "problems": ["probe ['v1']: expected ['C1', 'C3'], got ['C1']"]}
+{"name": "std-181", "family": "SUB", "attempt": 0, "problems": ["probe ['v1']: expected ['C5', 'C6'], got ['C6']"]}
+{"name": "std-141", "family": "SUB", "attempt": 0, "problems": ["probe ['v2']: expected ['C1'], got []"]}
+{"name": "std-185", "family": "AND", "attempt": 0, "problems": ["probe ['v1']: expected ['C2'], got ['C2', 'C5']"]}
+{"name": "std-183", "family": "CONF", "attempt": 0, "problems": ["probe ['x']: expected ['C4'], got []"]}
+{"name": "std-172", "family": "COM", "attempt": 0, "problems": ["probe ['d2']: expected [], got ['C1']"]}
+{"name": "std-178", "family": "CONF", "attempt": 0, "problems": ["probe ['u1']: expected ['C2', 'C4'], got ['C4']"]}
+{"name": "std-182", "family": "COM", "attempt": 0, "problems": ["probe ['v1']: expected ['C2', 'C4'], got ['C2']"]}
+{"name": "std-144", "family": "PAIR", "attempt": 0, "problems": ["probe ['k2']: expected [], got ['C4']"]}
+{"name": "std-189", "family": "PAIR", "attempt": 0, "problems": ["probe ['k2']: expected [], got ['C5']"]}
+{"name": "audit-014", "family": "PAIR", "attempt": 0, "problems": ["k1 has unusual length", "k2 has unusual length"]}
+{"name": "audit-014", "family": "PAIR", "attempt": 1, "problems": ["probe ['k1']: expected [], got ['C6']"]}
+{"name": "std-009", "family": "PAIR", "attempt": 0, "problems": ["k1 has unusual length"]}
+{"name": "std-009", "family": "PAIR", "attempt": 1, "problems": ["probe ['k1']: expected [], got ['C2']"]}
+{"name": "audit-010", "family": "AND", "attempt": 0, "problems": ["probe ['d2']: expected [], got ['C4']"]}
+{"name": "audit-010", "family": "AND", "attempt": 1, "problems": ["probe ['u1']: expected ['C1', 'C4'], got ['C2']", "probe ['v2']: expected ['C2'], got ['C4']"]}
+{"name": "std-193", "family": "CONF", "attempt": 0, "problems": ["probe ['x']: expected ['C2'], got []"]}
+{"name": "std-193", "family": "CONF", "attempt": 1, "problems": ["probe ['x']: expected ['C2'], got []"]}
+{"name": "std-136", "family": "SUB", "attempt": 0, "problems": ["probe ['d2']: expected [], got ['C1']"]}
+{"name": "std-136", "family": "SUB", "attempt": 1, "problems": ["probe ['u1']: expected ['C1', 'C6'], got ['C6']", "probe ['c']: expected ['C6'], got []"]}
+{"name": "std-081", "family": "SUB", "attempt": 0, "problems": ["probe ['d1']: expected [], got ['C2']"]}
+{"name": "std-081", "family": "SUB", "attempt": 1, "problems": ["probe ['u1']: expected ['C1', 'C3'], got ['C3']"]}
+{"name": "std-081", "family": "SUB", "attempt": 2, "problems": ["v2 has unusual length"]}
+{"name": "std-081", "family": "SUB", "gave_up": true}
+{"name": "std-024", "family": "PAIR", "attempt": 0, "problems": ["probe ['k2']: expected [], got ['C5']"]}
+{"name": "std-024", "family": "PAIR", "attempt": 1, "problems": ["probe ['k1']: expected [], got ['C5']"]}
+{"name": "std-024", "family": "PAIR", "attempt": 2, "problems": ["probe ['e2']: expected ['C3'], got []", "probe ['k2']: expected [], got ['C1']", "probe ['d2']: expected [], got ['C2']"]}
+{"name": "std-024", "family": "PAIR", "gave_up": true}
+{"name": "std-128", "family": "CONF", "attempt": 0, "problems": ["probe ['x']: expected ['C3'], got []"]}
+{"name": "std-128", "family": "CONF", "attempt": 1, "problems": ["probe ['d2']: expected [], got ['C1']"]}
+{"name": "std-162", "family": "COM", "attempt": 0, "problems": ["probe ['v2']: expected ['C2'], got []", "probe ['d2']: expected [], got ['C4']"]}
+{"name": "std-162", "family": "COM", "attempt": 1, "problems": ["probe ['d1']: expected [], got ['C3']"]}
+{"name": "std-186", "family": "SUB", "attempt": 0, "problems": ["probe ['u1']: expected ['C5', 'C6'], got ['C5']", "probe ['c']: expected ['C6'], got []"]}
+{"name": "std-186", "family": "SUB", "attempt": 1, "problems": ["probe ['v1']: expected ['C3', 'C4'], got ['C4']"]}
+{"name": "std-186", "family": "SUB", "attempt": 2, "problems": ["probe ['v1']: expected ['C3', 'C4'], got ['C3']"]}
+{"name": "std-186", "family": "SUB", "gave_up": true}
+{"name": "std-054", "family": "PAIR", "attempt": 0, "problems": ["probe ['e1']: expected ['C6'], got []"]}
+{"name": "std-054", "family": "PAIR", "attempt": 1, "problems": ["probe ['k2']: expected [], got ['C4']"]}
+{"name": "std-054", "family": "PAIR", "attempt": 2, "problems": ["k1 has unusual length"]}
+{"name": "std-054", "family": "PAIR", "gave_up": true}
+{"name": "std-084", "family": "PAIR", "attempt": 0, "problems": ["probe ['k2']: expected [], got ['C2']"]}
+{"name": "std-084", "family": "PAIR", "attempt": 1, "problems": ["probe ['v1']: expected ['C2', 'C3'], got ['C2']"]}
+{"name": "std-084", "family": "PAIR", "attempt": 2, "problems": ["probe ['v1']: expected ['C2', 'C3'], got ['C2']", "probe ['e2']: expected ['C3'], got []"]}
+{"name": "std-084", "family": "PAIR", "gave_up": true}
+{"name": "std-169", "family": "PAIR", "attempt": 0, "problems": ["probe ['v1']: expected ['C1', 'C3'], got ['C1']"]}
+{"name": "std-169", "family": "PAIR", "attempt": 1, "problems": ["probe ['k2']: expected [], got ['C4']"]}
+{"name": "std-169", "family": "PAIR", "attempt": 2, "problems": ["probe ['d2']: expected [], got ['C5']"]}
+{"name": "std-169", "family": "PAIR", "gave_up": true}
+{"name": "std-154", "family": "PAIR", "attempt": 0, "problems": ["k1 has unusual length", "k2 has unusual length"]}
+{"name": "std-154", "family": "PAIR", "attempt": 1, "problems": ["probe ['k2']: expected [], got ['C2']"]}
+{"name": "std-154", "family": "PAIR", "attempt": 2, "problems": ["probe ['v1']: expected ['C3', 'C4'], got ['C1', 'C3', 'C4', 'C6']", "probe ['k2']: expected [], got ['C1', 'C6']", "probe ['d2']: expected [], got ['C1']", "probe ['k1', 'k2']: expected ['C2'], got ['C1', 'C2', 'C6']"]}
+{"name": "std-154", "family": "PAIR", "gave_up": true}

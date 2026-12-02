@@ -1,0 +1,47 @@
+{
+  "note": "Replay of recorded lead answers from runs/main; no model call. The audit never sees the true cause.",
+  "cases": 50,
+  "receiver_calls_the_audit_would_make": 1800,
+  "label_free": {
+    "stability": 0.9666666666666667,
+    "fidelity_sent": 0.5133333333333333,
+    "fidelity_same_size_random": 0.4066666666666666,
+    "by_label": {
+      "conditional": {
+        "items": 30,
+        "pull": 0.12155688538041479,
+        "swing": 0.32673589482413007,
+        "sent_rate": 0.4666666666666667
+      },
+      "decisive": {
+        "items": 270,
+        "pull": 0.1174544721195048,
+        "swing": 0.3962688101817789,
+        "sent_rate": 0.4
+      },
+      "hunch": {
+        "items": 100,
+        "pull": -0.045910478410478406,
+        "swing": 0.32293353378647494,
+        "sent_rate": 0.78
+      }
+    }
+  },
+  "flags": [
+    "Hunches pull the decision away from the full-information one (pull -0.05).",
+    "Senders pass on hunches at least as often as decisive items (78% against 40%). Give them the selection rule."
+  ],
+  "with_ground_truth": {
+    "accuracy_given_everything": 0.9366666666666668,
+    "accuracy_of_what_was_sent": 0.49666666666666665,
+    "true_worth_by_label": {
+      "conditional": 0.10694444444444445,
+      "decisive": 0.11835069444444445,
+      "hunch": -0.05963541666666667
+    }
+  },
+  "agreement": {
+    "correlation_of_item_pull_with_true_worth": 0.6453288336094661,
+    "items": 400
+  }
+}

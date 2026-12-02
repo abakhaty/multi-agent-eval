@@ -1,0 +1,76 @@
+{
+  "config": "train/configs/preflight.json",
+  "reader": "claude-haiku-5-5",
+  "files": {
+    "cases-train.jsonl": {
+      "items": 192,
+      "calls": 192,
+      "malformed_notes": 0,
+      "input_tokens": 65782,
+      "output_tokens": 37186,
+      "note_matches_simulator": 1.0,
+      "match_by_kind": {
+        "eliminator": [
+          96,
+          96
+        ],
+        "hunch": [
+          48,
+          48
+        ],
+        "pair": [
+          48,
+          48
+        ]
+      },
+      "cost_usd": 0.0252
+    },
+    "cases-val.jsonl": {
+      "items": 480,
+      "calls": 480,
+      "malformed_notes": 0,
+      "input_tokens": 164790,
+      "output_tokens": 98891,
+      "note_matches_simulator": 1.0,
+      "match_by_kind": {
+        "eliminator": [
+          240,
+          240
+        ],
+        "hunch": [
+          120,
+          120
+        ],
+        "pair": [
+          120,
+          120
+        ]
+      },
+      "cost_usd": 0.0659
+    },
+    "cases-test.jsonl": {
+      "items": 64,
+      "calls": 64,
+      "malformed_notes": 0,
+      "input_tokens": 22065,
+      "output_tokens": 12360,
+      "note_matches_simulator": 1.0,
+      "match_by_kind": {
+        "eliminator": [
+          32,
+          32
+        ],
+        "hunch": [
+          16,
+          16
+        ],
+        "pair": [
+          16,
+          16
+        ]
+      },
+      "cost_usd": 0.0084
+    }
+  },
+  "cost_usd": 0.0995
+}

@@ -1,0 +1,131 @@
+{
+  "tasks": 20,
+  "tasks_with_results": 20,
+  "accuracy_by_family": {
+    "AND": {
+      "none": 0.25,
+      "full": 0.9166666666666666,
+      "oracle": 1.0,
+      "solo_all": 0.8,
+      "solo_half_A": 0.0,
+      "solo_half_B": 0.0
+    },
+    "COM": {
+      "none": 0.25,
+      "full": 0.8333333333333333,
+      "oracle": 1.0,
+      "solo_all": 1.0,
+      "solo_half_A": 0.25,
+      "solo_half_B": 0.25
+    },
+    "CONF": {
+      "none": 0.5,
+      "full": 1.0,
+      "oracle": 1.0,
+      "solo_all": 1.0,
+      "solo_half_A": 0.25,
+      "solo_half_B": 0.25
+    },
+    "PAIR": {
+      "none": 0.25,
+      "full": 1.0,
+      "oracle": 0.8333333333333333,
+      "solo_all": 0.95,
+      "solo_half_A": 0.08333333333333333,
+      "solo_half_B": 0.25
+    },
+    "SUB": {
+      "none": 0.25,
+      "full": 0.9166666666666666,
+      "oracle": 1.0,
+      "solo_all": 0.75,
+      "solo_half_A": 0.08333333333333333,
+      "solo_half_B": 0.25
+    }
+  },
+  "accuracy": {
+    "none": 0.3,
+    "full": 0.9333333333333333,
+    "oracle": 0.9666666666666666,
+    "solo_all": 0.9,
+    "solo_half_A": 0.13333333333333333,
+    "solo_half_B": 0.2
+  },
+  "gates": {
+    "leak": {
+      "value": 0.3,
+      "chance": 0.16666666666666666,
+      "p_value": 0.08135,
+      "passed": true,
+      "rule": "Lead with no findings does not find the true cause more often than its own habits explain (label-shuffle test, p at least 0.05)"
+    },
+    "signal": {
+      "value": 0.7666666666666667,
+      "interval": [
+        0.65,
+        0.875
+      ],
+      "passed": true,
+      "rule": "Full sharing beats one agent with half by at least 20 points"
+    },
+    "headroom": {
+      "value": 0.9,
+      "passed": true,
+      "rule": "One agent with everything scores between 70% and 95%"
+    },
+    "room_to_fail": {
+      "value": 0.6666666666666667,
+      "interval": [
+        0.4666666666666667,
+        0.85
+      ],
+      "passed": true,
+      "rule": "Oracle sharing beats no sharing by at least 20 points"
+    },
+    "harness": {
+      "value": 0.0,
+      "passed": true,
+      "rule": "Unparseable or refused outputs under 2%"
+    }
+  },
+  "usage_by_role": {
+    "generator": {
+      "calls": 24,
+      "input_tokens": 34092,
+      "output_tokens": 89439,
+      "cost_usd": 0.9626
+    },
+    "probe": {
+      "calls": 188,
+      "input_tokens": 144428,
+      "output_tokens": 26819,
+      "cost_usd": 0.0279
+    },
+    "reader": {
+      "calls": 41,
+      "input_tokens": 51880,
+      "output_tokens": 32947,
+      "cost_usd": 0.0217
+    },
+    "lead": {
+      "calls": 1380,
+      "input_tokens": 1494299,
+      "output_tokens": 364572,
+      "cost_usd": 0.3317
+    },
+    "sender": {
+      "calls": 240,
+      "input_tokens": 323550,
+      "output_tokens": 92141,
+      "cost_usd": 0.0784
+    },
+    "solo": {
+      "calls": 220,
+      "input_tokens": 243254,
+      "output_tokens": 67433,
+      "cost_usd": 0.058
+    }
+  },
+  "total_cost_usd": 1.4803,
+  "rejected_generation_attempts": 4
+}

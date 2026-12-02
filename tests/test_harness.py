@@ -31,7 +31,7 @@ class FakeClient:
     async def create(self, *, model, system, messages, output_config, **_):
         self.calls += 1
         user = messages[0]["content"]
-        if system == surface.GENERATOR_SYSTEM:
+        if system.startswith(surface.GENERATOR_SYSTEM):
             data = self._generate(user)
         elif system == agents.READER_SYSTEM:
             data = {
@@ -44,11 +44,18 @@ class FakeClient:
             found = re.findall(r"^(F\d): (.*)$", user, re.M)
             ranked = sorted(found, key=lambda f: -len(re.findall(r"K\d", f[1])))
             data = {"forward": [fid for fid, _ in ranked[:2]]}
+        elif system == agents.SUPPORT_SYSTEM:
+            found = re.findall(r"favours S(\d)", user.split("Evidence:\n")[1])
+            data = {"supports": "C" + found[0] if found else "none", "strength": 3 if found else 0}
         elif system == agents.PROBE_SYSTEM:
             evidence = user.split("Evidence:\n")[1].splitlines()
             data = {"rules_out": sorted(self._excluded(evidence))}
         else:  # lead or solo: ideal reasoner over the coded evidence
-            lines = [line for line in user.splitlines() if "excludes" in line or "voids" in line]
+            lines = [
+                line
+                for line in user.splitlines()
+                if any(word in line for word in ("excludes", "voids", "half"))
+            ]
             left = [c for c in CAUSE_IDS if c not in self._excluded(lines)] or CAUSE_IDS
             data = {"cause": self.rng.choice(left), "confidence": 1 / len(left)}
         return SimpleNamespace(
@@ -61,7 +68,8 @@ class FakeClient:
     @staticmethod
     def _excluded(lines) -> set[str]:
         voided = {m for line in lines for m in re.findall(r"voids (\w+)", line)}
-        out = set()
+        halves = [n for line in lines for n in re.findall(r"Q(\d)", line)]
+        out = {"C" + n for n in set(halves) if halves.count(n) >= 2}
         for line in lines:
             source = re.search(r"relies-on (\w+)", line)
             if source and source.group(1) in voided:
@@ -78,8 +86,10 @@ class FakeClient:
                 text = f"note {fid} excludes {codes} relies-on DASH {FILLER}"
             elif spec.startswith("resolver"):
                 text = f"note {fid} voids DASH {FILLER}"
-            elif spec.startswith("distractor"):
-                text = f"note {fid} {FILLER}"
+            elif spec.startswith(("tempting distractor", "alternate version")):
+                text = f"note {fid} favours {codes.split()[0].replace('K', 'S')} {FILLER}"
+            elif spec.startswith("pair half"):
+                text = f"note {fid} half {codes.replace('K', 'Q')} {FILLER}"
             else:
                 text = f"note {fid} excludes {codes} {FILLER}"
             passages.append({"fid": fid, "text": text})

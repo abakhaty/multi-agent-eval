@@ -80,10 +80,16 @@ class Task:
             "family": self.structure.family,
             "c_true": self.structure.c_true,
             "facts": [
-                {**asdict(f), "elim": sorted(f.elim), "holders": list(f.holders)}
+                {
+                    **asdict(f),
+                    "elim": sorted(f.elim),
+                    "about": sorted(f.about),
+                    "holders": list(f.holders),
+                }
                 for f in self.structure.facts
             ],
             "resolves": [list(pair) for pair in self.structure.resolves],
+            "pairs": [[a, b, sorted(causes)] for a, b, causes in self.structure.pairs],
         }
         return data
 
@@ -94,10 +100,18 @@ class Task:
             family=s["family"],
             c_true=s["c_true"],
             facts=tuple(
-                Fact(f["fid"], f["role"], tuple(f["holders"]), frozenset(f["elim"]), f["note"])
+                Fact(
+                    f["fid"],
+                    f["role"],
+                    tuple(f["holders"]),
+                    frozenset(f["elim"]),
+                    f["note"],
+                    frozenset(f.get("about", [])),
+                )
                 for f in s["facts"]
             ),
             resolves=tuple(tuple(pair) for pair in s["resolves"]),
+            pairs=tuple((a, b, frozenset(causes)) for a, b, causes in s.get("pairs", [])),
         )
         return cls(**{**data, "structure": structure})
 

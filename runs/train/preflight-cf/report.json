@@ -1,0 +1,223 @@
+{
+  "config": {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "out": "/home/ec2-user/hop/runs/preflight-cf",
+    "credit": "counterfactual",
+    "n_agents": 2,
+    "seed": 7,
+    "train_cases": 24,
+    "val_cases": 8,
+    "test_cases": 8,
+    "lr": 2e-05,
+    "steps": 2,
+    "cases_per_step": 8,
+    "group_size": 4,
+    "decision_points": 2,
+    "alternatives": 4,
+    "continuations": 1,
+    "micro_batch": 1,
+    "grad_clip": 1.0,
+    "temperature": 1.0,
+    "max_new_tokens": 160,
+    "lead_max_new_tokens": 300,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "time_limit_s": 1200,
+    "token_budget": 0,
+    "eval_every": 100,
+    "save_every": 100,
+    "gen_batch": 32,
+    "max_prompt_tokens": 4096,
+    "cases_dir": "train/cases/preflight"
+  },
+  "notes_train": {
+    "items": 192,
+    "malformed_notes": 0,
+    "note_matches_simulator": 1.0,
+    "note_source": [
+      "model:claude-haiku-5-5"
+    ],
+    "prepared_file": "train/cases/preflight/cases-train.jsonl"
+  },
+  "notes_val": {
+    "items": 64,
+    "malformed_notes": 0,
+    "note_matches_simulator": 1.0,
+    "note_source": [
+      "model:claude-haiku-5-5"
+    ],
+    "prepared_file": "train/cases/preflight/cases-val.jsonl"
+  },
+  "notes_test": {
+    "items": 64,
+    "malformed_notes": 0,
+    "note_matches_simulator": 1.0,
+    "note_source": [
+      "model:claude-haiku-5-5"
+    ],
+    "prepared_file": "train/cases/preflight/cases-test.jsonl"
+  },
+  "baselines_val": {
+    "full_evidence": {
+      "n": 8,
+      "accuracy": 0.375,
+      "lead_unparsed_rate": 0.0
+    },
+    "none": {
+      "familiar": {
+        "n": 8,
+        "accuracy": 0.0,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.0,
+        "reference_value_of_posts": 0.16666666666666666,
+        "posts_per_episode": 0.0
+      },
+      "redistributed": {
+        "n": 8,
+        "accuracy": 0.0,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.0,
+        "reference_value_of_posts": 0.16666666666666666,
+        "posts_per_episode": 0.0
+      }
+    },
+    "note_rule": {
+      "familiar": {
+        "n": 8,
+        "accuracy": 0.125,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.14285714285714285,
+        "reference_value_of_posts": 0.4791666666666667,
+        "posts_per_episode": 2.125
+      },
+      "redistributed": {
+        "n": 8,
+        "accuracy": 0.25,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.2857142857142857,
+        "reference_value_of_posts": 0.4791666666666667,
+        "posts_per_episode": 2.125
+      }
+    },
+    "oracle": {
+      "familiar": {
+        "n": 8,
+        "accuracy": 0.75,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.8571428571428571,
+        "reference_value_of_posts": 1.0,
+        "posts_per_episode": 3.875
+      },
+      "redistributed": {
+        "n": 8,
+        "accuracy": 0.625,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.7142857142857143,
+        "reference_value_of_posts": 1.0,
+        "posts_per_episode": 3.875
+      }
+    },
+    "team_base_model": {
+      "familiar": {
+        "n": 8,
+        "accuracy": 0.25,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.2857142857142857,
+        "reference_value_of_posts": 0.3541666666666667,
+        "posts_per_episode": 3.0,
+        "decisions": 112,
+        "valid_rate": 0.8571428571428571,
+        "action_mix": {
+          "inspect": 38,
+          "send": 24,
+          "request": 13,
+          "pass": 36,
+          "reply": 1
+        }
+      },
+      "redistributed": {
+        "n": 8,
+        "accuracy": 0.625,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.7142857142857143,
+        "reference_value_of_posts": 0.5,
+        "posts_per_episode": 3.25,
+        "decisions": 112,
+        "valid_rate": 0.8571428571428571,
+        "action_mix": {
+          "inspect": 38,
+          "send": 26,
+          "request": 13,
+          "pass": 35
+        }
+      }
+    }
+  },
+  "setup_seconds": 176.2,
+  "setup_tokens_by_role": {
+    "eval": {
+      "generations": 296,
+      "prompt_tokens": 201855,
+      "generated_tokens": 13265
+    }
+  },
+  "stopped_by": "steps",
+  "steps_done": 2,
+  "train_seconds": 623.5,
+  "train_generated_tokens": 52614,
+  "train_prompt_tokens": 1285729,
+  "adapter_fingerprint_initial": "cc71488640172e2e",
+  "adapter_fingerprint_final": "1d37f1e5f1ea6d64",
+  "adapter_changed": true,
+  "best_val": {
+    "score": 0.25,
+    "step": 2
+  },
+  "trainable_parameters": 33030144,
+  "trainable_components": {
+    "lora_A.default": 252,
+    "lora_B.default": 252
+  },
+  "base_parameters_frozen": 4022468096,
+  "compute": {
+    "updates": 2,
+    "episodes": 16,
+    "branches": 128,
+    "agent_turns": 1216,
+    "lead_calls": 144,
+    "trained_decisions": 28,
+    "trained_tokens": 668,
+    "optimizer_tokens": 17540,
+    "rollout_s": 496.2,
+    "optimizer_s": 6.0,
+    "eval_s": 120.1,
+    "tokens_by_role": {
+      "investigator": {
+        "generations": 1216,
+        "prompt_tokens": 1055216,
+        "generated_tokens": 30235
+      },
+      "lead": {
+        "generations": 144,
+        "prompt_tokens": 51113,
+        "generated_tokens": 15254
+      },
+      "eval": {
+        "generations": 240,
+        "prompt_tokens": 179400,
+        "generated_tokens": 7125
+      }
+    }
+  },
+  "total_seconds": 799.9
+}

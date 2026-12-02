@@ -1,0 +1,5 @@
+{"name": "fu-001", "family": "SUB", "attempt": 0, "problems": ["probe ['c']: expected ['C1'], got []", "support d1: expected C4, got none"]}
+{"name": "fu-002", "family": "COM", "attempt": 0, "problems": ["probe ['v1']: expected ['C1', 'C6'], got ['C1']", "support d2: expected C2, got none", "support d2t: expected C3, got none"]}
+{"name": "fu-002", "family": "COM", "attempt": 1, "problems": ["support d2: expected C2, got none"]}
+{"name": "fu-002", "family": "COM", "attempt": 2, "problems": ["probe ['u2']: expected ['C5'], got []", "probe ['v1']: expected ['C1', 'C6'], got ['C1']"]}
+{"name": "fu-002", "family": "COM", "gave_up": true}

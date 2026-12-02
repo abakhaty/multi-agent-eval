@@ -1,0 +1,100 @@
+{
+  "status": "exploratory: reused cases and reused reader findings; nothing pre-specified",
+  "cases": 243,
+  "accuracy": {
+    "annotations=False,instruction=neutral": {
+      "n": 243,
+      "mean": 0.6090534979423868,
+      "low": 0.5582990397805212,
+      "high": 0.6598079561042525,
+      "p_not_positive": 0.0
+    },
+    "annotations=False,instruction=explicit": {
+      "n": 243,
+      "mean": 0.8079561042524006,
+      "low": 0.7640603566529492,
+      "high": 0.8491083676268861,
+      "p_not_positive": 0.0
+    },
+    "annotations=True,instruction=neutral": {
+      "n": 243,
+      "mean": 0.6227709190672154,
+      "low": 0.5706447187928669,
+      "high": 0.6748971193415638,
+      "p_not_positive": 0.0
+    },
+    "annotations=True,instruction=explicit": {
+      "n": 243,
+      "mean": 0.8093278463648833,
+      "low": 0.7681755829903978,
+      "high": 0.8504801097393689,
+      "p_not_positive": 0.0
+    }
+  },
+  "hunch_forwarding_rate": {
+    "annotations=False,instruction=neutral": {
+      "n": 243,
+      "mean": 0.6803840877914953,
+      "low": 0.6419753086419753,
+      "high": 0.7167352537722907,
+      "p_not_positive": 0.0
+    },
+    "annotations=False,instruction=explicit": {
+      "n": 243,
+      "mean": 0.09670781893004116,
+      "low": 0.07407407407407407,
+      "high": 0.12002743484224966,
+      "p_not_positive": 0.0
+    },
+    "annotations=True,instruction=neutral": {
+      "n": 243,
+      "mean": 0.6625514403292181,
+      "low": 0.6255144032921811,
+      "high": 0.6989026063100138,
+      "p_not_positive": 0.0
+    },
+    "annotations=True,instruction=explicit": {
+      "n": 243,
+      "mean": 0.09602194787379972,
+      "low": 0.07407407407407407,
+      "high": 0.11934156378600823,
+      "p_not_positive": 0.0
+    }
+  },
+  "effect_of_annotations_neutral_instruction": {
+    "n": 243,
+    "mean": 0.013717421124828533,
+    "low": -0.0205761316872428,
+    "high": 0.04938271604938271,
+    "p_not_positive": 0.2237
+  },
+  "effect_of_explicit_instruction_no_annotations": {
+    "n": 243,
+    "mean": 0.19890260631001372,
+    "low": 0.149519890260631,
+    "high": 0.2496570644718793,
+    "p_not_positive": 0.0
+  },
+  "effect_of_both": {
+    "n": 243,
+    "mean": 0.20027434842249656,
+    "low": 0.15089163237311384,
+    "high": 0.25102880658436216,
+    "p_not_positive": 0.0
+  },
+  "structural_rule_main_run_same_cases": {
+    "n": 243,
+    "mean": 0.8271604938271605,
+    "low": 0.7901234567901234,
+    "high": 0.8628257887517147,
+    "p_not_positive": 0.0
+  },
+  "structural_rule_minus_best_cell": {
+    "n": 243,
+    "mean": 0.01783264746227709,
+    "low": -0.026063100137174215,
+    "high": 0.06035665294924554,
+    "p_not_positive": 0.2219
+  },
+  "total_cost_usd": 2.4849
+}

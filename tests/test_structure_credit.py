@@ -55,8 +55,9 @@ def test_local_rule_separates_missing_information_from_poor_choice():
     """Ideal values of the rule-based benchmark. With the coverage note a reader working
     from its own documents can match the oracle wherever nothing is misleading. Without
     it, AND leaves one reader guessing among three equally strong findings."""
-    for family in ("AND", "SUB", "COM"):
+    for family in ("AND", "SUB", "COM", "PAIR"):
         assert _rule_value(family, note=True) == pytest.approx(1.0)
+    assert _rule_value("PAIR", note=False) == pytest.approx(1.0)
     assert _rule_value("SUB", note=False) == pytest.approx(1.0)
     assert _rule_value("COM", note=False) == pytest.approx(1.0)
     assert _rule_value("AND", note=False) == pytest.approx(2 / 3, abs=0.05)
@@ -93,6 +94,12 @@ def test_interaction_signs():
         t = s.value_table()
         assert credit.interaction(t, s.n, _bit(s, None, "x"), _bit(s, None, "r")) > 0
         assert credit.banzhaf(t, s.n)[_bit(s, None, "x")] < 0
+    for s in draws("PAIR"):
+        t = s.value_table()
+        k1, k2 = _bit(s, None, "k1"), _bit(s, None, "k2")
+        assert credit.interaction(t, s.n, k1, k2) > 0
+        assert t[1 << k1] == t[1 << k2] == t[0]  # alone, a pair half changes nothing
+        assert t[(1 << k1) | (1 << k2)] > t[0]
 
 
 @pytest.mark.parametrize("family", FAMILIES)
@@ -138,6 +145,25 @@ def test_ideal_reasoner_mechanism_behind_h3():
         t = s.value_table()
         loo = credit.leave_one_out(lambda m: t[m], s.n, 9, random.Random(0))
         assert _achieved(s, loo) == pytest.approx(1.0)
+
+
+def test_ideal_reasoner_mechanism_for_pairs():
+    """Mirror image of the substitute case: scoring each finding alone gives both pair
+    halves zero and so drops the pair, while leave-one-out keeps it. Arithmetic only."""
+    for s in draws("PAIR", range(6)):
+        t = s.value_table()
+        alone = credit.add_one_in(lambda m: t[m], s.n, 9, random.Random(0))
+        assert alone[_bit(s, None, "k1")] == 0 and alone[_bit(s, None, "k2")] == 0
+        assert _achieved(s, alone) < 1.0
+        loo = credit.leave_one_out(lambda m: t[m], s.n, 9, random.Random(0))
+        assert _achieved(s, loo) == pytest.approx(1.0)
+
+
+def test_true_cause_position_can_be_fixed():
+    for family in FAMILIES:
+        for position in range(N_CAUSES):
+            s = sample_structure(family, random.Random(position), c_true=position)
+            assert s.c_true == position and s.value_table()[-1] == pytest.approx(1.0)
 
 
 def test_pairwise_model_selects_a_sufficient_set_with_enough_data():

@@ -1,0 +1,325 @@
+{
+  "run": "runs/train/pilot-team-s0",
+  "comparisons": {
+    "team_trained_adapter minus team_base_model": {
+      "accuracy/familiar": {
+        "n": 150,
+        "mean": 0.06666666666666667,
+        "low": -0.013333333333333334,
+        "high": 0.14
+      },
+      "accuracy/familiar/closed": {
+        "n": 97,
+        "mean": 0.14432989690721648,
+        "low": 0.05154639175257732,
+        "high": 0.23711340206185566
+      },
+      "accuracy/redistributed": {
+        "n": 150,
+        "mean": 0.04666666666666667,
+        "low": -0.02666666666666667,
+        "high": 0.12666666666666668
+      },
+      "accuracy/redistributed/closed": {
+        "n": 97,
+        "mean": 0.08247422680412371,
+        "low": -0.020618556701030927,
+        "high": 0.18556701030927836
+      },
+      "accuracy/pooled": {
+        "n": 150,
+        "mean": 0.056666666666666664,
+        "low": 0.0033333333333333335,
+        "high": 0.11
+      },
+      "value_of_posts/familiar": {
+        "n": 150,
+        "mean": 0.04488888888888889,
+        "low": -0.0024444444444444483,
+        "high": 0.09266666666666667
+      },
+      "value_of_posts/redistributed": {
+        "n": 150,
+        "mean": 0.03888888888888889,
+        "low": -0.007444444444444446,
+        "high": 0.08522222222222223
+      },
+      "value_of_posts/pooled": {
+        "n": 150,
+        "mean": 0.041888888888888885,
+        "low": 0.007888888888888888,
+        "high": 0.0763888888888889
+      }
+    },
+    "team_trained_adapter minus team_base_model_with_guidance": {
+      "accuracy/familiar": {
+        "n": 150,
+        "mean": 0.013333333333333334,
+        "low": -0.06,
+        "high": 0.08666666666666667
+      },
+      "accuracy/familiar/closed": {
+        "n": 97,
+        "mean": 0.041237113402061855,
+        "low": -0.05154639175257732,
+        "high": 0.13402061855670103
+      },
+      "accuracy/redistributed": {
+        "n": 150,
+        "mean": 0.02,
+        "low": -0.06666666666666667,
+        "high": 0.10666666666666667
+      },
+      "accuracy/redistributed/closed": {
+        "n": 97,
+        "mean": 0.020618556701030927,
+        "low": -0.09278350515463918,
+        "high": 0.13402061855670103
+      },
+      "accuracy/pooled": {
+        "n": 150,
+        "mean": 0.016666666666666666,
+        "low": -0.04,
+        "high": 0.07333333333333333
+      },
+      "value_of_posts/familiar": {
+        "n": 150,
+        "mean": 0.061333333333333344,
+        "low": 0.012444444444444445,
+        "high": 0.11
+      },
+      "value_of_posts/redistributed": {
+        "n": 150,
+        "mean": 0.09411111111111112,
+        "low": 0.037333333333333336,
+        "high": 0.15155555555555555
+      },
+      "value_of_posts/pooled": {
+        "n": 150,
+        "mean": 0.07772222222222223,
+        "low": 0.04072222222222223,
+        "high": 0.11661111111111111
+      }
+    },
+    "team_base_model_with_guidance minus team_base_model": {
+      "accuracy/familiar": {
+        "n": 150,
+        "mean": 0.05333333333333334,
+        "low": -0.02,
+        "high": 0.12666666666666668
+      },
+      "accuracy/familiar/closed": {
+        "n": 97,
+        "mean": 0.10309278350515463,
+        "low": 0.0,
+        "high": 0.20618556701030927
+      },
+      "accuracy/redistributed": {
+        "n": 150,
+        "mean": 0.02666666666666667,
+        "low": -0.06,
+        "high": 0.11333333333333333
+      },
+      "accuracy/redistributed/closed": {
+        "n": 97,
+        "mean": 0.061855670103092786,
+        "low": -0.05154639175257732,
+        "high": 0.17525773195876287
+      },
+      "accuracy/pooled": {
+        "n": 150,
+        "mean": 0.04,
+        "low": -0.02,
+        "high": 0.1
+      },
+      "value_of_posts/familiar": {
+        "n": 150,
+        "mean": -0.016444444444444452,
+        "low": -0.06633333333333334,
+        "high": 0.03155555555555555
+      },
+      "value_of_posts/redistributed": {
+        "n": 150,
+        "mean": -0.055222222222222235,
+        "low": -0.114,
+        "high": 0.004555555555555552
+      },
+      "value_of_posts/pooled": {
+        "n": 150,
+        "mean": -0.03583333333333334,
+        "low": -0.07466666666666667,
+        "high": 0.002611111111111108
+      }
+    },
+    "team_trained_adapter_with_guidance minus team_base_model_with_guidance": {
+      "accuracy/familiar": {
+        "n": 150,
+        "mean": 0.006666666666666667,
+        "low": -0.06,
+        "high": 0.07333333333333333
+      },
+      "accuracy/familiar/closed": {
+        "n": 97,
+        "mean": 0.020618556701030927,
+        "low": -0.061855670103092786,
+        "high": 0.10309278350515463
+      },
+      "accuracy/redistributed": {
+        "n": 150,
+        "mean": 0.04666666666666667,
+        "low": -0.013333333333333334,
+        "high": 0.10666666666666667
+      },
+      "accuracy/redistributed/closed": {
+        "n": 97,
+        "mean": 0.061855670103092786,
+        "low": -0.010309278350515464,
+        "high": 0.13402061855670103
+      },
+      "accuracy/pooled": {
+        "n": 150,
+        "mean": 0.02666666666666667,
+        "low": -0.016666666666666666,
+        "high": 0.06666666666666667
+      },
+      "value_of_posts/familiar": {
+        "n": 150,
+        "mean": 0.03666666666666667,
+        "low": -2.590520390792032e-18,
+        "high": 0.07388888888888889
+      },
+      "value_of_posts/redistributed": {
+        "n": 150,
+        "mean": 0.06666666666666667,
+        "low": 0.01777777777777778,
+        "high": 0.115
+      },
+      "value_of_posts/pooled": {
+        "n": 150,
+        "mean": 0.051666666666666666,
+        "low": 0.01777777777777778,
+        "high": 0.08472222222222223
+      }
+    },
+    "team_trained_adapter minus note_rule": {
+      "accuracy/familiar": {
+        "n": 150,
+        "mean": 0.03333333333333333,
+        "low": -0.04,
+        "high": 0.10666666666666667
+      },
+      "accuracy/familiar/closed": {
+        "n": 97,
+        "mean": 0.041237113402061855,
+        "low": -0.05154639175257732,
+        "high": 0.13402061855670103
+      },
+      "accuracy/redistributed": {
+        "n": 150,
+        "mean": 0.02,
+        "low": -0.06,
+        "high": 0.1
+      },
+      "accuracy/redistributed/closed": {
+        "n": 97,
+        "mean": 0.010309278350515464,
+        "low": -0.09278350515463918,
+        "high": 0.1134020618556701
+      },
+      "accuracy/pooled": {
+        "n": 150,
+        "mean": 0.02666666666666667,
+        "low": -0.03333333333333333,
+        "high": 0.08333333333333333
+      },
+      "value_of_posts/familiar": {
+        "n": 150,
+        "mean": 0.09133333333333334,
+        "low": 0.04355555555555556,
+        "high": 0.1388888888888889
+      },
+      "value_of_posts/redistributed": {
+        "n": 150,
+        "mean": 0.12800000000000003,
+        "low": 0.07188888888888889,
+        "high": 0.18333333333333335
+      },
+      "value_of_posts/pooled": {
+        "n": 150,
+        "mean": 0.10966666666666669,
+        "low": 0.06916666666666668,
+        "high": 0.15005555555555558
+      }
+    },
+    "oracle_reference minus team_trained_adapter": {
+      "accuracy/familiar": {
+        "n": 150,
+        "mean": 0.26,
+        "low": 0.17333333333333334,
+        "high": 0.3466666666666667
+      },
+      "accuracy/familiar/closed": {
+        "n": 97,
+        "mean": 0.32989690721649484,
+        "low": 0.21649484536082475,
+        "high": 0.44329896907216493
+      },
+      "accuracy/redistributed": {
+        "n": 150,
+        "mean": 0.2733333333333333,
+        "low": 0.18666666666666668,
+        "high": 0.36
+      },
+      "accuracy/redistributed/closed": {
+        "n": 97,
+        "mean": 0.3917525773195876,
+        "low": 0.28865979381443296,
+        "high": 0.4948453608247423
+      },
+      "accuracy/pooled": {
+        "n": 150,
+        "mean": 0.26666666666666666,
+        "low": 0.19666666666666666,
+        "high": 0.34
+      },
+      "value_of_posts/familiar": {
+        "n": 150,
+        "mean": 0.45088888888888895,
+        "low": 0.4044444444444445,
+        "high": 0.4973333333333334
+      },
+      "value_of_posts/redistributed": {
+        "n": 150,
+        "mean": 0.4153333333333334,
+        "low": 0.3632222222222222,
+        "high": 0.46888888888888897
+      },
+      "value_of_posts/pooled": {
+        "n": 150,
+        "mean": 0.4331111111111111,
+        "low": 0.3955,
+        "high": 0.4698888888888889
+      }
+    }
+  },
+  "drop_under_redistribution": {
+    "trained": {
+      "n": 150,
+      "mean": 0.0,
+      "low": -0.08666666666666667,
+      "high": 0.08666666666666667
+    },
+    "base": {
+      "n": 150,
+      "mean": -0.02,
+      "low": -0.1,
+      "high": 0.06
+    },
+    "trained_minus_base": {
+      "n": 150,
+      "mean": 0.02,
+      "low": -0.08666666666666667,
+      "high": 0.12666666666666668
+    }
+  }
+}

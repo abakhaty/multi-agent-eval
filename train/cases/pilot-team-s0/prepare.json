@@ -1,0 +1,257 @@
+{
+  "config": "train/configs/pilot_team.json",
+  "reader": "claude-haiku-5-5",
+  "files": {
+    "cases-train.jsonl": {
+      "items": 3200,
+      "calls": 3200,
+      "malformed_notes": 0,
+      "input_tokens": 1104960,
+      "output_tokens": 626802,
+      "note_matches_simulator": 0.99875,
+      "match_by_kind": {
+        "eliminator": [
+          1596,
+          1600
+        ],
+        "hunch": [
+          800,
+          800
+        ],
+        "pair": [
+          800,
+          800
+        ]
+      },
+      "cost_usd": 0.4239
+    },
+    "cases-val.jsonl": {
+      "items": 320,
+      "calls": 320,
+      "malformed_notes": 0,
+      "input_tokens": 109460,
+      "output_tokens": 63954,
+      "note_matches_simulator": 1.0,
+      "match_by_kind": {
+        "eliminator": [
+          160,
+          160
+        ],
+        "hunch": [
+          80,
+          80
+        ],
+        "pair": [
+          80,
+          80
+        ]
+      },
+      "cost_usd": 0.0429
+    },
+    "cases-test.jsonl": {
+      "items": 1200,
+      "calls": 1200,
+      "malformed_notes": 0,
+      "input_tokens": 411025,
+      "output_tokens": 245346,
+      "note_matches_simulator": 0.9991666666666666,
+      "match_by_kind": {
+        "eliminator": [
+          599,
+          600
+        ],
+        "hunch": [
+          300,
+          300
+        ],
+        "pair": [
+          300,
+          300
+        ]
+      },
+      "cost_usd": 0.1638
+    },
+    "cases-structural-familiar.jsonl": {
+      "items": 480,
+      "calls": 480,
+      "malformed_notes": 0,
+      "input_tokens": 165711,
+      "output_tokens": 92985,
+      "note_matches_simulator": 1.0,
+      "match_by_kind": {
+        "eliminator": [
+          240,
+          240
+        ],
+        "hunch": [
+          120,
+          120
+        ],
+        "pair": [
+          120,
+          120
+        ]
+      },
+      "cost_usd": 0.0631
+    },
+    "cases-structural-familiar-new-types.jsonl": {
+      "items": 480,
+      "calls": 480,
+      "malformed_notes": 0,
+      "input_tokens": 164145,
+      "output_tokens": 97355,
+      "note_matches_simulator": 1.0,
+      "match_by_kind": {
+        "eliminator": [
+          240,
+          240
+        ],
+        "hunch": [
+          120,
+          120
+        ],
+        "pair": [
+          120,
+          120
+        ]
+      },
+      "cost_usd": 0.0651
+    },
+    "cases-structural-triple.jsonl": {
+      "items": 480,
+      "calls": 480,
+      "malformed_notes": 0,
+      "input_tokens": 165386,
+      "output_tokens": 81959,
+      "note_matches_simulator": 1.0,
+      "match_by_kind": {
+        "eliminator": [
+          120,
+          120
+        ],
+        "hunch": [
+          120,
+          120
+        ],
+        "neutral": [
+          120,
+          120
+        ],
+        "pair": [
+          120,
+          120
+        ]
+      },
+      "cost_usd": 0.0575
+    },
+    "cases-structural-no-pair.jsonl": {
+      "items": 480,
+      "calls": 480,
+      "malformed_notes": 0,
+      "input_tokens": 164977,
+      "output_tokens": 76571,
+      "note_matches_simulator": 0.9979166666666667,
+      "match_by_kind": {
+        "eliminator": [
+          179,
+          180
+        ],
+        "hunch": [
+          120,
+          120
+        ],
+        "neutral": [
+          180,
+          180
+        ]
+      },
+      "cost_usd": 0.0548
+    },
+    "cases-structural-conflict.jsonl": {
+      "items": 480,
+      "calls": 480,
+      "malformed_notes": 0,
+      "input_tokens": 168058,
+      "output_tokens": 94212,
+      "note_matches_simulator": 1.0,
+      "match_by_kind": {
+        "eliminator": [
+          180,
+          180
+        ],
+        "hunch": [
+          120,
+          120
+        ],
+        "misleading": [
+          60,
+          60
+        ],
+        "neutral": [
+          60,
+          60
+        ],
+        "resolver": [
+          60,
+          60
+        ]
+      },
+      "cost_usd": 0.0639
+    },
+    "cases-structural-dual.jsonl": {
+      "items": 480,
+      "calls": 480,
+      "malformed_notes": 0,
+      "input_tokens": 165476,
+      "output_tokens": 83086,
+      "note_matches_simulator": 0.9979166666666667,
+      "match_by_kind": {
+        "eliminator": [
+          120,
+          120
+        ],
+        "hunch": [
+          120,
+          120
+        ],
+        "neutral": [
+          120,
+          120
+        ],
+        "pair": [
+          119,
+          120
+        ]
+      },
+      "cost_usd": 0.0581
+    },
+    "cases-structural-four-investigators.jsonl": {
+      "items": 480,
+      "calls": 480,
+      "malformed_notes": 0,
+      "input_tokens": 183556,
+      "output_tokens": 84815,
+      "note_matches_simulator": 0.9979166666666667,
+      "match_by_kind": {
+        "eliminator": [
+          244,
+          245
+        ],
+        "hunch": [
+          120,
+          120
+        ],
+        "neutral": [
+          55,
+          55
+        ],
+        "pair": [
+          60,
+          60
+        ]
+      },
+      "cost_usd": 0.0608
+    }
+  },
+  "cost_usd": 1.0539
+}

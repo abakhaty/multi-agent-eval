@@ -1,0 +1,886 @@
+{
+  "run": "/home/ec2-user/hop/runs/pilot-team-s0",
+  "adapter": "adapter-best",
+  "seed": 2026,
+  "adapter_fingerprint_loaded": "5cde5ee6cd9fc690",
+  "label": "follow-up evaluation, added 2026-11-30",
+  "suites": {
+    "familiar": {
+      "cases": 40,
+      "notes": {
+        "items": 320,
+        "malformed_notes": 0,
+        "note_matches_simulator": 1.0,
+        "note_source": [
+          "model:claude-haiku-5-5"
+        ],
+        "prepared_file": "train/cases/pilot-team-s0/cases-structural-familiar.jsonl"
+      },
+      "team_trained_adapter": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.425,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.4642857142857143,
+          "reference_value_of_posts": 0.6645833333333333,
+          "posts_per_episode": 3.875,
+          "decisions": 560,
+          "valid_rate": 0.8678571428571429,
+          "action_mix": {
+            "inspect": 234,
+            "send": 155,
+            "pass": 121,
+            "request": 46,
+            "reply": 4
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.325,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.32142857142857145,
+          "reference_value_of_posts": 0.6291666666666667,
+          "posts_per_episode": 3.7,
+          "decisions": 560,
+          "valid_rate": 0.8482142857142857,
+          "action_mix": {
+            "inspect": 223,
+            "send": 148,
+            "request": 45,
+            "pass": 138,
+            "reply": 6
+          }
+        }
+      },
+      "full_evidence_base": {
+        "n": 40,
+        "accuracy": 0.325,
+        "lead_unparsed_rate": 0.0
+      },
+      "team_base_model": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.325,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.32142857142857145,
+          "reference_value_of_posts": 0.6083333333333333,
+          "posts_per_episode": 3.325,
+          "decisions": 560,
+          "valid_rate": 0.85,
+          "action_mix": {
+            "inspect": 198,
+            "send": 133,
+            "request": 53,
+            "pass": 175,
+            "reply": 1
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.2,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.17857142857142858,
+          "reference_value_of_posts": 0.6333333333333333,
+          "posts_per_episode": 3.175,
+          "decisions": 560,
+          "valid_rate": 0.8107142857142857,
+          "action_mix": {
+            "inspect": 178,
+            "send": 127,
+            "request": 53,
+            "pass": 201,
+            "reply": 1
+          }
+        }
+      },
+      "note_rule": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.25,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.2857142857142857,
+          "reference_value_of_posts": 0.45,
+          "posts_per_episode": 2.1
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.35,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.42857142857142855,
+          "reference_value_of_posts": 0.45,
+          "posts_per_episode": 2.025
+        }
+      },
+      "oracle_reference": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.775,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.9642857142857143,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 3.7
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.75,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.9642857142857143,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 3.7
+        }
+      }
+    },
+    "familiar-new-types": {
+      "cases": 40,
+      "notes": {
+        "items": 320,
+        "malformed_notes": 0,
+        "note_matches_simulator": 1.0,
+        "note_source": [
+          "model:claude-haiku-5-5"
+        ],
+        "prepared_file": "train/cases/pilot-team-s0/cases-structural-familiar-new-types.jsonl"
+      },
+      "team_trained_adapter": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.3,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.38461538461538464,
+          "reference_value_of_posts": 0.5354166666666667,
+          "posts_per_episode": 3.625,
+          "decisions": 560,
+          "valid_rate": 0.8267857142857142,
+          "action_mix": {
+            "inspect": 214,
+            "send": 145,
+            "request": 43,
+            "reply": 4,
+            "pass": 154
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.4,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.5,
+          "reference_value_of_posts": 0.5770833333333333,
+          "posts_per_episode": 3.6,
+          "decisions": 560,
+          "valid_rate": 0.8232142857142857,
+          "action_mix": {
+            "inspect": 210,
+            "send": 144,
+            "request": 49,
+            "pass": 153,
+            "reply": 4
+          }
+        }
+      },
+      "full_evidence_base": {
+        "n": 40,
+        "accuracy": 0.425,
+        "lead_unparsed_rate": 0.0
+      },
+      "team_base_model": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.35,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.4230769230769231,
+          "reference_value_of_posts": 0.5570833333333333,
+          "posts_per_episode": 3.15,
+          "decisions": 560,
+          "valid_rate": 0.8517857142857143,
+          "action_mix": {
+            "inspect": 177,
+            "send": 126,
+            "request": 52,
+            "pass": 203,
+            "reply": 2
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.325,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.46153846153846156,
+          "reference_value_of_posts": 0.59375,
+          "posts_per_episode": 3.025,
+          "decisions": 560,
+          "valid_rate": 0.8553571428571428,
+          "action_mix": {
+            "inspect": 157,
+            "send": 121,
+            "request": 62,
+            "pass": 217,
+            "reply": 3
+          }
+        }
+      },
+      "note_rule": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.3,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.38461538461538464,
+          "reference_value_of_posts": 0.4416666666666667,
+          "posts_per_episode": 2.025
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.325,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.4230769230769231,
+          "reference_value_of_posts": 0.4416666666666667,
+          "posts_per_episode": 2.075
+        }
+      },
+      "oracle_reference": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.65,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.9230769230769231,
+          "reference_value_of_posts": 0.9875,
+          "posts_per_episode": 3.675
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.65,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.8846153846153846,
+          "reference_value_of_posts": 0.9875,
+          "posts_per_episode": 3.675
+        }
+      }
+    },
+    "triple": {
+      "cases": 40,
+      "notes": {
+        "items": 320,
+        "malformed_notes": 0,
+        "note_matches_simulator": 1.0,
+        "note_source": [
+          "model:claude-haiku-5-5"
+        ],
+        "prepared_file": "train/cases/pilot-team-s0/cases-structural-triple.jsonl"
+      },
+      "team_trained_adapter": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.575,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.575,
+          "reference_value_of_posts": 0.7058333333333333,
+          "posts_per_episode": 3.55,
+          "decisions": 560,
+          "valid_rate": 0.85,
+          "action_mix": {
+            "inspect": 252,
+            "send": 142,
+            "request": 40,
+            "pass": 123,
+            "reply": 3
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.55,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.55,
+          "reference_value_of_posts": 0.6916666666666667,
+          "posts_per_episode": 3.375,
+          "decisions": 560,
+          "valid_rate": 0.8375,
+          "action_mix": {
+            "inspect": 260,
+            "send": 135,
+            "pass": 119,
+            "request": 42,
+            "reply": 4
+          }
+        }
+      },
+      "full_evidence_base": {
+        "n": 40,
+        "accuracy": 0.625,
+        "lead_unparsed_rate": 0.0
+      },
+      "team_base_model": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.475,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.475,
+          "reference_value_of_posts": 0.7204166666666667,
+          "posts_per_episode": 3.1,
+          "decisions": 560,
+          "valid_rate": 0.8410714285714286,
+          "action_mix": {
+            "inspect": 201,
+            "send": 124,
+            "request": 57,
+            "pass": 176,
+            "reply": 2
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.45,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.45,
+          "reference_value_of_posts": 0.6758333333333334,
+          "posts_per_episode": 2.775,
+          "decisions": 560,
+          "valid_rate": 0.8125,
+          "action_mix": {
+            "inspect": 214,
+            "send": 111,
+            "request": 53,
+            "pass": 179,
+            "reply": 3
+          }
+        }
+      },
+      "note_rule": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.6,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.6,
+          "reference_value_of_posts": 0.5,
+          "posts_per_episode": 2.0
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.575,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.575,
+          "reference_value_of_posts": 0.5,
+          "posts_per_episode": 2.0
+        }
+      },
+      "oracle_reference": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.875,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.875,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 4.0
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.925,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.925,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 4.0
+        }
+      }
+    },
+    "no-pair": {
+      "cases": 40,
+      "notes": {
+        "items": 320,
+        "malformed_notes": 0,
+        "note_matches_simulator": 0.996875,
+        "note_source": [
+          "model:claude-haiku-5-5"
+        ],
+        "prepared_file": "train/cases/pilot-team-s0/cases-structural-no-pair.jsonl"
+      },
+      "team_trained_adapter": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.725,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.725,
+          "reference_value_of_posts": 0.9083333333333334,
+          "posts_per_episode": 3.575,
+          "decisions": 560,
+          "valid_rate": 0.8482142857142857,
+          "action_mix": {
+            "inspect": 250,
+            "send": 143,
+            "request": 48,
+            "pass": 115,
+            "reply": 4
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.6,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.6,
+          "reference_value_of_posts": 0.8333333333333334,
+          "posts_per_episode": 3.625,
+          "decisions": 560,
+          "valid_rate": 0.8607142857142858,
+          "action_mix": {
+            "inspect": 252,
+            "send": 145,
+            "pass": 113,
+            "request": 42,
+            "reply": 8
+          }
+        }
+      },
+      "full_evidence_base": {
+        "n": 40,
+        "accuracy": 0.95,
+        "lead_unparsed_rate": 0.0
+      },
+      "team_base_model": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.45,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.45,
+          "reference_value_of_posts": 0.6958333333333333,
+          "posts_per_episode": 2.8,
+          "decisions": 560,
+          "valid_rate": 0.8375,
+          "action_mix": {
+            "inspect": 197,
+            "send": 112,
+            "request": 61,
+            "pass": 188,
+            "reply": 2
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.45,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.45,
+          "reference_value_of_posts": 0.6666666666666667,
+          "posts_per_episode": 2.925,
+          "decisions": 560,
+          "valid_rate": 0.8142857142857143,
+          "action_mix": {
+            "inspect": 204,
+            "send": 117,
+            "pass": 178,
+            "request": 55,
+            "reply": 6
+          }
+        }
+      },
+      "note_rule": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.9,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.9,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 3.0
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.825,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.825,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 3.0
+        }
+      },
+      "oracle_reference": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.875,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.875,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 3.0
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.925,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.925,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 3.0
+        }
+      }
+    },
+    "conflict": {
+      "cases": 40,
+      "notes": {
+        "items": 320,
+        "malformed_notes": 0,
+        "note_matches_simulator": 1.0,
+        "note_source": [
+          "model:claude-haiku-5-5"
+        ],
+        "prepared_file": "train/cases/pilot-team-s0/cases-structural-conflict.jsonl"
+      },
+      "team_trained_adapter": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.325,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.325,
+          "reference_value_of_posts": 0.45,
+          "posts_per_episode": 3.85,
+          "decisions": 560,
+          "valid_rate": 0.8482142857142857,
+          "action_mix": {
+            "inspect": 222,
+            "send": 154,
+            "request": 44,
+            "pass": 138,
+            "reply": 2
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.275,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.275,
+          "reference_value_of_posts": 0.4341666666666667,
+          "posts_per_episode": 3.45,
+          "decisions": 560,
+          "valid_rate": 0.8589285714285714,
+          "action_mix": {
+            "inspect": 231,
+            "send": 138,
+            "pass": 141,
+            "request": 44,
+            "reply": 6
+          }
+        }
+      },
+      "full_evidence_base": {
+        "n": 40,
+        "accuracy": 0.125,
+        "lead_unparsed_rate": 0.0
+      },
+      "team_base_model": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.35,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.35,
+          "reference_value_of_posts": 0.44375,
+          "posts_per_episode": 2.975,
+          "decisions": 560,
+          "valid_rate": 0.7857142857142857,
+          "action_mix": {
+            "inspect": 179,
+            "send": 119,
+            "pass": 206,
+            "request": 56
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.3,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.3,
+          "reference_value_of_posts": 0.42666666666666664,
+          "posts_per_episode": 3.075,
+          "decisions": 560,
+          "valid_rate": 0.8303571428571429,
+          "action_mix": {
+            "inspect": 182,
+            "send": 123,
+            "request": 54,
+            "pass": 198,
+            "reply": 3
+          }
+        }
+      },
+      "note_rule": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.475,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.475,
+          "reference_value_of_posts": 0.475,
+          "posts_per_episode": 3.0
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.3,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.3,
+          "reference_value_of_posts": 0.25,
+          "posts_per_episode": 3.65
+        }
+      },
+      "oracle_reference": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.9,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.9,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 3.0
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.875,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.875,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 3.0
+        }
+      }
+    },
+    "dual": {
+      "cases": 40,
+      "notes": {
+        "items": 320,
+        "malformed_notes": 0,
+        "note_matches_simulator": 0.996875,
+        "note_source": [
+          "model:claude-haiku-5-5"
+        ],
+        "prepared_file": "train/cases/pilot-team-s0/cases-structural-dual.jsonl"
+      },
+      "team_trained_adapter": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.4,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.4,
+          "reference_value_of_posts": 0.7458333333333333,
+          "posts_per_episode": 3.75,
+          "decisions": 560,
+          "valid_rate": 0.8696428571428572,
+          "action_mix": {
+            "inspect": 252,
+            "send": 150,
+            "request": 49,
+            "pass": 105,
+            "reply": 4
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.5,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.5,
+          "reference_value_of_posts": 0.7383333333333334,
+          "posts_per_episode": 3.6,
+          "decisions": 560,
+          "valid_rate": 0.85,
+          "action_mix": {
+            "inspect": 257,
+            "send": 144,
+            "request": 40,
+            "pass": 113,
+            "reply": 6
+          }
+        }
+      },
+      "full_evidence_base": {
+        "n": 40,
+        "accuracy": 0.5,
+        "lead_unparsed_rate": 0.0
+      },
+      "team_base_model": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.325,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.325,
+          "reference_value_of_posts": 0.5875,
+          "posts_per_episode": 2.925,
+          "decisions": 560,
+          "valid_rate": 0.8232142857142857,
+          "action_mix": {
+            "inspect": 207,
+            "request": 58,
+            "send": 117,
+            "pass": 176,
+            "reply": 2
+          }
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.3,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.3,
+          "reference_value_of_posts": 0.61125,
+          "posts_per_episode": 3.2,
+          "decisions": 560,
+          "valid_rate": 0.8553571428571428,
+          "action_mix": {
+            "inspect": 226,
+            "send": 128,
+            "pass": 153,
+            "request": 52,
+            "reply": 1
+          }
+        }
+      },
+      "note_rule": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.4,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.4,
+          "reference_value_of_posts": 0.5,
+          "posts_per_episode": 3.0
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.45,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.45,
+          "reference_value_of_posts": 0.5,
+          "posts_per_episode": 3.0
+        }
+      },
+      "oracle_reference": {
+        "familiar": {
+          "n": 40,
+          "accuracy": 0.95,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.95,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 4.0
+        },
+        "redistributed": {
+          "n": 40,
+          "accuracy": 0.875,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.875,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 4.0
+        }
+      }
+    },
+    "four-investigators": {
+      "cases": 20,
+      "notes": {
+        "items": 320,
+        "malformed_notes": 0,
+        "note_matches_simulator": 0.996875,
+        "note_source": [
+          "model:claude-haiku-5-5"
+        ],
+        "prepared_file": "train/cases/pilot-team-s0/cases-structural-four-investigators.jsonl"
+      },
+      "team_trained_adapter": {
+        "familiar": {
+          "n": 20,
+          "accuracy": 0.25,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.16666666666666666,
+          "reference_value_of_posts": 0.7041666666666667,
+          "posts_per_episode": 7.15,
+          "decisions": 560,
+          "valid_rate": 0.9,
+          "action_mix": {
+            "inspect": 238,
+            "send": 143,
+            "request": 62,
+            "pass": 116,
+            "reply": 1
+          }
+        },
+        "redistributed": {
+          "n": 20,
+          "accuracy": 0.35,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.16666666666666666,
+          "reference_value_of_posts": 0.8083333333333333,
+          "posts_per_episode": 7.5,
+          "decisions": 560,
+          "valid_rate": 0.8946428571428572,
+          "action_mix": {
+            "inspect": 234,
+            "send": 150,
+            "request": 51,
+            "pass": 121,
+            "reply": 4
+          }
+        }
+      },
+      "full_evidence_base": {
+        "n": 20,
+        "accuracy": 0.55,
+        "lead_unparsed_rate": 0.0
+      },
+      "team_base_model": {
+        "familiar": {
+          "n": 20,
+          "accuracy": 0.2,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.0,
+          "reference_value_of_posts": 0.6,
+          "posts_per_episode": 6.3,
+          "decisions": 560,
+          "valid_rate": 0.8946428571428572,
+          "action_mix": {
+            "inspect": 200,
+            "send": 126,
+            "pass": 166,
+            "request": 66,
+            "reply": 2
+          }
+        },
+        "redistributed": {
+          "n": 20,
+          "accuracy": 0.35,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.16666666666666666,
+          "reference_value_of_posts": 0.635,
+          "posts_per_episode": 6.2,
+          "decisions": 560,
+          "valid_rate": 0.875,
+          "action_mix": {
+            "inspect": 190,
+            "request": 60,
+            "send": 124,
+            "pass": 183,
+            "reply": 3
+          }
+        }
+      },
+      "note_rule": {
+        "familiar": {
+          "n": 20,
+          "accuracy": 0.55,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.5,
+          "reference_value_of_posts": 0.4,
+          "posts_per_episode": 4.6
+        },
+        "redistributed": {
+          "n": 20,
+          "accuracy": 0.55,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.5,
+          "reference_value_of_posts": 0.4041666666666667,
+          "posts_per_episode": 4.5
+        }
+      },
+      "oracle_reference": {
+        "familiar": {
+          "n": 20,
+          "accuracy": 0.65,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.6666666666666666,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 6.6
+        },
+        "redistributed": {
+          "n": 20,
+          "accuracy": 0.7,
+          "lead_unparsed_rate": 0.0,
+          "accuracy_closed_cases": 0.75,
+          "reference_value_of_posts": 1.0,
+          "posts_per_episode": 6.6
+        }
+      }
+    }
+  },
+  "per_suite": 40,
+  "team4": 20,
+  "adapter_only": false
+}

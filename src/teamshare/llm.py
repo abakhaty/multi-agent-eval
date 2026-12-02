@@ -45,7 +45,18 @@ def key_id(key: dict) -> str:
 
 
 class Caller:
-    def __init__(self, log_path: Path, budget_usd: float, concurrency: int = 8, client=None):
+    def __init__(
+        self,
+        log_path: Path,
+        budget_usd: float,
+        concurrency: int = 8,
+        client=None,
+        keep_prompts_for: tuple[str, ...] | None = None,
+    ):
+        """`keep_prompts_for`: roles whose prompt text is stored in the log; None keeps
+        all. Lead and solo prompts can be rebuilt from the task, the frozen findings and
+        the pattern, so a large run need not store them."""
+        self.keep_prompts_for = keep_prompts_for
         self.log_path = Path(log_path)
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         self.budget_usd = budget_usd
@@ -58,6 +69,9 @@ class Caller:
                 record = json.loads(line)
                 self.records[record["key_id"]] = record
                 self.spent_usd += record["cost_usd"]
+
+    def _keeps(self, key: dict) -> bool:
+        return self.keep_prompts_for is None or key.get("role") in self.keep_prompts_for
 
     @property
     def client(self):
@@ -87,13 +101,13 @@ class Caller:
         kid = key_id(key)
         if kid in self.records:
             return self.records[kid]
-        if self.spent_usd >= self.budget_usd:
-            raise BudgetExceeded(f"spent ${self.spent_usd:.2f} of ${self.budget_usd:.2f}")
-
         output_config: dict = {"format": {"type": "json_schema", "schema": schema}}
         if effort:
             output_config["effort"] = effort
         async with self._gate:
+            # Checked here, not on entry, so queued calls see what earlier ones spent.
+            if self.spent_usd >= self.budget_usd:
+                raise BudgetExceeded(f"spent ${self.spent_usd:.2f} of ${self.budget_usd:.2f}")
             response = await self.client.messages.create(
                 model=model,
                 max_tokens=max_tokens,
@@ -125,7 +139,8 @@ class Caller:
             "valid": parsed is not None,
             "error": error,
             "parsed": parsed,
-            "user": user,
+            "user": user if self._keeps(key) else None,
+            "user_sha1": hashlib.sha1(user.encode()).hexdigest(),
             "text": text,
             "input_tokens": usage.input_tokens,
             "output_tokens": usage.output_tokens,  # includes thinking tokens

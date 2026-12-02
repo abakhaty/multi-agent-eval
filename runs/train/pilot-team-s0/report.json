@@ -1,0 +1,224 @@
+{
+  "config": {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "out": "/home/ec2-user/hop/runs/pilot-team-s0",
+    "credit": "team",
+    "n_agents": 2,
+    "seed": 0,
+    "train_cases": 400,
+    "val_cases": 40,
+    "test_cases": 150,
+    "lr": 2e-05,
+    "steps": 400,
+    "cases_per_step": 8,
+    "group_size": 4,
+    "decision_points": 2,
+    "alternatives": 4,
+    "continuations": 1,
+    "micro_batch": 1,
+    "grad_clip": 1.0,
+    "temperature": 1.0,
+    "max_new_tokens": 160,
+    "lead_max_new_tokens": 300,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "time_limit_s": 14400,
+    "token_budget": 0,
+    "eval_every": 15,
+    "save_every": 5,
+    "gen_batch": 32,
+    "max_prompt_tokens": 4096,
+    "cases_dir": "train/cases/pilot-team-s0"
+  },
+  "notes_train": {
+    "items": 3200,
+    "malformed_notes": 0,
+    "note_matches_simulator": 0.99875,
+    "note_source": [
+      "model:claude-haiku-5-5"
+    ],
+    "prepared_file": "/home/ec2-user/hop/repo/train/cases/pilot-team-s0/cases-train.jsonl"
+  },
+  "notes_val": {
+    "items": 320,
+    "malformed_notes": 0,
+    "note_matches_simulator": 1.0,
+    "note_source": [
+      "model:claude-haiku-5-5"
+    ],
+    "prepared_file": "/home/ec2-user/hop/repo/train/cases/pilot-team-s0/cases-val.jsonl"
+  },
+  "notes_test": {
+    "items": 1200,
+    "malformed_notes": 0,
+    "note_matches_simulator": 0.9991666666666666,
+    "note_source": [
+      "model:claude-haiku-5-5"
+    ],
+    "prepared_file": "/home/ec2-user/hop/repo/train/cases/pilot-team-s0/cases-test.jsonl"
+  },
+  "baselines_val": {
+    "full_evidence": {
+      "n": 40,
+      "accuracy": 0.375,
+      "lead_unparsed_rate": 0.0
+    },
+    "none": {
+      "familiar": {
+        "n": 40,
+        "accuracy": 0.15,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.1724137931034483,
+        "reference_value_of_posts": 0.16666666666666666,
+        "posts_per_episode": 0.0
+      },
+      "redistributed": {
+        "n": 40,
+        "accuracy": 0.15,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.1724137931034483,
+        "reference_value_of_posts": 0.16666666666666666,
+        "posts_per_episode": 0.0
+      }
+    },
+    "note_rule": {
+      "familiar": {
+        "n": 40,
+        "accuracy": 0.375,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.4482758620689655,
+        "reference_value_of_posts": 0.4541666666666667,
+        "posts_per_episode": 2.075
+      },
+      "redistributed": {
+        "n": 40,
+        "accuracy": 0.325,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.41379310344827586,
+        "reference_value_of_posts": 0.4541666666666667,
+        "posts_per_episode": 2.025
+      }
+    },
+    "oracle": {
+      "familiar": {
+        "n": 40,
+        "accuracy": 0.625,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.8275862068965517,
+        "reference_value_of_posts": 0.975,
+        "posts_per_episode": 3.775
+      },
+      "redistributed": {
+        "n": 40,
+        "accuracy": 0.625,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.8275862068965517,
+        "reference_value_of_posts": 0.975,
+        "posts_per_episode": 3.775
+      }
+    },
+    "team_base_model": {
+      "familiar": {
+        "n": 40,
+        "accuracy": 0.3,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.3793103448275862,
+        "reference_value_of_posts": 0.5079166666666667,
+        "posts_per_episode": 3.125,
+        "decisions": 560,
+        "valid_rate": 0.8428571428571429,
+        "action_mix": {
+          "inspect": 186,
+          "send": 125,
+          "request": 58,
+          "pass": 190,
+          "reply": 1
+        }
+      },
+      "redistributed": {
+        "n": 40,
+        "accuracy": 0.2,
+        "lead_unparsed_rate": 0.0,
+        "accuracy_closed_cases": 0.2413793103448276,
+        "reference_value_of_posts": 0.5279166666666667,
+        "posts_per_episode": 2.9,
+        "decisions": 560,
+        "valid_rate": 0.8267857142857142,
+        "action_mix": {
+          "inspect": 166,
+          "send": 116,
+          "request": 62,
+          "pass": 214,
+          "reply": 2
+        }
+      }
+    }
+  },
+  "setup_seconds": 376.5,
+  "setup_tokens_by_role": {
+    "eval": {
+      "generations": 1480,
+      "prompt_tokens": 1001020,
+      "generated_tokens": 62938
+    }
+  },
+  "stopped_by": "time limit",
+  "steps_done": 77,
+  "train_seconds": 14091.3,
+  "train_generated_tokens": 1252083,
+  "train_prompt_tokens": 33486495,
+  "adapter_fingerprint_initial": "0b7c2650aef0af34",
+  "adapter_fingerprint_final": "a0d332b39466b74f",
+  "adapter_changed": true,
+  "best_val": {
+    "score": 0.32499999999999996,
+    "step": 15
+  },
+  "trainable_parameters": 33030144,
+  "trainable_components": {
+    "lora_A.default": 252,
+    "lora_B.default": 252
+  },
+  "base_parameters_frozen": 4022468096,
+  "compute": {
+    "updates": 70,
+    "episodes": 2464,
+    "branches": 0,
+    "agent_turns": 34496,
+    "lead_calls": 2464,
+    "trained_decisions": 10360,
+    "trained_tokens": 253086,
+    "optimizer_tokens": 8630853,
+    "rollout_s": 9879.5,
+    "optimizer_s": 2290.3,
+    "eval_s": 1912.8,
+    "tokens_by_role": {
+      "investigator": {
+        "generations": 34496,
+        "prompt_tokens": 27926469,
+        "generated_tokens": 840649
+      },
+      "lead": {
+        "generations": 2464,
+        "prompt_tokens": 894163,
+        "generated_tokens": 236291
+      },
+      "eval": {
+        "generations": 6000,
+        "prompt_tokens": 4665863,
+        "generated_tokens": 175143
+      }
+    }
+  },
+  "total_seconds": 14468.0
+}

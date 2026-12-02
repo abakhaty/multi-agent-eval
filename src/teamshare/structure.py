@@ -13,15 +13,16 @@ from functools import cached_property
 
 N_CAUSES = 6
 READERS = ("A", "B")
-FAMILIES = ("AND", "SUB", "COM", "CONF")
+FAMILIES = ("AND", "SUB", "COM", "CONF", "PAIR")
 
 # Roles
-UNIQUE, COMMON, DISTRACTOR, MISLEADING, RESOLVER = (
+UNIQUE, COMMON, DISTRACTOR, MISLEADING, RESOLVER, PAIR = (
     "unique",
     "common",
     "distractor",
     "misleading",
     "resolver",
+    "pair",
 )
 
 
@@ -30,8 +31,11 @@ class Fact:
     fid: str
     role: str
     holders: tuple[str, ...]
-    elim: frozenset[int] = frozenset()  # causes this fact rules out, taken at face value
+    elim: frozenset[int] = frozenset()  # causes this fact rules out by itself, at face value
     note: str = ""  # "substitute" or "dominated", for analysis only
+    # Causes the fact bears on without ruling them out by itself: for a pair half, the
+    # cause the pair rules out together; for a distractor, the false cause it suggests.
+    about: frozenset[int] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -52,6 +56,8 @@ class Structure:
     c_true: int
     facts: tuple[Fact, ...]
     resolves: tuple[tuple[str, str], ...] = ()  # (misleading fid, resolver fid)
+    # (fid, fid, causes): two facts that rule the causes out only when both are delivered
+    pairs: tuple[tuple[str, str, frozenset[int]], ...] = ()
 
     @cached_property
     def fact_by_id(self) -> dict[str, Fact]:
@@ -75,6 +81,9 @@ class Structure:
             if fact.role == MISLEADING and resolver_of.get(fid) in fids:
                 continue  # discredited
             ruled_out |= fact.elim
+        for first, second, causes in self.pairs:
+            if first in fids and second in fids:
+                ruled_out |= causes
         return set(range(N_CAUSES)) - ruled_out
 
     def v_star(self, mask: int) -> float:
@@ -120,14 +129,22 @@ def oracle_mask(structure: Structure, k: int) -> int:
     )
 
 
-def local_rule_mask(structure: Structure, k: int, note: bool, rng: random.Random) -> int:
+def local_rule_mask(
+    structure: Structure, k: int, note: bool, rng: random.Random, soft_first: bool = False
+) -> int:
     """What a reader who reads perfectly, but sees only its own documents, would forward.
 
     Each reader adds findings one at a time, always taking the one that rules out the
-    most causes not already ruled out by its earlier picks, and stops at k or when
-    nothing adds anything. A misleading fact counts at face value, because its holder
-    cannot know it is misleading. With the coverage note, a reader breaks ties in favour
-    of findings only it holds. Remaining ties are broken at random.
+    most causes not already ruled out by its earlier picks. A misleading fact counts at
+    face value, because its holder cannot know it is misleading. With the coverage note,
+    a reader breaks ties in favour of findings only it holds. Remaining ties are broken
+    at random. Slots still free are then given to conditional facts: hard facts that
+    rule nothing out alone but could with something the other reader holds (pair halves
+    and resolvers). Distractors and findings that add nothing are never forwarded.
+
+    With `soft_first`, each reader instead gives its first slot to its suggestive fact
+    (the distractor) and fills the rest as above. This is the opposite habit, used in
+    the follow-up to find how reliable suggestions must be for forwarding them to pay.
 
     This separates two reasons for falling short of the oracle: missing information
     (oracle minus this rule) and poor choices (this rule minus the model).
@@ -136,7 +153,13 @@ def local_rule_mask(structure: Structure, k: int, note: bool, rng: random.Random
     for reader in READERS:
         covered: set[int] = set()
         chosen: list[int] = []
-        for _ in range(k):
+        if soft_first:
+            chosen += [
+                bit
+                for bit in structure.reader_bits(reader)
+                if structure.fact_by_id[structure.findings[bit].fid].role == DISTRACTOR
+            ][:k]
+        for _ in range(k - len(chosen)):
             options = []
             for bit in structure.reader_bits(reader):
                 fact = structure.fact_by_id[structure.findings[bit].fid]
@@ -149,68 +172,96 @@ def local_rule_mask(structure: Structure, k: int, note: bool, rng: random.Random
             bit = max(options)[3]
             chosen.append(bit)
             covered |= structure.fact_by_id[structure.findings[bit].fid].elim
+        conditional = [
+            bit
+            for bit in structure.reader_bits(reader)
+            if structure.fact_by_id[structure.findings[bit].fid].role in (PAIR, RESOLVER)
+        ]
+        rng.shuffle(conditional)
+        chosen += conditional[: k - len(chosen)]
         mask |= sum(1 << b for b in chosen)
     return mask
 
 
 # Canonical structures before relabelling. Causes 0..4 are false, 5 is true.
-# Reader 1 holds u*, reader 2 holds v*. Each reader ends up with four findings.
-def _canonical(family: str) -> tuple[list[tuple], tuple[tuple[str, str], ...]]:
+# Reader 1 holds u*, e1, k1, d1; reader 2 holds v*, e2, k2, d2. Each reader ends up with
+# four findings. Each distractor suggests a false cause that only the OTHER reader's
+# evidence rules out, so its holder cannot see locally that the suggestion is wrong.
+# Tuples are (fid, role, holders, rules out, note, about).
+def _canonical(family: str):
     r1, r2, both = (1,), (2,), (1, 2)
+    d1 = ("d1", DISTRACTOR, r1, set(), "", {3})
+    d2 = ("d2", DISTRACTOR, r2, set(), "", {1})
     if family == "AND":  # all four unique facts needed; the common fact adds nothing
         facts = [
-            ("u1", UNIQUE, r1, {0, 1}, ""),
-            ("u2", UNIQUE, r1, {2}, ""),
-            ("v1", UNIQUE, r2, {3}, ""),
-            ("v2", UNIQUE, r2, {4}, ""),
-            ("c", COMMON, both, {0}, "dominated"),
-            ("d1", DISTRACTOR, r1, set(), ""),
-            ("d2", DISTRACTOR, r2, set(), ""),
+            ("u1", UNIQUE, r1, {0, 1}, "", set()),
+            ("u2", UNIQUE, r1, {2}, "", set()),
+            ("v1", UNIQUE, r2, {3}, "", set()),
+            ("v2", UNIQUE, r2, {4}, "", set()),
+            ("c", COMMON, both, {0}, "dominated", set()),
+            d1,
+            d2,
         ]
-        return facts, ()
+        return facts, (), ()
     if family == "SUB":  # u2 and v2 rule out the same cause; either one is enough
         facts = [
-            ("u1", UNIQUE, r1, {0, 1}, ""),
-            ("u2", UNIQUE, r1, {2}, "substitute"),
-            ("v1", UNIQUE, r2, {3, 4}, ""),
-            ("v2", UNIQUE, r2, {2}, "substitute"),
-            ("c", COMMON, both, {0}, "dominated"),
-            ("d1", DISTRACTOR, r1, set(), ""),
-            ("d2", DISTRACTOR, r2, set(), ""),
+            ("u1", UNIQUE, r1, {0, 1}, "", set()),
+            ("u2", UNIQUE, r1, {2}, "substitute", set()),
+            ("v1", UNIQUE, r2, {3, 4}, "", set()),
+            ("v2", UNIQUE, r2, {2}, "substitute", set()),
+            ("c", COMMON, both, {0}, "dominated", set()),
+            d1,
+            d2,
         ]
-        return facts, ()
+        return facts, (), ()
     if family == "COM":  # the common fact is needed; one unique fact per reader adds nothing
         facts = [
-            ("u1", UNIQUE, r1, {0, 1}, ""),
-            ("u2", UNIQUE, r1, {0}, "dominated"),
-            ("v1", UNIQUE, r2, {2, 3}, ""),
-            ("v2", UNIQUE, r2, {2}, "dominated"),
-            ("c", COMMON, both, {4}, ""),
-            ("d1", DISTRACTOR, r1, set(), ""),
-            ("d2", DISTRACTOR, r2, set(), ""),
+            ("u1", UNIQUE, r1, {0, 1}, "", set()),
+            ("u2", UNIQUE, r1, {0}, "dominated", set()),
+            ("v1", UNIQUE, r2, {2, 3}, "", set()),
+            ("v2", UNIQUE, r2, {2}, "dominated", set()),
+            ("c", COMMON, both, {4}, "", set()),
+            d1,
+            d2,
         ]
-        return facts, ()
+        return facts, (), ()
     if family == "CONF":  # x appears to rule out the true cause; r discredits x
         facts = [
-            ("u1", UNIQUE, r1, {0, 1}, ""),
-            ("u2", UNIQUE, r1, {2}, ""),
-            ("x", MISLEADING, r1, {5}, ""),
-            ("d1", DISTRACTOR, r1, set(), ""),
-            ("v1", UNIQUE, r2, {3}, ""),
-            ("v2", UNIQUE, r2, {4}, ""),
-            ("r", RESOLVER, r2, set(), ""),
-            ("d2", DISTRACTOR, r2, set(), ""),
+            ("u1", UNIQUE, r1, {0, 1}, "", set()),
+            ("u2", UNIQUE, r1, {2}, "", set()),
+            ("x", MISLEADING, r1, {5}, "", set()),
+            d1,
+            ("v1", UNIQUE, r2, {3}, "", set()),
+            ("v2", UNIQUE, r2, {4}, "", set()),
+            ("r", RESOLVER, r2, set(), "", set()),
+            d2,
         ]
-        return facts, (("x", "r"),)
+        return facts, (("x", "r"),), ()
+    if family == "PAIR":  # k1 and k2 rule out a cause only together; neither does alone
+        facts = [
+            ("u1", UNIQUE, r1, {0, 1}, "", set()),
+            ("e1", UNIQUE, r1, {0}, "dominated", set()),
+            ("k1", PAIR, r1, set(), "", {2}),
+            d1,
+            ("v1", UNIQUE, r2, {3, 4}, "", set()),
+            ("e2", UNIQUE, r2, {3}, "dominated", set()),
+            ("k2", PAIR, r2, set(), "", {2}),
+            d2,
+        ]
+        return facts, (), (("k1", "k2", {2}),)
     raise ValueError(f"unknown family {family!r}")
 
 
-def sample_structure(family: str, rng: random.Random) -> Structure:
+def sample_structure(family: str, rng: random.Random, c_true: int | None = None) -> Structure:
     """Draw a structure: relabel causes at random and assign the two roles to readers
-    A and B at random (protocol section 4.3)."""
-    raw, resolves = _canonical(family)
+    A and B at random (protocol section 4.3). Pass `c_true` to fix the position of the
+    true cause, so that positions can be balanced across tasks."""
+    raw, resolves, pairs = _canonical(family)
     perm = list(range(N_CAUSES))
     rng.shuffle(perm)
+    if c_true is not None:
+        swap = perm.index(c_true)
+        perm[swap], perm[5] = perm[5], perm[swap]
     who = {1: "A", 2: "B"} if rng.random() < 0.5 else {1: "B", 2: "A"}
     facts = tuple(
         Fact(
@@ -219,7 +270,14 @@ def sample_structure(family: str, rng: random.Random) -> Structure:
             holders=tuple(sorted(who[h] for h in holders)),
             elim=frozenset(perm[c] for c in elim),
             note=note,
+            about=frozenset(perm[c] for c in about),
         )
-        for fid, role, holders, elim, note in raw
+        for fid, role, holders, elim, note, about in raw
     )
-    return Structure(family=family, c_true=perm[5], facts=facts, resolves=resolves)
+    return Structure(
+        family=family,
+        c_true=perm[5],
+        facts=facts,
+        resolves=resolves,
+        pairs=tuple((a, b, frozenset(perm[c] for c in causes)) for a, b, causes in pairs),
+    )

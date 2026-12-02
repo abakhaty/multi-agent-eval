@@ -62,7 +62,7 @@ async def extract_findings(caller: Caller, task: Task, cfg: RunConfig) -> dict[s
     return findings
 
 
-async def _lead(caller, task, cfg, findings, mask, condition, rep, extra=None):
+async def _lead(caller, task, cfg, findings, mask, condition, rep, extra=None, background=None):
     structure = task.structure
     delivered = [findings[key] for key in structure.keys_of(mask)]
     key = {"task": task.task_id, "role": "lead", "condition": condition, "mask": mask, "rep": rep}
@@ -72,23 +72,30 @@ async def _lead(caller, task, cfg, findings, mask, condition, rep, extra=None):
         key,
         model=cfg.model,
         system=agents.LEAD_SYSTEM,
-        user=agents.lead_user(task, delivered, order_rng),
+        user=agents.lead_user(task, delivered, order_rng, background),
         schema=agents.ANSWER_SCHEMA,
         effort=cfg.effort,
     )
 
 
-async def _chosen(caller, task, cfg, findings, note: bool, rep: int):
+async def _chosen(caller, task, cfg, findings, note: bool, rep: int, background=None, extra=None):
     """Model-chosen sharing: each reader picks at most k findings, then the lead answers."""
     structure = task.structure
     mask = 0
     for reader in READERS:
         own = [f for f in findings.values() if f["reader"] == reader]
         record = await caller.call(
-            {"task": task.task_id, "role": "sender", "reader": reader, "note": note, "rep": rep},
+            {
+                "task": task.task_id,
+                "role": "sender",
+                "reader": reader,
+                "note": note,
+                "rep": rep,
+                **(extra or {}),
+            },
             model=cfg.model,
             system=agents.SENDER_SYSTEM.format(k=cfg.k),
-            user=agents.sender_user(task, reader, own, note),
+            user=agents.sender_user(task, reader, own, note, background),
             schema=agents.SENDER_SCHEMA,
             effort=cfg.effort,
         )
@@ -97,7 +104,9 @@ async def _chosen(caller, task, cfg, findings, note: bool, rep: int):
         # Unknown IDs are dropped; anything beyond the limit is cut off in the order given.
         keep = [by_id[i] for i in dict.fromkeys(picked) if i in by_id][: cfg.k]
         mask |= structure.mask_of(f"{reader}:{f['fid']}" for f in keep)
-    return await _lead(caller, task, cfg, findings, mask, "chosen", rep, {"note": note})
+    return await _lead(
+        caller, task, cfg, findings, mask, "chosen", rep, {"note": note, **(extra or {})}, background
+    )
 
 
 async def _solo(caller, task, cfg, readers, condition, rep):

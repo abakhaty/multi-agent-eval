@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hunch or Proof</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="What AI agents pass on when they cannot pass on everything, and a method for checking your own multi-agent system.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column for a practitioner. Findings first, then what to do,
+   then how to do it. Figures and code sit in the column; nothing needs a second pass. */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --sunken: #ebeef3;
+  --ink: #131820; --ink-2: #48515f; --ink-3: #6f7989;
+  --line: #dde2ea; --line-strong: #bfc7d3;
+  --model: #257de0; --hard: #f47230; --soft: #00b894; --fourth: #f2a600;
+  --model-wash: #e6f0fc;
+  --good: #0a7d1c; --bad: #c5303a; --bad-wash: #fbeaec; --good-wash: #e5f4e8;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101317; --surface: #191c21; --sunken: #14171b;
+    --ink: #eef0f4; --ink-2: #b1b8c4; --ink-3: #8891a0;
+    --line: #2a2f38; --line-strong: #434b58;
+    --model: #338ced; --hard: #e76624; --soft: #00a888; --fourth: #d28e05;
+    --model-wash: #16283f;
+    --good: #2fc04a; --bad: #f0686b; --bad-wash: #3a1b1e; --good-wash: #14301a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101317; --surface: #191c21; --sunken: #14171b;
+  --ink: #eef0f4; --ink-2: #b1b8c4; --ink-3: #8891a0;
+  --line: #2a2f38; --line-strong: #434b58;
+  --model: #338ced; --hard: #e76624; --soft: #00a888; --fourth: #d28e05;
+  --model-wash: #16283f;
+  --good: #2fc04a; --bad: #f0686b; --bad-wash: #3a1b1e; --good-wash: #14301a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--sans); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); line-height: 1.05; letter-spacing: -0.03em; }
+h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); line-height: 1.2; }
+h3 { font-size: 1.02rem; line-height: 1.35; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--model); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--model); outline-offset: 2px; border-radius: 4px; }
+strong, b { font-weight: 600; color: var(--ink); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font: 500 0.72rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.muted { color: var(--ink-2); }
+
+header.top { padding-block: 52px 26px; display: grid; gap: 18px; }
+.lede { font-size: clamp(1.08rem, 2.2vw, 1.28rem); line-height: 1.45; color: var(--ink-2); max-width: 58ch; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--line-strong); margin-top: 6px; }
+.facts div { padding: 14px 18px 4px 0; display: grid; gap: 4px; align-content: start; }
+.facts b { font: 600 1.55rem/1.1 var(--sans); letter-spacing: -0.02em; }
+.facts span { color: var(--ink-2); font-size: 0.92rem; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; padding-top: 4px; }
+nav.toc a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+nav.toc a:hover { color: var(--ink); border-color: var(--ink); }
+
+section { padding-block: 40px; border-top: 1px solid var(--line); display: grid; gap: 18px; }
+.sec-head { display: grid; gap: 10px; }
+.badge { display: inline-flex; align-items: center; gap: 7px; font: 500 0.7rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-2); border: 1px solid var(--line-strong); border-radius: 3px; padding: 5px 8px; width: fit-content; background: var(--surface); }
+.badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); display: block; }
+.badge.practice i { background: transparent; border: 1px dashed var(--ink); border-radius: 0; }
+.stack { display: grid; gap: 12px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.figure h3 { font-size: 0.95rem; }
+.figure .note { font: 400 0.74rem/1.5 var(--mono); color: var(--ink-3); max-width: none; }
+.bars { display: grid; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 46px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.bar-row:first-child { border-top: 0; }
+.bar-row .lab { font-size: 0.86rem; line-height: 1.35; color: var(--ink-2); }
+.bar-row.hl .lab { color: var(--ink); font-weight: 600; }
+.plot { position: relative; height: 22px; background: linear-gradient(var(--line), var(--line)) left center / 100% 1px no-repeat; }
+.plot .ci { position: absolute; top: 10px; height: 2px; background: var(--ink); opacity: 0.5; }
+.plot .dot { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink-2); box-shadow: 0 0 0 2px var(--surface); }
+.bar-row.hl .dot { background: var(--model); }
+.bar-row .val { font: 500 0.8rem/1 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 560px) { .bar-row { grid-template-columns: minmax(0, 1fr) 46px; } .bar-row .lab { grid-column: 1 / -1; } }
+
+.found { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.found li { display: grid; gap: 2px; padding-left: 16px; position: relative; max-width: 70ch; color: var(--ink-2); }
+.found li::before { content: ""; position: absolute; left: 0; top: 0.75em; width: 7px; height: 1px; background: var(--ink-3); }
+
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 14px 9px 0; border-top: 1px solid var(--line); vertical-align: top; }
+th { font: 500 0.7rem/1.3 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); border-top: 0; }
+td.num { text-align: right; white-space: nowrap; }
+td { color: var(--ink-2); } td:first-child { color: var(--ink); }
+
+.steps { counter-reset: step; display: grid; gap: 0; }
+.step { counter-increment: step; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; padding: 22px 0; border-top: 1px solid var(--line); }
+.step:first-child { border-top: 0; padding-top: 4px; }
+.step::before { content: counter(step); font: 500 1.05rem/1.5 var(--mono); color: var(--ink-3); }
+.step > div { display: grid; gap: 10px; min-width: 0; }
+.step p, .step li { color: var(--ink-2); }
+.step ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; max-width: 66ch; }
+.code { position: relative; background: var(--sunken); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 400 0.8rem/1.55 var(--mono); color: var(--ink); white-space: pre; }
+.code.wrap-text pre { white-space: pre-wrap; }
+.code button { position: absolute; top: 8px; right: 8px; font: 500 0.7rem/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 4px; padding: 6px 8px; cursor: pointer; }
+.code button:hover { color: var(--ink); border-color: var(--ink-3); }
+.code .cap { font: 500 0.68rem/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); padding: 10px 16px 0; display: block; }
+.flags { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.flags li { background: var(--bad-wash); color: var(--ink); border-radius: 6px; padding: 9px 12px; font-size: 0.88rem; max-width: none; }
+.callout { background: var(--model-wash); border-radius: 8px; padding: 14px 16px; color: var(--ink); max-width: none; font-size: 0.94rem; }
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.links a { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); text-decoration: none; color: var(--ink); }
+.links a:hover { border-color: var(--model); }
+.links a b { font-size: 1rem; } .links a span { color: var(--ink-2); font-size: 0.88rem; }
+footer { padding-block: 28px 56px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.86rem; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">Multi-agent handoffs · two studies · a method you can run</p>
+  <h1>Hunch or Proof</h1>
+  <p class="lede">When AI agents can pass on only part of what they found, they pass on guesses ahead of checked facts. <strong>A few sentences of instruction fix most of it.</strong> This page says what we measured and gives you a way to check your own system without knowing the right answers.</p>
+  <div class="facts" id="facts"></div>
+  <nav class="toc" aria-label="On this page">
+    <a href="#what">What we did</a><a href="#use">How to use it</a><a href="#tutorial">Tutorial</a><a href="#limits">Limitations</a><a href="#next">Next steps</a><a href="#more">Repository and appendix</a>
+  </nav>
+</header>
+
+<section id="what">
+  <div class="sec-head">
+    <span class="badge"><i></i>Measured</span>
+    <h2>What we did, and why</h2>
+  </div>
+  <div class="stack">
+    <p class="muted"><strong>Why.</strong> A multi-agent system is agents handing findings to each other, and no agent can hand over everything: the receiver has limited context and attention. So every handoff involves a choice, and if the sender chooses badly the receiver never sees the evidence. That choice is rarely measured, because in real work nobody knows what each finding was worth.</p>
+    <p class="muted"><strong>What.</strong> We built investigation tasks where that is known. Two agents each read half the evidence, may pass two findings each to a third agent, and the third decides. Because the cases are generated from a plan, we know for every finding whether it settles something, matters only in combination, or is just a plausible guess. We ran <span class="num" id="s1calls"></span> model calls on <span class="num" id="s1cases"></span> cases with Claude Haiku 5.5, then trained a small open model on the same kind of task to see whether training changes what agents share.</p>
+  </div>
+  <div class="two">
+    <div class="figure">
+      <h3>Study 1. Same team, five ways of choosing what to pass on</h3>
+      <div class="bars" id="bars1" role="img" aria-label="Share of cases decided correctly under five ways of choosing what to pass on"></div>
+      <p class="note" id="note1"></p>
+    </div>
+    <div class="figure">
+      <h3>Study 2. Can training fix the senders?</h3>
+      <div class="bars" id="bars2" role="img" aria-label="Share of cases decided correctly for untrained, prompted and trained senders"></div>
+      <p class="note" id="note2"></p>
+    </div>
+  </div>
+  <ul class="found" id="found"></ul>
+</section>
+
+<section id="use">
+  <div class="sec-head">
+    <span class="badge practice"><i></i>Suggested practice</span>
+    <h2>How can we use it?</h2>
+    <p class="muted">Anywhere one agent reports to another under a limit: an orchestrator and its sub-agents, a research or review pipeline, an agent briefing a person. Four changes follow from the results. They are defaults to test on your system, not guarantees; the studies used synthetic tasks.</p>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>What we saw</th><th>What to do</th></tr></thead>
+      <tbody id="useRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="tutorial">
+  <div class="sec-head">
+    <span class="badge practice"><i></i>Suggested practice</span>
+    <h2>Tutorial: apply it to your own system</h2>
+    <p class="muted">Works for any task where the receiving agent ends with a decision you can compare: a choice among options, a category, approve or reject. You do not need to know which decision is right.</p>
+  </div>
+  <div class="steps">
+    <div class="step"><div>
+      <h3>Find the handoff and state its limit</h3>
+      <p>Pick one place where an agent reports to another. Write down how many items it may pass. If there is no stated limit, senders pass everything and rank nothing, and the receiver does the choosing with less information than the sender had. Start with two or three items per sender.</p>
+    </div></div>
+    <div class="step"><div>
+      <h3>Make every item say what it is</h3>
+      <p>Each item carries a status the sender assigns honestly. The aim is not to ban guesses; a good guess breaks ties. It is that the receiver can tell a guess from a checked fact.</p>
+      <div class="code"><span class="cap">Handoff item</span><button type="button" data-copy="c1">Copy</button><pre id="c1">{
+  "claim":    "one or two sentences: what you are asserting",
+  "status":   "decisive | conditional | hunch | context",
+  "bears_on": ["rules out: &lt;option&gt;", "supports: &lt;option&gt;"],
+  "basis":    "where it came from, so it can be checked"
+}</pre></div>
+      <ul>
+        <li><strong>decisive</strong>: on its own it rules an option out or settles a question, and the basis can be checked.</li>
+        <li><strong>conditional</strong>: it matters only together with something else. Say what.</li>
+        <li><strong>hunch</strong>: it suggests something and establishes nothing.</li>
+        <li><strong>context</strong>: background needed to read the rest.</li>
+      </ul>
+    </div></div>
+    <div class="step"><div>
+      <h3>Tell the sender how to choose</h3>
+      <p>This is the step that moved the numbers. Add it to whatever already tells the agent what to report.</p>
+      <div class="code wrap-text"><span class="cap">Sender prompt block</span><button type="button" data-copy="c2">Copy</button><pre id="c2">You can pass on at most {N} items, so choose them.
+- An item is decisive if, on its own, it rules an option out or settles a question and you can point to where it came from. Pass decisive items first.
+- Report the line, not the feeling: the clause, figure, log entry or test that shows it.
+- If you have more decisive items than slots, pass the ones with the largest consequences and say how many you left out.
+- Do not repeat what has already been reported.
+- Pass an item that proves nothing by itself only if it could matter in combination with something another agent may hold, and say what that something is.
+- A hunch may be wrong. Pass one only if slots remain, and label it as a hunch.
+For each item give: claim, status (decisive / conditional / hunch / context), what it bears on, and its basis.</pre></div>
+    </div></div>
+    <div class="step"><div>
+      <h3>Make the receiver show its eliminations</h3>
+      <p>Matters most for smaller models. A small model asked for a bare answer scored barely above chance with all the evidence in front of it.</p>
+      <div class="code wrap-text"><span class="cap">Receiver prompt block</span><button type="button" data-copy="c3">Copy</button><pre id="c3">Before you decide, list each option and say whether the items you were given rule it out, and by which item. Use hunches only to choose among options that are still standing. Then give your decision.</pre></div>
+    </div></div>
+    <div class="step"><div>
+      <h3>Measure it by withholding items</h3>
+      <p>Take 20 to 50 past tasks. For each, list the items the senders had, including the ones they did not pass on. The audit replays your receiver on everything, on random subsets, on what was actually sent, and on random picks of the same size. It reports which kinds of item move the decision and whether the senders' choices beat chance.</p>
+      <div class="code"><span class="cap">Run the audit</span><button type="button" data-copy="c4">Copy</button><pre id="c4">git clone REPO_URL
+cd hunch-or-proof-multi-agent-framework/skill/hunch-or-proof/scripts
+
+# tasks.jsonl: one task per line, with every candidate item and "sent": true/false
+python handoff_audit.py --tasks tasks.jsonl --masks 24 --estimate      # how many calls
+python handoff_audit.py --tasks tasks.jsonl --receiver "python my_receiver.py" --out audit.json</pre></div>
+      <p>Random subsets are used on purpose. Removing one item at a time scores two overlapping items as worthless, because either one covers for the other.</p>
+      <div class="figure">
+        <h3>What it prints: this study's own recorded data</h3>
+        <p class="note" id="auditNote"></p>
+        <div class="table-scroll"><table><thead><tr><th>Status</th><th>Items</th><th>Pull</th><th>Swing</th><th>Passed on</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+        <ul class="flags" id="auditFlags"></ul>
+        <p class="note">Pull: how much including the item raises agreement with the decision made from everything (negative: it pulls away). Swing: how much the decision changes at all, 0 to 1.</p>
+      </div>
+      <p id="auditCheck"></p>
+    </div></div>
+    <div class="step"><div>
+      <h3>Change one thing, rerun, keep a rule as the baseline</h3>
+      <p>Add the sender block or the receiver block, not both at once, and rerun on the same tasks. Also run a rule-based sender (decisive items first, never a hunch) through the same audit. If your agents do not beat the rule, fix the prompt or use the rule before you consider fine-tuning.</p>
+    </div></div>
+  </div>
+  <div class="stack">
+    <h3>Or let Claude do it: the skill</h3>
+    <p class="muted">The repository includes a Claude skill, <span class="num">hunch-or-proof</span>, that carries the contract, both prompt blocks, the audit script and a guide to reading its output. It designs a handoff for a new system, reviews prompts and transcripts of an existing one, or sets up the audit.</p>
+    <div class="code"><span class="cap">Install for Claude Code</span><button type="button" data-copy="c5">Copy</button><pre id="c5">git clone REPO_URL
+mkdir -p ~/.claude/skills
+cp -r hunch-or-proof-multi-agent-framework/skill/hunch-or-proof ~/.claude/skills/</pre></div>
+    <p class="muted">Then ask in your own words, for example: "Review the handoffs in this pipeline", "What should each sub-agent send back to the coordinator?", or "Which of these sub-agent reports actually changed the decision?". In the Claude apps, zip the <span class="num">hunch-or-proof</span> folder and add it as a custom skill in settings.</p>
+    <p class="callout">The audit tells you what moves your receiver's decision and whether it matches the decision made from everything. It does not tell you what is true. If your receiver is wrong with full information, no audit of the handoff will show it.</p>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="sec-head">
+    <span class="badge"><i></i>Measured</span>
+    <h2>Limitations</h2>
+  </div>
+  <ul class="found">
+    <li><span><strong>Synthetic tasks.</strong> Every case is a generated investigation with one true cause among six. Real handoffs are messier, and the method above has not been tested on a production system.</span></li>
+    <li><span><strong>Two model families, one round.</strong> Claude Haiku 5.5 for the measuring study, a 4-billion-parameter open model for training. One-way reporting, two senders.</span></li>
+    <li><span><strong>The size of the first gap was partly built in.</strong> Every guess in the main study pointed at a wrong answer, and the rule it was compared with read each finding's role from the answer key. The later check with instructions is the fairer comparison.</span></li>
+    <li><span><strong>The training study is a pilot.</strong> One run per method, four GPU-hours each. It can say "no detectable difference", not "no difference".</span></li>
+    <li><span><strong>The instruction was written after seeing the results</strong> and states roughly what the rule does. It shows agents can follow the rule, not that they would find it.</span></li>
+    <li><span><strong>The audit's stand-in for correctness</strong> is agreement with the full-information decision. It tracked real accuracy on our data; it will not where the receiver is wrong even with everything.</span></li>
+  </ul>
+</section>
+
+<section id="next">
+  <div class="sec-head">
+    <span class="badge practice"><i></i>Proposed</span>
+    <h2>Proposed next research steps</h2>
+  </div>
+  <ul class="found">
+    <li><span><strong>Run the method on real pipelines.</strong> Apply the contract and the audit to production multi-agent systems in two or three domains, and check on the subset with known outcomes whether agreement with the full-information decision tracks correctness.</span></li>
+    <li><span><strong>Do agents find the rule unprompted?</strong> Test whether agents discover "checked facts first" from feedback alone, across model sizes, and how reliable guesses must be before they should change behaviour.</span></li>
+    <li><span><strong>More seeds and a less wasteful counterfactual scheme.</strong> Counterfactual credit matched a shared reward while training on a sixteenth of the decisions. Drawing its replay points where actions differ could put it ahead.</span></li>
+    <li><span><strong>Longer exchanges and larger teams.</strong> Several rounds, requests between agents, four or more senders, and senders that can see each other's reports.</span></li>
+    <li><span><strong>Dishonest or miscalibrated labels.</strong> What happens when a sender marks a guess as decisive, and whether the receiver or the audit can catch it.</span></li>
+    <li><span><strong>A stronger receiver for the trainable study.</strong> The small model's lead capped every result near 67%, which left little room to separate methods.</span></li>
+  </ul>
+</section>
+
+<section id="more">
+  <div class="sec-head">
+    <span class="badge"><i></i>Read more</span>
+    <h2>Repository and appendix</h2>
+  </div>
+  <div class="links">
+    <a id="repoLink" href="REPO_URL"><b>GitHub repository</b><span>The full write-ups, the skill, the tutorial, the audit script and the research code.</span></a>
+    <a href="appendix.html"><b>Appendix: every result in detail</b><span>Interactive charts, tables with intervals, recorded episodes you can replay, and how each run was done.</span></a>
+  </div>
+</section>
+
+<footer><p>Figures on this page are read from recorded runs; intervals are 95%. Suggested practices are derived from those results and are labelled as such.</p></footer>
+</div>
+
+<script>
+const S = {"repo":"https://github.com/abakhaty/hunch-or-proof-multi-agent-framework","study1":{"cases":243,"calls":122367,"rows":[{"id":"none","label":"Nothing passed on","mean":0.196159122085048,"low":0.149519890260631,"high":0.24554183813443073},{"id":"chosen","label":"Agents choose what to pass on","mean":0.5967078189300411,"low":0.5445816186556928,"high":0.6488340192043895},{"id":"told","label":"Agents choose, after four sentences on how","mean":0.8079561042524006,"low":0.7640603566529492,"high":0.8491083676268861},{"id":"rule","label":"A simple rule chooses: checked facts first, never a guess","mean":0.8271604938271605,"low":0.7901234567901234,"high":0.8628257887517147},{"id":"full","label":"Everything passed on (no limit)","mean":0.9423868312757202,"low":0.9190672153635117,"high":0.9629629629629629}],"hunchSent":0.6831275720164609,"hunchSentTold":0.09670781893004116,"readerMarked":[481,486],"annotations":{"mean":0.013717421124828533,"low":-0.0205761316872428,"high":0.04938271604938271},"instruction":{"mean":0.19890260631001372,"low":0.149519890260631,"high":0.2496570644718793},"breakeven":{"reliability":0.78,"interval":[0.59,0.97]},"sharedDocReach":{"without_note":0.43333333333333335,"with_note":0.15333333333333332}},"study2":{"model":"Qwen3-4B-Instruct-2507","rows":[{"id":"base","label":"Untrained","mean":0.34,"low":0.26666666666666666,"high":0.42},{"id":"guided","label":"Untrained, told how to choose","mean":0.3933333333333333,"low":0.31333333333333335,"high":0.47333333333333333},{"id":"team","label":"Trained with a shared team reward","mean":0.44666666666666666,"low":0.36666666666666664,"high":0.5266666666666666},{"id":"cf","label":"Trained with counterfactual credit","mean":0.4,"low":0.32,"high":0.48},{"id":"oracle","label":"Reference that knows the answer key","mean":0.6666666666666666,"low":0.5866666666666667,"high":0.74}],"teamVsUntrained":{"mean":0.08333333333333333,"low":0.03,"high":0.13666666666666666},"cfVsUntrained":{"mean":0.07666666666666666,"low":0.01,"high":0.14333333333333334},"cfVsTeam":{"mean":-0.006666666666666667,"low":-0.06333333333333334,"high":0.05333333333333334},"teamVsTold":{"mean":0.043333333333333335,"low":-0.013333333333333334,"high":0.1},"newStructures":{"mean":0.10625,"low":0.053125,"high":0.159375},"toldVsUntrained":{"mean":0.04,"low":-0.02,"high":0.1},"decisions":[10360,632]},"audit":{"note":"Replay of recorded lead answers from runs/main; no model call. The audit never sees the true cause.","cases":50,"receiver_calls_the_audit_would_make":1800,"label_free":{"stability":0.9666666666666667,"fidelity_sent":0.5133333333333333,"fidelity_same_size_random":0.4066666666666666,"by_label":{"conditional":{"items":30,"pull":0.12155688538041479,"swing":0.32673589482413007,"sent_rate":0.4666666666666667},"decisive":{"items":270,"pull":0.1174544721195048,"swing":0.3962688101817789,"sent_rate":0.4},"hunch":{"items":100,"pull":-0.045910478410478406,"swing":0.32293353378647494,"sent_rate":0.78}}},"flags":["Hunches pull the decision away from the full-information one (pull -0.05).","Senders pass on hunches at least as often as decisive items (78% against 40%). Give them the selection rule."],"with_ground_truth":{"accuracy_given_everything":0.9366666666666668,"accuracy_of_what_was_sent":0.49666666666666665,"true_worth_by_label":{"conditional":0.10694444444444445,"decisive":0.11835069444444445,"hunch":-0.05963541666666667}},"agreement":{"correlation_of_item_pull_with_true_worth":0.6453288336094661,"items":400}}};
+const $ = (id) => document.getElementById(id);
+const pct = (x, d = 0) => (x * 100).toFixed(d) + "%";
+const pts = (x, d = 1) => (x >= 0 ? "+" : "\u2212") + Math.abs(x * 100).toFixed(d);
+const sgn = (x) => (x >= 0 ? "+" : "\u2212") + Math.abs(x).toFixed(2);
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); }
+  for (const kid of kids) if (kid != null) e.append(kid);
+  return e;
+}
+function bars(host, rows, highlight) {
+  host.replaceChildren(...rows.map((r) => h("div", { class: "bar-row" + (highlight.includes(r.id) ? " hl" : "") },
+    h("span", { class: "lab", text: r.label }),
+    h("div", { class: "plot", title: r.label + ": " + pct(r.mean, 1) + " (95% interval " + pct(r.low, 1) + " to " + pct(r.high, 1) + ")" },
+      h("div", { class: "ci", style: "left:" + r.low * 100 + "%;width:" + (r.high - r.low) * 100 + "%" }),
+      h("div", { class: "dot", style: "left:" + r.mean * 100 + "%" })),
+    h("span", { class: "val", text: pct(r.mean) }))));
+}
+const a = S.study1, b = S.study2, row1 = Object.fromEntries(a.rows.map((r) => [r.id, r]));
+$("s1calls").textContent = a.calls.toLocaleString("en-US"); $("s1cases").textContent = a.cases;
+$("facts").replaceChildren(...[
+  [pct(a.hunchSent), "of the time, an agent passed on a guess it had itself marked as proving nothing"],
+  [pct(row1.chosen.mean) + " \u2192 " + pct(row1.told.mean), "share of cases decided correctly, before and after four sentences telling senders how to choose"],
+  [pts(b.teamVsUntrained.mean, 0) + " vs " + pts(b.toldVsUntrained.mean, 0), "points gained on a small model by four GPU-hours of training, against a six-sentence prompt"],
+].map(([big, small]) => h("div", {}, h("b", { class: "num", text: big }), h("span", { text: small }))));
+bars($("bars1"), a.rows, ["chosen", "told"]);
+$("note1").textContent = "Share of " + a.cases + " cases where the deciding agent named the true cause. Dots are means, lines 95% intervals, scale 0 to 100%. Guessing scores 17%. Claude Haiku 5.5.";
+bars($("bars2"), b.rows, ["team", "cf"]);
+$("note2").textContent = "150 held-out cases, " + b.model + ". Trained rows are final checkpoints after four GPU-hours each. The reference tops out at " + pct(b.rows[4].mean) + " because the small deciding model is weak.";
+const span = (x) => pts(x.low) + " to " + pts(x.high);
+$("found").replaceChildren(...[
+  ["The senders lost the accuracy, not the receiver.", "With everything passed on the deciding agent was right " + pct(row1.full.mean) + " of the time. With the senders choosing, " + pct(row1.chosen.mean) + "."],
+  ["They knew.", "The same model, writing up its findings, marked the guess as ruling nothing out " + a.readerMarked[0] + " times in " + a.readerMarked[1] + ". It passed the guess on " + pct(a.hunchSent) + " of the time anyway."],
+  ["Telling them how to choose worked. Showing them the evidence labels did not.", "Giving senders their own annotations changed accuracy by " + pts(a.annotations.mean) + " points (" + span(a.annotations) + "). Four sentences of instruction changed it by " + pts(a.instruction.mean) + " (" + span(a.instruction) + ") and cut guess-forwarding to " + pct(a.hunchSentTold) + "."],
+  ["A guess is worth a slot only if guesses are usually right.", "Passing the guess first beat checked facts only when guesses were right about " + pct(a.breakeven.reliability) + " of the time (interval " + pct(a.breakeven.interval[0]) + " to " + pct(a.breakeven.interval[1]) + ")."],
+  ["Telling agents what a teammate also holds backfired.", "A needed fact held by both reached the deciding agent in " + pct(a.sharedDocReach.without_note) + " of cases, and in " + pct(a.sharedDocReach.with_note) + " once each was told the other had it. Found after the run; a lead to check."],
+  ["Removing one message at a time misjudges which messages matter.", "It scores two overlapping messages as worthless. Withholding random subsets does not have that flaw."],
+  ["Training helped about as much as the prompt, and the credit method made no detectable difference.", "Trained senders beat untrained ones by " + pts(b.teamVsUntrained.mean) + " and " + pts(b.cfVsUntrained.mean) + " points. Counterfactual credit against a shared reward: " + pts(b.cfVsTeam.mean) + " (" + span(b.cfVsTeam) + "), from " + b.decisions[1].toLocaleString("en-US") + " trained decisions against " + b.decisions[0].toLocaleString("en-US") + "."],
+].map(([lead, rest]) => h("li", {}, h("strong", { text: lead }), h("span", { text: rest }))));
+$("useRows").replaceChildren(...[
+  ["Agents pass on guesses ahead of checked facts, and stop when told.", "Put a selection rule in every sender's prompt: decisive items first, guesses last and labelled."],
+  ["The receiver could not tell a guess from a fact, and followed the guess.", "Make each handoff item carry a status and a basis, and have the receiver list what is ruled out before deciding."],
+  ["Senders' choices were only a little better than random picks.", "Before trusting a pipeline, compare what was sent against a random pick of the same size and against a simple rule."],
+  ["Leave-one-out mis-scored overlapping evidence; a prompt matched four GPU-hours of training.", "Audit with random subsets, and exhaust prompt and rule changes before fine-tuning."],
+].map(([saw, todo]) => h("tr", {}, h("td", { text: saw }), h("td", { text: todo }))));
+if (S.audit) {
+  const A = S.audit, L = A.label_free, T = A.with_ground_truth;
+  $("auditNote").textContent = A.cases + " cases from Study 1, replayed from recorded answers (" + A.receiver_calls_the_audit_would_make.toLocaleString("en-US") + " receiver calls if run live). The audit was never given the true answers.";
+  $("auditRows").replaceChildren(...["decisive", "conditional", "hunch"].filter((k) => L.by_label[k]).map((k) => { const g = L.by_label[k];
+    return h("tr", {}, h("td", { text: k }), h("td", { class: "num", text: String(g.items) }), h("td", { class: "num", text: sgn(g.pull) }), h("td", { class: "num", text: g.swing.toFixed(2) }), h("td", { class: "num", text: pct(g.sent_rate) })); }));
+  $("auditFlags").replaceChildren(...A.flags.map((f) => h("li", { text: f })));
+  $("auditCheck").replaceChildren(h("strong", { text: "Does it point the right way? " }),
+    "Here we can check, because this data has answers. Without them, the audit said what the senders chose preserved the full-information decision " + pct(L.fidelity_sent) + " of the time against " + pct(L.fidelity_same_size_random) + " for a random pick. With them, what the senders chose was correct " + pct(T.accuracy_of_what_was_sent) + " of the time. Each item's pull correlated " + A.agreement.correlation_of_item_pull_with_true_worth.toFixed(2) + " with its true effect on accuracy.");
+}
+document.querySelectorAll("pre").forEach((p) => { p.textContent = p.textContent.replaceAll("REPO_URL", S.repo); });
+$("repoLink").href = S.repo;
+document.querySelectorAll("button[data-copy]").forEach((btn) => btn.addEventListener("click", () => {
+  const pre = $(btn.dataset.copy), done = () => { btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy"; }, 1400); };
+  const select = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected"; };
+  try { navigator.clipboard.writeText(pre.textContent).then(done, select); } catch (e) { select(); }
+}));
+</script>
+
+</body>
+</html>
