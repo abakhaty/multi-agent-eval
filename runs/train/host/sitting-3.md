@@ -36,3 +36,4 @@ the first and any notable ones are listed here:
 - 19:17 to 20:57: 11 further attempts, all InsufficientInstanceCapacity. Instance stopped. Retries continue.
 - 21:08 to 22:48: 11 further attempts, all InsufficientInstanceCapacity. Instance stopped. Retries continue.
 - 22:59 to 2026-12-02 00:39: 11 further attempts, all InsufficientInstanceCapacity. Instance stopped. Retries continue.
+- 2026-12-02 00:50 to 02:49: 13 further attempts (the operator container restarted about 01:05 and the loop was restarted at 01:08), all InsufficientInstanceCapacity. Instance stopped. Retries continue.
