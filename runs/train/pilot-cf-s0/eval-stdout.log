@@ -1,0 +1,143 @@
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 8062.97it/s]
+[W1202 08:14:04.757545560 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1184890880 bytes (free: 220594176, total: 47719186432).
+[W1202 08:28:41.704473655 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1505755136 bytes (free: 1021706240, total: 47719186432).
+{
+  "run": "/home/ec2-user/hop/runs/pilot-cf-s0",
+  "adapter": "adapter-best",
+  "adapter_fingerprint_loaded": "15c49c9faf370dcd",
+  "adapter_fingerprint_saved": "15c49c9faf370dcd",
+  "fingerprint_matches": true,
+  "selected_at_step": 15,
+  "test_cases": 150,
+  "team_trained_adapter": {
+    "familiar": {
+      "n": 150,
+      "accuracy": 0.42,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.5051546391752577,
+      "reference_value_of_posts": 0.5138888888888888,
+      "posts_per_episode": 3.72,
+      "decisions": 2100,
+      "valid_rate": 0.8676190476190476,
+      "action_mix": {
+        "inspect": 877,
+        "send": 558,
+        "request": 147,
+        "pass": 496,
+        "reply": 22
+      }
+    },
+    "redistributed": {
+      "n": 150,
+      "accuracy": 0.3466666666666667,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.41237113402061853,
+      "reference_value_of_posts": 0.5885555555555555,
+      "posts_per_episode": 3.7,
+      "decisions": 2100,
+      "valid_rate": 0.8671428571428571,
+      "action_mix": {
+        "inspect": 864,
+        "send": 555,
+        "request": 139,
+        "pass": 518,
+        "reply": 24
+      }
+    }
+  },
+  "full_evidence_base": {
+    "n": 150,
+    "accuracy": 0.4533333333333333,
+    "lead_unparsed_rate": 0.0
+  },
+  "team_base_model": {
+    "familiar": {
+      "n": 150,
+      "accuracy": 0.34,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.3711340206185567,
+      "reference_value_of_posts": 0.4875555555555555,
+      "posts_per_episode": 3.12,
+      "decisions": 2100,
+      "valid_rate": 0.829047619047619,
+      "action_mix": {
+        "inspect": 677,
+        "send": 468,
+        "request": 212,
+        "pass": 736,
+        "reply": 7
+      }
+    },
+    "redistributed": {
+      "n": 150,
+      "accuracy": 0.36,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.4020618556701031,
+      "reference_value_of_posts": 0.5291111111111111,
+      "posts_per_episode": 3.026666666666667,
+      "decisions": 2100,
+      "valid_rate": 0.8228571428571428,
+      "action_mix": {
+        "inspect": 632,
+        "send": 454,
+        "request": 219,
+        "pass": 790,
+        "reply": 5
+      }
+    }
+  },
+  "note_rule": {
+    "familiar": {
+      "n": 150,
+      "accuracy": 0.37333333333333335,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.4742268041237113,
+      "reference_value_of_posts": 0.4411111111111111,
+      "posts_per_episode": 2.0866666666666664
+    },
+    "redistributed": {
+      "n": 150,
+      "accuracy": 0.38666666666666666,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.4742268041237113,
+      "reference_value_of_posts": 0.44,
+      "posts_per_episode": 2.04
+    }
+  },
+  "oracle_reference": {
+    "familiar": {
+      "n": 150,
+      "accuracy": 0.6666666666666666,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.845360824742268,
+      "reference_value_of_posts": 0.9833333333333333,
+      "posts_per_episode": 3.68
+    },
+    "redistributed": {
+      "n": 150,
+      "accuracy": 0.68,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.8762886597938144,
+      "reference_value_of_posts": 0.9833333333333333,
+      "posts_per_episode": 3.68
+    }
+  },
+  "none": {
+    "familiar": {
+      "n": 150,
+      "accuracy": 0.16,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.16494845360824742,
+      "reference_value_of_posts": 0.16666666666666666,
+      "posts_per_episode": 0.0
+    },
+    "redistributed": {
+      "n": 150,
+      "accuracy": 0.16,
+      "lead_unparsed_rate": 0.0,
+      "accuracy_closed_cases": 0.16494845360824742,
+      "reference_value_of_posts": 0.16666666666666666,
+      "posts_per_episode": 0.0
+    }
+  }
+}
