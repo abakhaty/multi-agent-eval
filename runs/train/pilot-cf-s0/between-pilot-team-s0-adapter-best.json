@@ -1,0 +1,25 @@
+{
+  "a": "runs/train/pilot-cf-s0",
+  "b": "runs/train/pilot-team-s0",
+  "checkpoint": "adapter-best",
+  "test": {
+    "test": {
+      "n": 150,
+      "mean": -0.023333333333333334,
+      "low": -0.07,
+      "high": 0.023333333333333334
+    },
+    "test/familiar": {
+      "n": 150,
+      "mean": 0.013333333333333334,
+      "low": -0.05333333333333334,
+      "high": 0.07333333333333333
+    },
+    "test/redistributed": {
+      "n": 150,
+      "mean": -0.06,
+      "low": -0.13333333333333333,
+      "high": 0.006666666666666667
+    }
+  }
+}

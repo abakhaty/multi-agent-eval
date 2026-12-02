@@ -593,11 +593,26 @@ def evaluate_structural(run_dir, which: str = "adapter-best", per_suite: int = 6
         **{name: build_structural(name, per_suite, seed) for name in STRUCTURES},
         "four-investigators": build_split("train", team4, 4, seed),
     }
-    result: dict = {"run": str(run), "adapter": which, "seed": seed,
-                    "adapter_fingerprint_loaded": policy.adapter_fingerprint(),
-                    "label": "follow-up evaluation, added 2026-11-30", "suites": {}}
-    kept: list[dict] = []
+    label = f"{which}-only" if adapter_only else which
+    out_json, out_rows = run / f"eval-structural-{label}.json", run / f"episodes-structural-{label}.jsonl"
+    fingerprint = policy.adapter_fingerprint()
+    result: dict = {"run": str(run), "adapter": which, "seed": seed, "adapter_fingerprint_loaded": fingerprint,
+                    "label": "follow-up evaluation, added 2026-11-30", "suites": {},
+                    "per_suite": per_suite, "team4": team4, "adapter_only": adapter_only, "complete": False}
+    # Results are written after every suite, and a rerun continues from the suites
+    # already on file (same adapter, same sizes). Sitting 3 lost a 37-minute pass that
+    # saved nothing until the end.
+    if out_json.exists():
+        earlier = json.loads(out_json.read_text())
+        same = all(earlier.get(k) == result[k] for k in ("adapter_fingerprint_loaded", "seed", "per_suite", "team4", "adapter_only"))
+        if same and not earlier.get("complete", True):
+            result["suites"] = earlier["suites"]
+    if not result["suites"]:
+        out_rows.write_text("")
     for name, raw in suites.items():
+        if name in result["suites"]:
+            continue
+        kept: list[dict] = []
         cases, notes = prepared_or_annotated(policy, cfg, f"cases-structural-{name}.jsonl", raw)
         twins = paired_redistribution(cases, seed)
         save_cases(cases, run / f"cases-structural-{name}.jsonl")
@@ -613,12 +628,11 @@ def evaluate_structural(run_dir, which: str = "adapter-best", per_suite: int = 6
                 "oracle_reference": evaluate_pair(policy, cases, twins, cfg, False, "oracle", kept, f"{name}/oracle_reference"),
             })
         result["suites"][name] = suite
-    result["per_suite"], result["team4"], result["adapter_only"] = per_suite, team4, adapter_only
-    which = f"{which}-only" if adapter_only else which
-    (run / f"eval-structural-{which}.json").write_text(json.dumps(result, indent=2))
-    with (run / f"episodes-structural-{which}.jsonl").open("w") as handle:
-        for row in kept:
-            handle.write(json.dumps(row) + "\n")
+        with out_rows.open("a") as handle:
+            for row in kept:
+                handle.write(json.dumps(row) + "\n")
+        result["complete"] = len(result["suites"]) == len(suites)
+        out_json.write_text(json.dumps(result, indent=2))
     return result
 
 

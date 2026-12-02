@@ -289,6 +289,38 @@ def test_two_runs_are_compared_on_the_cases_both_were_scored_on(tmp_path):
     assert "team_trained_adapter minus team_base_model" in report.compare(runs[1])["comparisons"]
 
 
+def test_structural_evaluation_saves_each_suite_and_resumes(tmp_path, monkeypatch):
+    cfg = rl.Config(out=str(tmp_path / "s"), train_cases=3, val_cases=2, test_cases=2, steps=1,
+                    cases_per_step=1, group_size=2, eval_every=1, save_every=1, max_new_tokens=4,
+                    lead_max_new_tokens=3, lr=1e-2)
+    rl.train(cfg, policy=tiny_policy())
+    out = Path(cfg.out)
+    factory = lambda path: tiny_policy(adapter_path=path)
+    real, calls = rl.evaluate_pair, []
+
+    def stops_in_the_third_suite(policy, cases, twins, cfg_, adapter, kind="team", keep=None, label="", guidance=""):
+        calls.append(label)
+        if label.startswith("triple/"):
+            raise KeyboardInterrupt  # the process is cut off part way
+        return real(policy, cases, twins, cfg_, adapter, kind, keep, label, guidance)
+
+    monkeypatch.setattr(rl, "evaluate_pair", stops_in_the_third_suite)
+    with pytest.raises(KeyboardInterrupt):
+        rl.evaluate_structural(out, per_suite=2, team4=1, policy_factory=factory, adapter_only=True)
+    partial = json.loads((out / "eval-structural-adapter-best-only.json").read_text())
+    assert list(partial["suites"]) == ["familiar", "familiar-new-types"] and partial["complete"] is False
+    rows_before = (out / "episodes-structural-adapter-best-only.jsonl").read_text().splitlines()
+    assert len(rows_before) == 8  # two suites, two cases, two allocations
+
+    monkeypatch.setattr(rl, "evaluate_pair", real)
+    calls.clear()
+    result = rl.evaluate_structural(out, per_suite=2, team4=1, policy_factory=factory, adapter_only=True)
+    assert result["complete"] is True and len(result["suites"]) == 7
+    assert result["suites"]["familiar"] == partial["suites"]["familiar"]  # kept, not recomputed
+    rows = [json.loads(line) for line in (out / "episodes-structural-adapter-best-only.jsonl").read_text().splitlines()]
+    assert len(rows) == 6 * 4 + 2 and len({(r["condition"], r["variant"], r["case_id"]) for r in rows}) == len(rows)
+
+
 def test_time_limit_stops_the_run(tmp_path):
     cfg = rl.Config(out=str(tmp_path / "t"), train_cases=3, val_cases=2, test_cases=2, steps=50,
                     cases_per_step=1, group_size=2, eval_every=100, save_every=100, max_new_tokens=3,

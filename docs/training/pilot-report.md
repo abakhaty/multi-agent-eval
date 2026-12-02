@@ -1,5 +1,8 @@
 # Pilot report: team-reward training, one seed (2026-12-01)
 
+> **Update 2026-12-02:** the counterfactual-credit run and the team adapter's held-out
+> structures are in [`comparison-report.md`](comparison-report.md).
+
 Written by Claude from the operator session's record (`runs/train/host/sitting-2.md`)
 and the files in `runs/train/pilot-team-s0`. Not yet reviewed by the user. This is a
 pilot: one method, one seed, four hours. It does not answer the research question,

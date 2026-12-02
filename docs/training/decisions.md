@@ -46,6 +46,8 @@ entries below have not been reviewed and are open to change.
 | 39 | 2026-12-01 | Next step is one counterfactual-credit run at equal time plus held-out structures for both adapters (option B), not the three-seed campaign | Claude (options and recommendation), User (chose B) | prepared; not yet run | yes |
 | 40 | 2026-12-01 | Equal compute is equal wall-clock time on the same instance size; primary comparison and its reading fixed in Amendment 2 before the run | Claude | Claude | no |
 | 41 | 2026-12-01 | Held-out structures use 40 cases per suite, not 60, so both adapters fit in one sitting | Claude | Claude | no |
+| 42 | 2026-12-02 | Sitting 3 ran: counterfactual-credit run at equal time, held-out structures for the team adapter. Counterfactual minus team -2.3 points (-7.0 to +2.3). Report: `comparison-report.md` | User (approval), operator session (ran it), Claude (report) | done; counterfactual structures and final checkpoints not obtained | results not yet reviewed |
+| 43 | 2026-12-02 | Structural evaluation saves after every suite and resumes | Claude (after sitting 3 lost a 37-minute pass) | Claude | no |
 
 ## Reasons and caveats
 
