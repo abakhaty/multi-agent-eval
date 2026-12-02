@@ -48,6 +48,7 @@ entries below have not been reviewed and are open to change.
 | 41 | 2026-12-01 | Held-out structures use 40 cases per suite, not 60, so both adapters fit in one sitting | Claude | Claude | no |
 | 42 | 2026-12-02 | Sitting 3 ran: counterfactual-credit run at equal time, held-out structures for the team adapter. Counterfactual minus team -2.3 points (-7.0 to +2.3). Report: `comparison-report.md` | User (approval), operator session (ran it), Claude (report) | done; counterfactual structures and final checkpoints not obtained | results not yet reviewed |
 | 43 | 2026-12-02 | Structural evaluation saves after every suite and resumes | Claude (after sitting 3 lost a 37-minute pass) | Claude | no |
+| 44 | 2026-12-02 | A short evaluation-only sitting to finish the counterfactual adapter's held-out structures and both final checkpoints, before any write-up | Claude (options; recommended stopping, or this then stopping), User (chose this) | prepared; not yet run | yes |
 
 ## Reasons and caveats
 

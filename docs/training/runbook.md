@@ -116,6 +116,33 @@ exist nowhere else and are evaluated again here.
    size and sha256. Report every number the Stage 6 list asks for, for the
    counterfactual run, plus `branches` and `trained_decisions` per step.
 
+## Sitting 4: finish the evaluations sitting 3 could not (added 2026-12-02)
+
+The owner chose this on 2026-12-02 in the design session. It needs the owner's go-ahead
+typed in the operating session. Marker file: `runs/train/host/sitting-4.md`. **Hard
+stop 2.5 hours after launch.** Evaluation only: nothing is trained, so any allowed
+instance size will do; use `python train/remote/ec2.py start` (cheapest first). Stop
+the instance at the end in every outcome.
+
+**Do not delete or overwrite anything under `/home/ec2-user/hop/runs`.** The four pilot
+adapters exist nowhere else.
+
+1. Marker first, then Stage 0. `train/remote/setup.sh` (expect `SETUP-OK`), fresh
+   archive of the branch head including `train/cases`, reinstall, Stage 1 step 3 tests.
+2. **D1, held-out structures for the counterfactual adapter (about 45 minutes).**
+   `--evaluate-structural /home/ec2-user/hop/runs/pilot-cf-s0 --per-suite 40 --team4 20
+   --adapter-only`. It now writes `eval-structural-adapter-best-only.json` and the
+   episodes file after every suite; if the process is cut off, run the same command
+   again and it continues.
+3. **D2, final checkpoints (about 15 to 20 minutes each; not measured).** `--evaluate
+   <run> --adapter adapter-last --adapter-only` for `pilot-cf-s0`, then `pilot-team-s0`.
+   Start each only if at least 30 minutes remain.
+4. **D3, prompted baseline for the counterfactual adapter, only if at least 50 minutes
+   remain.** `--evaluate-prompted /home/ec2-user/hop/runs/pilot-cf-s0` (39 minutes in
+   sitting 2).
+5. Stage 6: copy the new `eval-*` and `episodes-*` files of both runs, record adapter
+   sha256 values again (they should be unchanged), stop the instance, report.
+
 ## Stage 0. Confirm the host (read-only, 2 minutes)
 
 Instance is Online in Systems Manager. Report instance type, `df -h /`, `lsblk`,
