@@ -48,3 +48,16 @@ SITTING STARTED 2026-12-02T03:50:10Z on g6e.4xlarge
 - Stage 0, 03:50: g6e.4xlarge, 1x L40S 46068 MiB (driver 620.70.06), 16 vCPU, 124 GiB RAM, root 150G (131G free). `runs/pilot-team-s0` present; adapter sha256 values match sitting 2's record (best 78adf27d..., last a25b2546...).
 - Setup, 03:51 to 03:52: setup.sh once, SETUP-OK, no reboot. Code replaced by `git archive` of commit 151fcea (`src tests train pyproject.toml`, includes train/cases), sha256 0f7a8c589eb0a9a79ef6d1daadb9d11eb3d6ce610d9532d6597e349cc9e224a2, verified on host; reinstalled. Gate tests: 25 passed. test_train_rl.py (not a gate): 13 passed. No smoke run.
 - C1 counterfactual preflight started 03:52:42 in tmux `c1` (run from `repo/`, outer timeout 1500 s).
+- C1 counterfactual preflight, 03:52:42 to 04:06:04 (13.4 min): exit 0, stopped_by steps, 2 steps, total_seconds 799.9 (setup 176.2, rollout 496.2, optimizer 6.0, evaluation 120.1). No traceback, no OOM warning.
+
+  | Gate | Requirement | Value | Outcome |
+  |---|---|---|---|
+  | Exit | 0 | 0 | PASSED |
+  | P1 notes (as amended) | prepared_file named, note_source model:claude-haiku-5-5, match >= 0.95, no malformed | prepared files for train/val/test; ["model:claude-haiku-5-5"]; match 1.0; malformed 0 | PASSED |
+  | Branches | above 0 in the two steps | 64 and 64 | PASSED |
+  | Training signal | a step with trained_decisions > 0 and grad_norm > 0 | step 1: 12, 0.507; step 2: 16, 0.480 | PASSED |
+  | adapter_changed | true | true (cc71488640172e2e to 1d37f1e5f1ea6d64) | PASSED |
+
+  Per step (8 cases): rollout 262.3 s and 233.9 s, optimizer 2.7 s and 3.3 s (about 250 s per step); trained decisions 12 and 16; branch_reward 0.281 and 0.125; episode reward 0.25 and 0.25; valid rate 0.830 and 0.915; gpu_mem_gb 17.98 and 18.33; about 26,000 generated and 640,000 prompt tokens per step. lead_unparsed_rate 0.0 in baselines and evaluation.
+  Outputs copied to `runs/train/preflight-cf/` (sha256 verified).
+- C2 counterfactual pilot started 04:06:36 in tmux `pilot` (`timeout 15300`, config limit 14400 s), log `logs/pilot-cf.log`, run dir `runs/pilot-cf-s0`. No setting changed.
