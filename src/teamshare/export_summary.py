@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO_URL = "https://github.com/abakhaty/hunch-or-proof-multi-agent-framework"
+RESEARCH_REPO_URL = "https://github.com/abakhaty/multi-agent-eval"
 
 
 def build(data: dict) -> dict:
@@ -16,7 +17,7 @@ def build(data: dict) -> dict:
     told = "annotations=False,instruction=explicit"
     keep = lambda b: {k: b[k] for k in ("mean", "low", "high")}
     out = {
-        "repo": REPO_URL,
+        "repo": REPO_URL, "researchRepo": RESEARCH_REPO_URL,
         "study1": {
             "cases": data["meta"]["tasks"], "calls": data["meta"]["calls"],
             "rows": [

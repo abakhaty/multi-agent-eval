@@ -93,8 +93,11 @@ answers, it reproduced the truth-based results
 | `validation/` | The audit replayed on recorded study data |
 | `research/` | Source code, tests, configurations and result files for both studies |
 
-Raw model-call logs (about 180 MB) are not included, to keep the repository small. The
-result files, episode records and case files are. Trained adapters are not included.
+Raw model-call logs (about 180 MB) are not included, to keep this repository small.
+They are in the research repository,
+[abakhaty/multi-agent-eval](https://github.com/abakhaty/multi-agent-eval), under `runs/`,
+along with the full commit history and the record of each training run. The result
+files, episode records and case files are here. Trained adapters are in neither.
 
 ## Next research steps
 

@@ -286,6 +286,7 @@ cp -r hunch-or-proof-multi-agent-framework/skill/hunch-or-proof ~/.claude/skills
   </div>
   <div class="links">
     <a id="repoLink" href="REPO_URL"><b>GitHub repository</b><span>The full write-ups, the skill, the tutorial, the audit script and the research code.</span></a>
+    <a id="researchLink" href="RESEARCH_URL"><b>Research repository</b><span>Every model call that was logged, the record of each training run, and the full commit history.</span></a>
     <a href="appendix.html"><b>Appendix: every result in detail</b><span>Interactive charts, tables with intervals, recorded episodes you can replay, and how each run was done.</span></a>
   </div>
 </section>
@@ -350,7 +351,7 @@ if (S.audit) {
     "Here we can check, because this data has answers. Without them, the audit said what the senders chose preserved the full-information decision " + pct(L.fidelity_sent) + " of the time against " + pct(L.fidelity_same_size_random) + " for a random pick. With them, what the senders chose was correct " + pct(T.accuracy_of_what_was_sent) + " of the time. Each item's pull correlated " + A.agreement.correlation_of_item_pull_with_true_worth.toFixed(2) + " with its true effect on accuracy.");
 }
 document.querySelectorAll("pre").forEach((p) => { p.textContent = p.textContent.replaceAll("REPO_URL", S.repo); });
-$("repoLink").href = S.repo;
+$("repoLink").href = S.repo; $("researchLink").href = S.researchRepo;
 document.querySelectorAll("button[data-copy]").forEach((btn) => btn.addEventListener("click", () => {
   const pre = $(btn.dataset.copy), done = () => { btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy"; }, 1400); };
   const select = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected"; };
