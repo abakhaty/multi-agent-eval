@@ -344,6 +344,13 @@ def main() -> None:
         data = build_data()
         text = json.dumps(data, separators=(",", ":"))
         (SITE / "data.json").write_text(text)
+    # The training section is rebuilt on every run: it reads only small episode files.
+    from . import export_training
+
+    if (export_training.TEAM / "report.json").exists() and (export_training.CF / "report.json").exists():
+        data["training"] = export_training.build()
+        text = json.dumps(data, separators=(",", ":"))
+        (SITE / "data.json").write_text(text)
     template = SITE / "template.html"
     if template.exists():
         head, body = template.read_text().split("<!--BODY-->")

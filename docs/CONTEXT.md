@@ -38,6 +38,7 @@ the evidence.
 | GPU sitting 4 (2026-12-02): counterfactual held-out structures, both final checkpoints | **Done.** No detectable difference between the methods anywhere; both beat the untrained model by about 8 points (test) and 11 to 12 (new structures) |
 | More seeds, four investigators in training, single-agent baseline, transfer test | **Not run** |
 | The four adapters | On the instance's disk only; not yet copied anywhere durable |
+| Training write-up and demo section | Done: `docs/writeup-training.md`; demo section built by `src/teamshare/export_training.py` |
 | Held-out logical structures and their evaluation (runbook Stage 5b) | Built, tested on CPU |
 | Review follow-up of 2026-11-30 (errata, offline baselines, diagnostic prepared) | See `docs/followup-2026-11-30.md` |
 

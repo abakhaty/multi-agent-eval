@@ -1,6 +1,7 @@
 # Hunch or Proof: what agents choose to share when each holds part of the evidence
 
 *Claude Haiku 5.5, November 2026. Interactive demo: `site/index.html`. Full record: [protocol](protocol.md).
+A training extension on an open model is written up separately: [writeup-training.md](writeup-training.md).
 Corrected 2026-11-30 after review; the changes are listed at the end and in the protocol's errata.*
 
 ## In one paragraph

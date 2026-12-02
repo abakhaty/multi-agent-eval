@@ -199,13 +199,32 @@ td.num, th.num { text-align: right; padding-right: 16px; white-space: nowrap; }
 .steps p { color: var(--ink-2); font-size: 0.92rem; max-width: 62ch; } .steps b { color: var(--ink); font-weight: 600; }
 .pill { font: 500 0.66rem/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 6px; border-radius: 3px; border: 1px solid var(--line-strong); color: var(--ink-2); white-space: nowrap; }
 .pill.yes { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.turns { list-style: none; margin: 0; padding: 0; display: grid; }
+.turns li { display: grid; grid-template-columns: 30px 34px minmax(0, 1fr); gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--ink-2); align-items: baseline; }
+.turns li:first-child { border-top: 0; }
+.turns .n { font: 500 0.7rem/1.6 var(--mono); color: var(--ink-3); }
+.turns .who { font: 600 0.74rem/1.6 var(--mono); color: var(--ink); }
+.turns li.send { color: var(--ink); } .turns li.invalid { color: var(--bad); }
+.turns li.inspect, .turns li.pass { color: var(--ink-3); }
+.verdict { display: inline-flex; align-items: center; gap: 8px; font: 600 0.9rem/1.3 var(--sans); padding: 8px 12px; border-radius: 6px; justify-self: start; }
+.verdict.ok { background: var(--good-wash); color: var(--good); } .verdict.no { background: var(--bad-wash); color: var(--bad); }
+.leadtext { font: 400 0.8rem/1.5 var(--mono); white-space: pre-wrap; color: var(--ink-2); background: var(--sunken); border-radius: 6px; padding: 12px; margin: 8px 0 0; overflow-x: auto; }
+.sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 10px; }
+.sources h4 { font: 600 0.82rem/1.3 var(--sans); margin: 0 0 6px; }
+.src { border-top: 1px solid var(--line); padding: 8px 0; font-size: 0.86rem; color: var(--ink-2); display: grid; gap: 3px; }
+.src b { font: 500 0.7rem/1.4 var(--mono); color: var(--ink-3); letter-spacing: 0.04em; }
+.src .plan { font-size: 0.78rem; color: var(--ink-3); border-top: 1px dashed var(--line-strong); padding-top: 4px; margin-top: 2px; }
+.causes { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.88rem; color: var(--ink-2); }
+.causes li.true { color: var(--ink); font-weight: 600; }
+.causes b { font: 500 0.74rem/1.4 var(--mono); color: var(--ink-3); margin-right: 6px; }
+#trEpisode { display: grid; gap: 12px; min-width: 0; }
 footer { padding-block: 32px 56px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.86rem; display: grid; gap: 8px; }
 @media (prefers-reduced-motion: no-preference) { .votes i, .track .bar, .track .dot { transition: all 0.18s ease; } }
 </style>
 <!--BODY-->
 <div class="wrap">
 <header class="top">
-  <p class="eyebrow">A measurement study of agent teams · Claude Haiku 5.5 · November 2026</p>
+  <p class="eyebrow">A measurement study of agent teams · Claude Haiku 5.5 · November 2026 · with a training study on an open 4B model, December 2026</p>
   <h1>Hunch or Proof</h1>
   <p class="lede">Two AI analysts each hold half the evidence and may pass only two findings to a lead who decides. <strong>The lead used what it received almost perfectly. The analysts chose badly:</strong> two times in three they forwarded a hunch they had themselves marked as proving nothing.</p>
   <div class="facts" id="facts"></div>
@@ -315,6 +334,39 @@ footer { padding-block: 32px 56px; border-top: 1px solid var(--line); color: var
   </div>
 </section>
 
+<section id="training">
+  <div class="sec-head">
+    <span class="badge"><i></i>Recorded runs</span>
+    <h2>Can training teach a team to share better?</h2>
+    <p class="prose">A second study, on a small open model that can be trained. Two investigators each hold four private sources, take turns reading and posting to a shared board, and a lead decides from the board alone. Each may post only two findings. All three roles are <span id="trModel"></span>; the note attached to each source was written once, beforehand, by Claude Haiku 5.5. The investigators were then trained for four hours on one GPU, twice, with two ways of assigning credit: <strong>a shared team reward</strong>, where every decision in an episode gets the episode's outcome, and <strong>counterfactual credit</strong>, where a decision is judged by replaying the episode from that point with other actions.</p>
+  </div>
+  <div class="row"><span class="control-label">Scored on</span>
+    <div class="seg" id="trSet" role="group" aria-label="Cases scored on">
+      <button type="button" data-set="test" aria-pressed="true">Held-out cases like those in training</button>
+      <button type="button" data-set="structures" aria-pressed="false">Logical structures never seen in training</button>
+    </div>
+  </div>
+  <div class="figure">
+    <div class="rows" id="trRows"></div>
+    <p class="axis-note" id="trNote"></p>
+    <details class="table"><summary>View as table</summary><div class="scroll" id="trTable"></div></details>
+  </div>
+  <div class="callouts" id="trCallouts"></div>
+  <p class="readout"><b>How to read this.</b> Both ways of training taught the investigators something: each trained team beats the untrained one, on cases like those it trained on and on logical structures it never saw. The two methods cannot be told apart, in accuracy or in how they cope when the same evidence is dealt differently. Neither clearly beats simply telling the untrained model how to choose, and both trail a simple rule on the new structures. This is one training run per method, so differences between runs of the same method are unmeasured.</p>
+  <div class="figure">
+    <div class="fig-title"><h3>What the same four hours bought</h3><p>Both runs had the same model, cases, settings and time limit on the same hardware. Counterfactual credit spends its time replaying episodes and trains on far fewer decisions.</p></div>
+    <div class="scroll" id="trCompute"></div>
+    <details class="table"><summary>Every paired difference, with intervals</summary><div class="scroll" id="trDiffs"></div></details>
+    <details class="table"><summary>Each structure separately</summary><div class="scroll" id="trSuites"></div></details>
+  </div>
+  <div class="figure">
+    <div class="fig-title"><h3>Replay a recorded episode</h3><p>Six held-out cases, picked to show different outcomes; they are not a sample. Every action, post and lead reply below is the model's recorded output.</p></div>
+    <div class="row"><span class="control-label">Case</span><div class="seg" id="trCase" role="group" aria-label="Case"></div></div>
+    <div class="row"><span class="control-label">Investigators</span><div class="seg" id="trPolicy" role="group" aria-label="Who plays the investigators"></div></div>
+    <div id="trEpisode"></div>
+  </div>
+</section>
+
 <section id="method">
   <div class="sec-head">
     <span class="badge illus"><i></i>Explanation</span>
@@ -334,6 +386,7 @@ footer { padding-block: 32px 56px; border-top: 1px solid var(--line); color: var
     <div class="col">
       <h3>What it does not show</h3>
       <ul class="list">
+        <li><b>The training study is a pilot.</b> One run per method, four GPU-hours each, a 4B model whose lead tops out near 67% even with an ideal board. Its answer on counterfactual credit is "no detectable advantage at this scale", which is not the same as "no advantage".</li>
         <li><b>One model, one round, two analysts, five logical templates, synthetic cases.</b> Nothing here speaks to larger or interactive teams, to other models, or to case structures outside those five.</li>
         <li><b>The size of the gap depends on design choices.</b> Every hunch in the main study pointed at a false cause. The benchmark read each finding's true role from the plan the case was built from, while the model's analysts had finding text only. And in an earlier pilot with bland distractors, analysts ignored them and matched the benchmark, something noticed only after the main study.</li>
         <li><b>One design check failed.</b> In the follow-up, analysts forwarded true hunches more often than false ones (<span id="f4"></span>), so the two versions were distinguishable. That limits how the reliability curve and the break-even point can be read; the data do not show which way the estimate is off.</li>
@@ -676,6 +729,63 @@ function renderAudit() {
   $("auditTable").replaceChildren(table(["Policy", "Accuracy", "95% interval"], A.rows.map((c) => [c.label, pct(c.mean, 1), ci(c, 1)]), [1, 2]));
 }
 
+/* ---------- training study ---------- */
+const tr = { set: "test", case: 0, policy: "team" };
+function renderTraining() {
+  const T = DATA.training; if (!T) { $("training").hidden = true; return; }
+  $("trModel").textContent = T.meta.model.split("/").pop();
+  const D = T.datasets[tr.set], box = $("trRows"); box.replaceChildren();
+  box.append(h("div", { class: "hdr" }, h("span", { text: "Who plays the investigators" }), h("span", { text: "Evidence dealt as in training" }), h("span", { text: "Same evidence, dealt differently" })));
+  const cell = (r, v, name) => {
+    const b = r[v], t = track(name, [h("div", { class: "ci", style: "left:" + b.low * 100 + "%;width:" + (b.high - b.low) * 100 + "%" }),
+      h("div", { class: "dot" + (r.id === "team" || r.id === "cf" ? " model" : ""), style: "left:" + b.mean * 100 + "%" })], pct(b.mean, 1));
+    hover(t, (tp) => { tp.append(h("b", { text: pct(b.mean, 1) }), h("div", { text: r.label }), h("div", { text: name + " · 95% interval " + ci(b, 1) + " · " + b.n + " cases" })); });
+    return t;
+  };
+  for (const r of D.rows) box.append(h("div", { class: "r" + (r.id === "team" || r.id === "cf" ? " hl" : "") }, h("span", { class: "lab", text: r.label }), cell(r, "familiar", "As in training"), cell(r, "redistributed", "Dealt differently")));
+  $("trNote").textContent = D.note + " Dots are the share of cases where the lead named the true cause; lines are 95% intervals. Scale 0 to 100%. Chance is 16.7%.";
+  $("trTable").replaceChildren(table(["Investigators", "As in training", "95% interval", "Dealt differently", "95% interval"],
+    D.rows.map((r) => [r.label, pct(r.familiar.mean, 1), ci(r.familiar, 1), pct(r.redistributed.mean, 1), ci(r.redistributed, 1)]), [1, 2, 3, 4]));
+  const d = T.differences, span = (x) => pts(x.low) + " to " + pts(x.high);
+  const decisions = T.compute.find((r) => r[0] === "Decisions trained on");
+  const items = [
+    [pts(d[3].mean) + " and " + pts(d[4].mean), "points over the untrained team for the two trained teams on held-out cases (95% intervals " + span(d[3]) + " and " + span(d[4]) + ")."],
+    [pts(d[0].mean) + " points", "counterfactual credit against team reward (95% interval " + span(d[0]) + "). No detectable difference. The comparison fixed before the run gives " + pts(d[1].mean) + " (" + span(d[1]) + ")."],
+    [decisions[2].toLocaleString("en-US") + " vs " + decisions[1].toLocaleString("en-US"), "decisions trained on in the same four hours: counterfactual credit against team reward."],
+  ];
+  $("trCallouts").replaceChildren(...items.map(([b, t]) => h("div", {}, h("b", { text: b, class: "num" }), h("span", { text: t }))));
+  $("trCompute").replaceChildren(table(["In four hours", "Team reward", "Counterfactual credit"], T.compute.map((r) => [r[0], r[1].toLocaleString("en-US"), r[2].toLocaleString("en-US")]), [1, 2]));
+  $("trDiffs").replaceChildren(table(["Paired difference in accuracy", "Points", "95% interval", "Cases"], T.differences.map((x) => [x.label, pts(x.mean), span(x), String(x.n)]), [1, 2, 3]));
+  const two = (b) => pct(b.familiar.mean) + " / " + pct(b.redistributed.mean);
+  $("trSuites").replaceChildren(table(["Structure (as in training / dealt differently)", "Cases", "Untrained", "Simple rule", "Team reward", "Counterfactual", "Reference"],
+    T.suites.map((u) => [u.label, String(u.cases), two(u.base), two(u.rule), two(u.team), two(u.cf), two(u.oracle)]), [1, 2, 3, 4, 5, 6]));
+  renderEpisode();
+}
+function renderEpisode() {
+  const V = DATA.training.viewer, c = V.cases[tr.case], run = c.runs[tr.policy];
+  const seg = (host, list, current, pick) => host.replaceChildren(...list.map(([id, label]) => {
+    const b = h("button", { type: "button", "aria-pressed": String(id === current), text: label }); b.onclick = () => pick(id); return b; }));
+  seg($("trCase"), V.cases.map((x, i) => [i, x.title]), tr.case, (i) => { tr.case = i; renderEpisode(); });
+  seg($("trPolicy"), V.policies.map((x) => [x.id, x.label]), tr.policy, (i) => { tr.policy = i; renderEpisode(); });
+  const causes = h("ul", { class: "causes" }, ...c.causes.map((x) => h("li", { class: x.id === c.truth ? "true" : "" }, h("b", { text: x.id }), x.text + (x.id === c.truth ? "  (the true cause; no model is told)" : ""))));
+  const sources = h("div", { class: "sources" }, ...c.investigators.map((held, i) => h("div", {}, h("h4", { text: "Investigator I" + (i + 1) + " holds" }),
+    ...held.map((x) => h("div", { class: "src" }, h("b", { text: x.source }), h("span", { text: x.text }),
+      h("span", { text: "Reader note: " + x.note + " (rules out: " + (x.noteRulesOut.join(", ") || "nothing") + ")" }),
+      h("span", { class: "plan", text: "Case plan, never shown to a model: " + x.plan }))))));
+  const turns = h("ol", { class: "turns" }, ...run.steps.map((st, i) => h("li", { class: st.kind }, h("span", { class: "n", text: String(i + 1).padStart(2, "0") }), h("span", { class: "who", text: st.who }), h("span", { text: st.text }))));
+  const posts = run.board.length ? h("ul", { class: "list" }, ...run.board.map((b) => h("li", {}, h("b", { text: b.who + " from " + b.source + ": " }), b.finding + " (says it rules out: " + (b.rulesOut.join(", ") || "nothing") + ")"))) : h("p", { class: "axis-note", text: "Nothing was posted." });
+  const verdict = h("div", { class: "verdict " + (run.correct ? "ok" : "no"), text: (run.answer ? "Lead answered " + run.answer : "Lead gave no answer") + (run.correct ? ": correct" : ": wrong, the true cause is " + c.truth) });
+  $("trEpisode").replaceChildren(
+    h("p", { class: "readout" }, h("b", { text: c.situation + " " }), c.open ? "In this case the evidence cannot rule out every false cause, so even a perfect team has to guess between the causes left." : "In this case the evidence, shared well, rules out every false cause."),
+    causes,
+    h("details", { class: "table" }, h("summary", { text: "What each investigator holds" }), sources),
+    h("h3", { text: "What happened, turn by turn" }), turns,
+    h("h3", { text: "What the lead saw" }), posts, verdict,
+    h("details", { class: "table" }, h("summary", { text: "The lead's full reply" }), h("pre", { class: "leadtext", text: run.lead })));
+}
+$("trSet").querySelectorAll("button").forEach((b) => b.onclick = () => { tr.set = b.dataset.set;
+  $("trSet").querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", String(o === b))); renderTraining(); });
+
 /* ---------- method ---------- */
 (function method() {
   const f = DATA.followup, g = DATA.gap, k = Object.fromEntries(DATA.kinds.map((r) => [r.kind, r]));
@@ -708,7 +818,7 @@ function renderAudit() {
   $("foot").textContent = DATA.meta.tasks + " cases in the main study and " + DATA.meta.followupTasks + " in the follow-up; " + DATA.meta.calls.toLocaleString("en-US") + " logged model calls in those two runs. Study model: Claude Haiku 5.5.";
 })();
 
-function renderAll() { renderKinds(); renderCost(); renderHunch(); renderCredit(); renderAudit(); }
+function renderAll() { renderKinds(); renderCost(); renderHunch(); renderCredit(); renderAudit(); renderTraining(); }
 renderAll();
 $("pModel").onclick();  /* open on what the model's analysts sent, not on an empty desk */
 let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { renderHunch(); renderCredit(); }, 120); }).observe($("hunchChart"));

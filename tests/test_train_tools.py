@@ -180,3 +180,24 @@ def test_single_solver_sees_the_same_reader_notes_as_investigators():
     for item in case.items():
         assert item.text in user and f"Reader note: {item.note}" in user
     assert "kind" not in user and "eliminator" not in user and "hunch" not in user
+
+
+def test_demo_training_section_is_built_from_the_recorded_runs():
+    from teamshare import export_training
+
+    if not (export_training.CF / "episodes-test-adapter-last-only.jsonl").exists():
+        import pytest
+        pytest.skip("recorded runs not present")
+    data = export_training.build()
+    rows = {r["id"]: r for r in data["datasets"]["test"]["rows"]}
+    assert set(rows) == {"none", "base", "guided", "rule", "team", "cf", "oracle"}
+    assert rows["base"]["familiar"]["n"] == 150 and data["datasets"]["structures"]["cases"] == 160
+    assert rows["none"]["familiar"]["mean"] < rows["base"]["familiar"]["mean"] < rows["oracle"]["familiar"]["mean"]
+    assert dict((r[0], r[1:]) for r in data["compute"])["Decisions trained on"] == [10360, 632]
+    cases = data["viewer"]["cases"]
+    assert len(cases) == 6 and len({c["id"] for c in cases}) == 6
+    for case in cases:
+        assert set(case["runs"]) == {"base", "team", "cf", "rule", "oracle"}
+        assert sum(c["id"] == case["truth"] for c in case["causes"]) == 1
+        for run in case["runs"].values():
+            assert run["correct"] == (run["answer"] == case["truth"])
