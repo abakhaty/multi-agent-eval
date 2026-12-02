@@ -45,3 +45,6 @@ SITTING STARTED 2026-12-02T03:50:10Z on g6e.4xlarge
 - Hard stop: 2026-12-02 11:19 (7.5 hours after launch).
 
 ## Stage log
+- Stage 0, 03:50: g6e.4xlarge, 1x L40S 46068 MiB (driver 620.70.06), 16 vCPU, 124 GiB RAM, root 150G (131G free). `runs/pilot-team-s0` present; adapter sha256 values match sitting 2's record (best 78adf27d..., last a25b2546...).
+- Setup, 03:51 to 03:52: setup.sh once, SETUP-OK, no reboot. Code replaced by `git archive` of commit 151fcea (`src tests train pyproject.toml`, includes train/cases), sha256 0f7a8c589eb0a9a79ef6d1daadb9d11eb3d6ce610d9532d6597e349cc9e224a2, verified on host; reinstalled. Gate tests: 25 passed. test_train_rl.py (not a gate): 13 passed. No smoke run.
+- C1 counterfactual preflight started 03:52:42 in tmux `c1` (run from `repo/`, outer timeout 1500 s).
