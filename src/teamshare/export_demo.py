@@ -351,19 +351,28 @@ def main() -> None:
         data["training"] = export_training.build()
         text = json.dumps(data, separators=(",", ":"))
         (SITE / "data.json").write_text(text)
+    doc = lambda head, body: (
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+        + head + "</head>\n<body>\n" + body + "\n</body>\n</html>\n")
+    # The detailed page is the appendix. It is a complete document, served beside the
+    # overview both as an artifact file and from the repository.
     template = SITE / "template.html"
     if template.exists():
         head, body = template.read_text().split("<!--BODY-->")
         body = body.replace("/*DATA*/null", text.replace("</", "<\\/"))
+        (SITE / "appendix.html").write_text(doc(head, body))
+    # The overview page: artifact.html is published as the artifact, index.html is the
+    # same page as a complete document.
+    main_template = SITE / "main.template.html"
+    if main_template.exists():
+        from . import export_summary
+
+        summary = json.dumps(export_summary.build(data), separators=(",", ":")).replace("</", "<\\/")
+        head, body = main_template.read_text().split("<!--BODY-->")
+        body = body.replace("/*SUMMARY*/null", summary)
         (SITE / "artifact.html").write_text(head + body)
-        (SITE / "index.html").write_text(
-            '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            + head
-            + "</head>\n<body>\n"
-            + body
-            + "\n</body>\n</html>\n"
-        )
+        (SITE / "index.html").write_text(doc(head, body))
     print(f"data.json: {len(text) / 1024:.0f} KB, {len(data['cases'])} cases")
 
 

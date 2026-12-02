@@ -195,6 +195,7 @@ def build() -> dict:
             {"label": "Counterfactual minus untrained, test cases", **paired(test["cf"], test["base"], {"test"})},
             {"label": "Team reward minus untrained, new structures", **paired(structural["team"], structural["base"], new)},
             {"label": "Counterfactual minus untrained, new structures", **paired(structural["cf"], structural["base"], new)},
+            {"label": "Untrained model told how to choose minus untrained, test cases", **paired(test["guided"], test["base"], {"test"})},
             {"label": "Team reward minus untrained model told how to choose, test cases", **paired(test["team"], test["guided"], {"test"})},
             {"label": "Counterfactual minus untrained model told how to choose, test cases", **paired(test["cf"], test["guided"], {"test"})},
             {"label": "Team reward minus simple rule, new structures", **paired(structural["team"], structural["rule"], new)},

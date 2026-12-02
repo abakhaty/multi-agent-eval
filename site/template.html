@@ -1,4 +1,4 @@
-<title>Hunch or Proof</title>
+<title>Hunch or Proof Appendix</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="An interactive study of what language-model agents choose to share when each holds part of the evidence.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;1,400&display=swap">
@@ -224,6 +224,7 @@ footer { padding-block: 32px 56px; border-top: 1px solid var(--line); color: var
 <!--BODY-->
 <div class="wrap">
 <header class="top">
+  <p class="eyebrow"><a href="./">← Overview</a> · Appendix: every result in detail</p>
   <p class="eyebrow">A measurement study of agent teams · Claude Haiku 5.5 · November 2026 · with a training study on an open 4B model, December 2026</p>
   <h1>Hunch or Proof</h1>
   <p class="lede">Two AI analysts each hold half the evidence and may pass only two findings to a lead who decides. <strong>The lead used what it received almost perfectly. The analysts chose badly:</strong> two times in three they forwarded a hunch they had themselves marked as proving nothing.</p>
@@ -746,7 +747,9 @@ function renderTraining() {
   $("trNote").textContent = D.note + " Dots are the share of cases where the lead named the true cause; lines are 95% intervals. Scale 0 to 100%. Chance is 16.7%.";
   $("trTable").replaceChildren(table(["Investigators", "As in training", "95% interval", "Dealt differently", "95% interval"],
     D.rows.map((r) => [r.label, pct(r.familiar.mean, 1), ci(r.familiar, 1), pct(r.redistributed.mean, 1), ci(r.redistributed, 1)]), [1, 2, 3, 4]));
-  const d = T.differences, span = (x) => pts(x.low) + " to " + pts(x.high);
+  const span = (x) => pts(x.low) + " to " + pts(x.high), find = (label) => T.differences.find((x) => x.label === label);
+  const d = { 0: find("Counterfactual minus team reward, test cases, final checkpoints"), 1: find("Counterfactual minus team reward, test cases, checkpoints picked on validation (the comparison fixed in advance)"),
+    3: find("Team reward minus untrained, test cases"), 4: find("Counterfactual minus untrained, test cases") };
   const decisions = T.compute.find((r) => r[0] === "Decisions trained on");
   const items = [
     [pts(d[3].mean) + " and " + pts(d[4].mean), "points over the untrained team for the two trained teams on held-out cases (95% intervals " + span(d[3]) + " and " + span(d[4]) + ")."],
