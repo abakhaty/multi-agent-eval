@@ -23,7 +23,7 @@ COPY = {
     "LICENSE": "LICENSE",
     "framework/README.md": "README.md",
     "framework/TUTORIAL.md": "TUTORIAL.md",
-    "framework/AUTHORS.md": "AUTHORS.md",
+    "AUTHORS.md": "AUTHORS.md",
     "framework/skill": "skill",
     "framework/validation": "validation",
     "site/index.html": "docs/index.html",
@@ -73,10 +73,30 @@ REWRITE = [
      " by the harness's arithmetic."),
 ]
 LINKS = {  # per destination file: (old, new)
+    # framework/README.md is written to be correct where it sits in this repository;
+    # these put its links and its description of the layout into the public layout.
+    "README.md": [
+        ("(../site/index.html)", "(docs/index.html)"), ("(../site/appendix.html)", "(docs/appendix.html)"),
+        ("(../docs/writeup.md)", "(writeups/study-1-measuring.md)"),
+        ("(../docs/writeup-training.md)", "(writeups/study-2-training.md)"),
+        ("(../AUTHORS.md)", "(AUTHORS.md)"), ("(../LICENSE)", "(LICENSE)"),
+        ("| `../site/` |", "| `docs/` |"), ("| `../docs/` |", "| `writeups/` |"),
+        ("| `../src/`, `../runs/`, `../train/` | Research source, results and configurations |",
+         "| `research/` | Source code, tests, configurations and result files for both studies |"),
+        ("""This directory contains the reusable skill and its recorded-case validation. The
+parent research repository contains the source code, result files, episode records,
+case files and raw model-call logs under `../runs/`, along with the commit history
+and training records. Trained adapters are not included.""",
+         """Raw model-call logs (about 180 MB) are not included, to keep this repository small.
+They are in the research repository,
+[abakhaty/multi-agent-eval](https://github.com/abakhaty/multi-agent-eval), under `runs/`,
+along with the full commit history and the record of each training run. The result
+files, episode records and case files are here. Trained adapters are in neither."""),
+    ],
     "writeups/study-1-measuring.md": [("(protocol.md)", "(protocol.md)"), ("(writeup-training.md)", "(study-2-training.md)"),
-                                       ("(../framework/AUTHORS.md)", "(../AUTHORS.md)"),
+
                                        ("`site/index.html`", "[`docs/appendix.html`](../docs/appendix.html)")],
-    "writeups/study-2-training.md": [("(writeup.md)", "(study-1-measuring.md)"), ("(../framework/AUTHORS.md)", "(../AUTHORS.md)"),
+    "writeups/study-2-training.md": [("(writeup.md)", "(study-1-measuring.md)"),
                                       ("`site/index.html`", "[`docs/appendix.html`](../docs/appendix.html)")],
     "writeups/followup-2026-11-30.md": [("(training/runbook.md)", "(training/protocol.md)")],
     "writeups/training/comparison-report.md": [("(../writeup-training.md)", "(../study-2-training.md)")],
@@ -119,6 +139,8 @@ def main() -> None:
                     for pattern, replacement in REWRITE:
                         text = pattern.sub(replacement, text)
                     for old, new in LINKS.get(target.relative_to(out).as_posix(), []):
+                        if old != new and old not in text:
+                            sys.exit(f"{rel}: expected text not found for the public copy: {old[:70]!r}")
                         text = text.replace(old, new)
                 target.write_text(text)
             else:

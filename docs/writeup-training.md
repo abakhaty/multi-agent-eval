@@ -5,7 +5,7 @@
 teach a team to share better?". Full record: [protocol](training/protocol.md),
 [decision log](training/decisions.md), [comparison report](training/comparison-report.md).*
 
-[Project ownership and AI-assisted workflow](../framework/AUTHORS.md).
+[Project ownership and AI-assisted workflow](../AUTHORS.md).
 
 ## In one paragraph
 

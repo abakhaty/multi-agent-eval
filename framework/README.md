@@ -3,15 +3,15 @@
 **What AI agents pass on when they cannot pass on everything, and a way to check your
 own multi-agent system without knowing the right answers.**
 
-- **Interactive overview:** [`docs/index.html`](docs/index.html) (open it locally, or
+- **Interactive overview:** [`docs/index.html`](../site/index.html) (open it locally, or
   through GitHub Pages if it is enabled for this repository)
-- **Appendix with every result:** [`docs/appendix.html`](docs/appendix.html)
+- **Appendix with every result:** [`docs/appendix.html`](../site/appendix.html)
 - **Tutorial:** [`TUTORIAL.md`](TUTORIAL.md)
 - **Claude skill:** [`skill/hunch-or-proof`](skill/hunch-or-proof)
-- **Write-ups:** [measuring study](writeups/study-1-measuring.md),
-  [training study](writeups/study-2-training.md)
+- **Write-ups:** [measuring study](../docs/writeup.md),
+  [training study](../docs/writeup-training.md)
 
-- **Project ownership and workflow:** [AUTHORS.md](AUTHORS.md)
+- **Project ownership and workflow:** [AUTHORS.md](../AUTHORS.md)
 
 ## What we did and why
 
@@ -96,22 +96,21 @@ answers, it reproduced the truth-based results
 
 | Path | Contents |
 |---|---|
-| `docs/` | The interactive overview and appendix, as static pages |
+| `../site/` | The interactive overview and appendix, as static pages |
 | `skill/hunch-or-proof/` | The Claude skill: contract, prompt blocks, audit script, guides |
 | `TUTORIAL.md` | Applying the method to your own system |
-| `writeups/` | Both studies, their protocols, corrections and decision log |
+| `../docs/` | Both studies, their protocols, corrections and decision log |
 | `validation/` | The audit replayed on recorded study data |
-| `research/` | Source code, tests, configurations and result files for both studies |
+| `../src/`, `../runs/`, `../train/` | Research source, results and configurations |
 
-Raw model-call logs (about 180 MB) are not included, to keep this repository small.
-They are in the research repository,
-[abakhaty/multi-agent-eval](https://github.com/abakhaty/multi-agent-eval), under `runs/`,
-along with the full commit history and the record of each training run. The result
-files, episode records and case files are here. Trained adapters are in neither.
+This directory contains the reusable skill and its recorded-case validation. The
+parent research repository contains the source code, result files, episode records,
+case files and raw model-call logs under `../runs/`, along with the commit history
+and training records. Trained adapters are not included.
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](../LICENSE).
 
 ## Next research steps
 

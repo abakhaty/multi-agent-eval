@@ -4,7 +4,7 @@
 A training extension on an open model is written up separately: [writeup-training.md](writeup-training.md).
 Corrected 2026-11-30 after review; the changes are listed at the end and in the protocol's errata.*
 
-[Project ownership and AI-assisted workflow](../framework/AUTHORS.md).
+[Project ownership and AI-assisted workflow](../AUTHORS.md).
 
 ## In one paragraph
 
