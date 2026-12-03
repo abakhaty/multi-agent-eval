@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # source (file or directory) -> destination in the public repository
 COPY = {
+    "LICENSE": "LICENSE",
     "framework/README.md": "README.md",
     "framework/TUTORIAL.md": "TUTORIAL.md",
     "framework/skill": "skill",

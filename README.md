@@ -1,66 +1,60 @@
 # multi-agent-eval
 
-A measurement study of what language-model agents should share when each holds part of
-the evidence, and of which credit scores identify the messages that mattered.
+The research repository behind **Hunch or Proof**: two studies of what AI agents pass
+on when they cannot pass on everything, with every logged model call and the record of
+each training run.
 
-**Status (2026-11-27): study complete, write-up and demo built.** Main run: 243 cases,
-100,094 model calls. Follow-up: 89 cases, 22,273 calls. Total API spend 56.34 US
-dollars.
+If you want the method, the tutorial or the Claude skill, start at the companion
+repository: [hunch-or-proof-multi-agent-framework](https://github.com/abakhaty/hunch-or-proof-multi-agent-framework).
 
-- [Write-up](docs/writeup.md): the study in two pages.
-- [Demo](site/index.html): a single self-contained page that replays recorded runs.
-- [Protocol and pre-specified hypotheses](docs/protocol.md), committed before any data,
-  with dated amendments in section 15.
+## Read
+
+- [Measuring study](docs/writeup.md): 243 cases, 100,094 model calls with Claude Haiku
+  5.5, a follow-up on 89 cases, and a later diagnostic. Agents passed on a guess they
+  had marked as proving nothing 68% of the time; four sentences of instruction took
+  accuracy from 60% to 81%.
+- [Training study](docs/writeup-training.md): a 4B open model trained for four GPU-hours
+  with a shared team reward and with counterfactual credit. Both beat the untrained
+  model by about 8 points; the two cannot be told apart. One run per method.
+- [Protocol](docs/protocol.md) with amendments and errata, the
+  [training protocol](docs/training/protocol.md), the
+  [decision log](docs/training/decisions.md), and the
+  [comparison report](docs/training/comparison-report.md).
+- The demo: [`site/index.html`](site/index.html) (overview) and
+  [`site/appendix.html`](site/appendix.html) (every result), both static pages built
+  from the recorded runs.
 
 ## Layout
 
-| Path | What it does |
+| Path | Contents |
 |---|---|
-| `src/teamshare/structure.py` | Task structures, ideal value of any set of findings, oracle and rule-based sharing |
-| `src/teamshare/credit.py` | Exact contribution measures and budgeted estimators of them |
-| `src/teamshare/surface.py` | Writes task text with a generator model, then validates it |
-| `src/teamshare/agents.py` | Prompts and output schemas for every role |
-| `src/teamshare/runner.py` | Runs every condition for one task |
-| `src/teamshare/llm.py` | API wrapper: call log, cost accounting, hard spending stop, resume |
-| `src/teamshare/gates.py`, `pilot.py` | Pilot run and its pass/fail gates |
-| `src/teamshare/main.py` | Main run: fresh tasks, every condition, then the report |
-| `src/teamshare/analysis.py` | Estimands, intervals and tests from the protocol |
-| `src/teamshare/followup.py` | Follow-up study: reliability of suggestive evidence (Amendment 4) |
-| `src/teamshare/export_demo.py` | Builds the demo page and its data from the run logs |
-| `site/` | The demo: `template.html` (source), `data.json`, `index.html` (built page) |
+| `src/teamshare/` | Measuring study: task structures, credit estimators, harness, analysis, demo export |
+| `src/teamshare/train/` | Training study: environment, policy-gradient loop, evaluation, reports |
+| `framework/` | The practitioner method: handoff contract, audit script, skill, tutorial, validation |
+| `runs/` | Every logged model call, report and episode record |
+| `train/` | Training configurations, prepared cases, host setup and remote helpers |
+| `docs/` | Write-ups, protocols, decision log and reports |
+| `site/` | Demo templates and built pages |
+| `tools/publish_public.py` | Assembles the companion repository from this one |
 
-## Run
+## Reproduce
 
 ```bash
 pip install -e ".[dev]"
-pytest                                           # no model calls
-python -m teamshare.pilot --tasks 20 --dry-run   # plan only, no model calls
-export TEAMSHARE_API_KEY=...                     # or ANTHROPIC_API_KEY; needed below
-python -m teamshare.pilot --tasks 20 --out runs/pilot --budget 5
-python -m teamshare.main --standard 200 --audit 50 --out runs/main --budget 50
-python -m teamshare.analysis runs/main            # report as JSON
+pytest                                                    # no model calls, no GPU
+python -m teamshare.analysis runs/main                    # measuring study report, from the logs
+python -m teamshare.followup --out runs/followup --report-only
+python -m teamshare.train.report runs/train/pilot-team-s0
+python -m teamshare.train.report runs/train/pilot-cf-s0 runs/train/pilot-team-s0 adapter-last
+python framework/validation/replay_first_study.py         # the audit replayed on recorded answers
+python -m teamshare.export_demo --page-only               # rebuild the demo pages
 ```
 
-The pilot stops when spending reaches `--budget` US dollars and can be resumed: calls
-already in `runs/pilot/calls.jsonl` are not repeated.
+New model calls need `TEAMSHARE_API_KEY` (or `ANTHROPIC_API_KEY`); every run takes a
+`--budget` in US dollars and stops when it is reached. Training needs one GPU with 48
+GB: `python -m teamshare.train.rl --config train/configs/pilot_team.json`. The trained
+adapters are not in this repository.
 
-## The demo
+## Licence
 
-`site/index.html` is one static file with its data embedded. It makes no model calls
-and needs no server-side code, so any static host works: upload that one file (GitHub
-Pages, Netlify, Cloudflare Pages, an S3 bucket, or any web server). The only outside
-request it makes is to Google Fonts; without it the page falls back to system fonts.
-
-To change the page, edit `site/template.html` and rebuild:
-
-```bash
-python -m teamshare.export_demo --page-only   # reuse site/data.json, rebuild the HTML
-python -m teamshare.export_demo               # recompute data.json from runs/ (about 90 s)
-```
-
-The build writes `site/index.html` (a complete page) and `site/artifact.html` (the same
-page without the outer document tags). Every number on the page is read from
-`data.json`, which is computed from `runs/main` and `runs/followup`.
-
-Links in the page's "Sources" list point at this branch. Update `REPO` near the top of
-the script in `site/template.html` after merging to the default branch.
+MIT. See [`LICENSE`](LICENSE).

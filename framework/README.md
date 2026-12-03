@@ -99,6 +99,10 @@ They are in the research repository,
 along with the full commit history and the record of each training run. The result
 files, episode records and case files are here. Trained adapters are in neither.
 
+## Licence
+
+MIT. See [`LICENSE`](LICENSE).
+
 ## Next research steps
 
 Run the method on real pipelines and check it against known outcomes; test whether
