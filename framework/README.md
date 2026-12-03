@@ -3,8 +3,9 @@
 **What AI agents pass on when they cannot pass on everything, and a way to check your
 own multi-agent system without knowing the right answers.**
 
-- **Interactive overview:** [`docs/index.html`](../site/index.html) (open it locally, or
-  through GitHub Pages if it is enabled for this repository)
+- **Live demo:** [abakhaty.github.io/hunch-or-proof-multi-agent-framework](https://abakhaty.github.io/hunch-or-proof-multi-agent-framework/),
+  with an [appendix of every result](https://abakhaty.github.io/hunch-or-proof-multi-agent-framework/appendix.html)
+- **Interactive overview, source:** [`docs/index.html`](../site/index.html)
 - **Appendix with every result:** [`docs/appendix.html`](../site/appendix.html)
 - **Tutorial:** [`TUTORIAL.md`](TUTORIAL.md)
 - **Claude skill:** [`skill/hunch-or-proof`](skill/hunch-or-proof)
