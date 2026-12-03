@@ -19,7 +19,8 @@ def build(data: dict) -> dict:
     out = {
         "repo": REPO_URL, "researchRepo": RESEARCH_REPO_URL,
         "study1": {
-            "cases": data["meta"]["tasks"], "calls": data["meta"]["calls"],
+            "cases": data["meta"]["tasks"], "followupCases": data["meta"]["followupTasks"],
+            "calls": data["meta"]["calls"],
             "rows": [
                 {"id": "none", "label": "Nothing passed on", **keep(cond["none"])},
                 {"id": "chosen", "label": "Agents choose what to pass on", **keep(cond["chosen"])},
@@ -50,6 +51,7 @@ def build(data: dict) -> dict:
             "teamVsUntrained": pick("Team reward minus untrained, test cases"),
             "cfVsUntrained": pick("Counterfactual minus untrained, test cases"),
             "cfVsTeam": pick("Counterfactual minus team reward, test cases, final checkpoints"),
+            "cfVsTeamSelected": pick("Counterfactual minus team reward, test cases, checkpoints picked on validation (the comparison fixed in advance)"),
             "teamVsTold": pick("Team reward minus untrained model told how to choose, test cases"),
             "newStructures": pick("Team reward minus untrained, new structures"),
             "toldVsUntrained": pick("Untrained model told how to choose minus untrained, test cases"),

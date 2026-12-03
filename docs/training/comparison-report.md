@@ -1,5 +1,16 @@
 # Team credit against counterfactual credit: first comparison (2026-12-02)
 
+> **Presentation erratum — December 2, 2026.** The primary comparison is the
+> validation-selected checkpoint comparison: counterfactual minus team reward
+> -2.3 points [-7.0, +2.3]. Final-checkpoint comparisons are secondary, and structural
+> evaluations use validation-selected checkpoints. Training guidance has five sentences.
+> A non-significant difference does not establish equivalence with prompting or
+> between credit methods; different decision counts do not establish a stronger signal
+> or causal sample efficiency. Both selected policies trail the scripted rule on
+> unfamiliar structures. See the [corrected synthesis](../writeup-training.md). The report below
+> retains its original record.
+
+
 > **Revised later on 2026-12-02 after sitting 4**, which scored the final checkpoints and
 > the counterfactual adapter's held-out structures. Two statements in the first version
 > did not survive and are corrected below under "What sitting 4 changed".

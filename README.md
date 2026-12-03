@@ -7,6 +7,8 @@ each training run.
 If you want the method, the tutorial or the Claude skill, start at the companion
 repository: [hunch-or-proof-multi-agent-framework](https://github.com/abakhaty/hunch-or-proof-multi-agent-framework).
 
+Project ownership and workflow: [`framework/AUTHORS.md`](framework/AUTHORS.md).
+
 ## Read
 
 - [Measuring study](docs/writeup.md): 243 cases, 100,094 model calls with Claude Haiku
@@ -14,8 +16,10 @@ repository: [hunch-or-proof-multi-agent-framework](https://github.com/abakhaty/h
   had marked as proving nothing 68% of the time; four sentences of instruction took
   accuracy from 60% to 81%.
 - [Training study](docs/writeup-training.md): a 4B open model trained for four GPU-hours
-  with a shared team reward and with counterfactual credit. Both beat the untrained
-  model by about 8 points; the two cannot be told apart. One run per method.
+  with a shared team reward and with counterfactual credit. The pre-specified comparison
+  of validation-selected checkpoints found no detectable difference: counterfactual
+  minus team reward, -2.3 points (-7.0 to +2.3). Final checkpoints, a secondary result,
+  gained +8.3 and +7.7 points over the untrained model. One run per method.
 - [Protocol](docs/protocol.md) with amendments and errata, the
   [training protocol](docs/training/protocol.md), the
   [decision log](docs/training/decisions.md), and the

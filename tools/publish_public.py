@@ -23,6 +23,7 @@ COPY = {
     "LICENSE": "LICENSE",
     "framework/README.md": "README.md",
     "framework/TUTORIAL.md": "TUTORIAL.md",
+    "framework/AUTHORS.md": "AUTHORS.md",
     "framework/skill": "skill",
     "framework/validation": "validation",
     "site/index.html": "docs/index.html",
@@ -73,10 +74,12 @@ REWRITE = [
 ]
 LINKS = {  # per destination file: (old, new)
     "writeups/study-1-measuring.md": [("(protocol.md)", "(protocol.md)"), ("(writeup-training.md)", "(study-2-training.md)"),
+                                       ("(../framework/AUTHORS.md)", "(../AUTHORS.md)"),
                                        ("`site/index.html`", "[`docs/appendix.html`](../docs/appendix.html)")],
-    "writeups/study-2-training.md": [("(writeup.md)", "(study-1-measuring.md)"),
+    "writeups/study-2-training.md": [("(writeup.md)", "(study-1-measuring.md)"), ("(../framework/AUTHORS.md)", "(../AUTHORS.md)"),
                                       ("`site/index.html`", "[`docs/appendix.html`](../docs/appendix.html)")],
     "writeups/followup-2026-11-30.md": [("(training/runbook.md)", "(training/protocol.md)")],
+    "writeups/training/comparison-report.md": [("(../writeup-training.md)", "(../study-2-training.md)")],
 }
 # the output must contain none of these
 FORBIDDEN = [

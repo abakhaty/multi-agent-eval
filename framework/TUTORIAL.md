@@ -179,7 +179,9 @@ python rule_sender.py --tasks tasks.jsonl --per-sender 2 --out tasks-rule.jsonl
 python handoff_audit.py --tasks tasks-rule.jsonl --receiver "python my_receiver.py" --out audit-rule.json
 ```
  If your agents do not beat it, improve the prompt
-or use the rule. In the studies, fine-tuning bought about what the prompt did.
+or use the rule. In the training study, neither trained team showed a clear advantage
+over an untrained model given a five-sentence prompt, so prompt and rule changes are the
+cheaper thing to exhaust first.
 
 ## What the audit cannot tell you
 

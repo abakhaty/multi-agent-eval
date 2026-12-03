@@ -5,16 +5,21 @@
 teach a team to share better?". Full record: [protocol](training/protocol.md),
 [decision log](training/decisions.md), [comparison report](training/comparison-report.md).*
 
+[Project ownership and AI-assisted workflow](../framework/AUTHORS.md).
+
 ## In one paragraph
 
 Two small-model investigators each hold part of the evidence and may post only two
-findings to a lead who decides. They were trained for four GPU-hours, once with a
-shared team reward and once with counterfactual credit, at equal time on the same
-hardware. Both learned something: each trained team beats the untrained one by about 8
-points on held-out cases and 11 to 12 points on logical structures it never saw. The
-two credit methods cannot be told apart, in accuracy or in robustness when the same
-evidence is dealt differently. Neither clearly beats telling the untrained model how to
-choose in six sentences. This is one training run per method.
+findings to a lead who decides. Each credit method received the same training-time
+budget, with one run per method. The pre-specified comparison of validation-selected
+checkpoints found no detectable counterfactual-credit advantage: -2.3 points
+(-7.0 to +2.3). Secondary final-checkpoint gains over the untrained model were +8.3
+points for team reward and +7.7 for counterfactual credit. Validation-selected
+checkpoints gained +10.6 and +11.9 points on four unfamiliar logical structures,
+while both trailed a scripted rule in the point estimates. Neither final checkpoint
+established an advantage over a five-sentence prompted baseline. These uncertain
+comparisons do not establish equivalence between methods or between training and
+prompting.
 
 ## The question
 
@@ -70,7 +75,12 @@ their values are kept. Details: [sitting 1 review](training/sitting-1-review.md)
 
 ## Results
 
-Share of cases where the lead named the true cause. Trained rows are final checkpoints.
+The primary comparison uses validation-selected checkpoints. Final-checkpoint
+comparisons are secondary; the structural evaluations use the validation-selected
+checkpoints.
+
+The table below gives the share of main test cases where the lead named the true
+cause. Its trained rows are final checkpoints, so this is a secondary result.
 
 | Who plays the investigators | Dealt as in training | Dealt differently |
 |---|---|---|
@@ -88,15 +98,25 @@ Share of cases where the lead named the true cause. Trained rows are final check
 |---|---|
 | Test cases, checkpoints picked on validation (the comparison fixed in advance) | -2.3 points (-7.0 to +2.3) |
 | Test cases, final checkpoints | -0.7 (-6.3 to +5.3) |
-| Four logical structures never seen in training | +1.2 (-3.4 to +6.2) |
+| Four logical structures never seen in training, validation-selected checkpoints | +1.2 (-3.4 to +6.2) |
 
-**2. Both methods learned.** Final checkpoints against the untrained model on test
-cases: team +8.3 points (+3.0 to +13.7), counterfactual +7.7 (+1.0 to +14.3). On the
-new structures: +10.6 (+5.3 to +15.9) and +11.9 (+6.6 to +17.2).
+**2. Improvements depend on the checkpoint and evaluation.** On the 150 main test
+cases, the validation-selected checkpoints improved over the untrained model by
++5.7 points (+0.3 to +11.0) for team reward and +3.3 (-1.7 to +8.7) for
+counterfactual credit. The secondary final-checkpoint gains were +8.3 (+3.0 to +13.7)
+and +7.7 (+1.0 to +14.3), respectively.
 
-**3. Neither is more robust.** Neither adapter loses reliably when evidence is dealt
-differently. One checkpoint of the counterfactual run lost 7 points; its final
-checkpoint gained 5.
+On 160 cases across four unfamiliar logical structures, the validation-selected
+checkpoints gained +10.6 points (+5.3 to +15.9) for team reward and +11.9
+(+6.6 to +17.2) for counterfactual credit over the untrained model. Both trailed the
+scripted note rule by about 6 to 7 points in the point estimates. A prompted
+baseline was not run on these structural evaluations.
+
+**3. No established robustness advantage.** The direction of the redistribution
+change depends on the checkpoint. The validation-selected counterfactual checkpoint
+lost about 7 points when the evidence was dealt differently; its final checkpoint
+gained about 5. These runs do not establish more robust cooperation for either
+credit method.
 
 **4. Same time, very different use of it.**
 
@@ -106,23 +126,27 @@ checkpoint gained 5.
 | Decisions trained on | 10,360 | 632 |
 | Seconds generating / optimising | 9,880 / 2,290 | 12,849 / 135 |
 
-Counterfactual credit trained on one sixteenth of the decisions and ended level. Its
-signal per decision is much stronger; per GPU-hour, as configured, the two came out
-even. In 14 of its 49 steps the sampled alternatives were the same action, so their
-gradients cancelled.
+Counterfactual credit trained on 632 decisions, versus 10,360 for team reward, and
+the accuracy difference between the methods remained uncertain. These counts do not
+isolate credit-signal quality or establish sample efficiency: the methods spent their
+time on different operations. In 14 of the counterfactual run's 49 steps, the sampled
+alternatives were the same action, so their gradients cancelled.
 
-**5. A prompt does about as much.** Against the untrained model given six sentences of
-guidance, the trained teams are +4.3 (-1.3 to +10.0) and +3.7 (-1.7 to +9.0). On the new
-structures both trail the simple rule by 6 to 7 points.
+**5. No established advantage over prompting.** On the main test cases, the final
+team-reward and counterfactual checkpoints exceeded the untrained model given five
+sentences of guidance by +4.3 points (-1.3 to +10.0) and +3.7 (-1.7 to +9.0).
+Neither difference establishes superiority. Guidance alone improved the untrained
+model by +4.0 points (-2.0 to +10.0), so its own effect was also uncertain. These
+results do not establish that prompting and training are equivalent.
 
 ## Limits
 
 - **One seed per method.** Variation between runs of the same method is unmeasured and
   could exceed every difference above.
-- **Small.** Seventy and 48 updates. A difference of 5 points between methods would be
-  missed with 150 test cases.
-- **A weak lead.** Even an ideal board scores 67%, so everything is squeezed between
-  16% and 67%.
+- **Small.** Seventy and 48 updates. Case-level intervals span several percentage
+  points, so small differences between methods are not resolved reliably.
+- **A weak lead.** Even the reference board scores about 67%, indicating a substantial
+  downstream bottleneck. This reference score is not a formal upper bound.
 - **Checkpoint choice.** The comparison fixed in advance used the best of a few
   checkpoints on 40 validation cases, which turned out to be a noisy choice. Final
   checkpoints are reported beside it.
@@ -153,3 +177,13 @@ python -m teamshare.export_demo --page-only            # rebuilds the demo's tra
 Every episode behind these numbers is in `runs/train/`. The four adapters are on the
 training host's disk and are not in the repository. Training itself needs a GPU with
 48 GB: `python -m teamshare.train.rl --config train/configs/pilot_team.json`.
+
+## Presentation corrections, 2026-12-02
+
+The summary now distinguishes the pre-specified validation-selected comparison from
+secondary final-checkpoint results and labels the checkpoints used for structural
+evaluation. The guidance is five sentences. Claims of equivalent performance or a
+stronger signal per trained decision have been replaced with the measured comparisons
+and their uncertainty. The scripted-rule comparison and the uncertainty in guidance
+alone are explicit. These prose corrections leave the recorded results, training code
+and historical protocol unchanged.

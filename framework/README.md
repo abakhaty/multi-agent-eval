@@ -11,6 +11,8 @@ own multi-agent system without knowing the right answers.**
 - **Write-ups:** [measuring study](writeups/study-1-measuring.md),
   [training study](writeups/study-2-training.md)
 
+- **Project ownership and workflow:** [AUTHORS.md](AUTHORS.md)
+
 ## What we did and why
 
 A multi-agent system is agents handing findings to each other, and no agent can hand
@@ -18,8 +20,10 @@ over everything. So every handoff involves a choice, and if the sender chooses b
 the receiver never sees the evidence. That choice is rarely measured, because in real
 work nobody knows what each finding was worth.
 
-We built investigation tasks where it is known, ran 122,367 model calls on them with
-Claude Haiku 5.5, and then trained a small open model on the same kind of task.
+We built investigation tasks where it is known, ran 122,367 model calls across
+243 main-study and 89 follow-up cases with Claude Haiku 5.5, and then trained a small
+open model on the same kind of task. The later instruction diagnostic is separate
+from that combined call count.
 
 | Finding | Figure |
 |---|---|
@@ -28,8 +32,9 @@ Claude Haiku 5.5, and then trained a small open model on the same kind of task.
 | The same agents after four sentences telling them how to choose | 81% |
 | Effect of showing senders their own evidence labels, without the rule | +1.4 points (-2.1 to +4.9) |
 | How often a guess must be right before it is worth a slot | about 78% (59% to 97%) |
-| Four GPU-hours of training on a small model, against a six-sentence prompt | +8 points against +4; not distinguishable |
-| Counterfactual credit against a shared team reward, equal compute | -0.7 points (-6.3 to +5.3) |
+| Secondary final-checkpoint gains over the untrained model | Team reward +8.3 points; counterfactual credit +7.7 |
+| Five-sentence guidance without training | +4.0 points (-2.0 to +10.0); neither final checkpoint established superiority over this prompted baseline |
+| Counterfactual minus shared team reward, same training budget | Pre-specified validation-selected checkpoints: -2.3 points (-7.0 to +2.3); secondary final checkpoints: -0.7 (-6.3 to +5.3) |
 
 ## How to use it
 
@@ -74,11 +79,16 @@ answers, it reproduced the truth-based results
 
 ## Limits
 
-- Synthetic investigation tasks; two model families; one-way reporting; two senders.
+- Synthetic investigation tasks and two model families. The frozen-model study used
+  one round of reporting by two senders. The training study used multiple turns,
+  requests and a shared board, with two trained investigators.
 - The 23-point gap in the main study was partly built in: every guess pointed at a
   wrong answer, and the rule read each finding's role from the answer key. The check
   with instructions is the fairer comparison.
 - The training study is a pilot: one run per method, four GPU-hours each.
+  Structural evaluations used validation-selected checkpoints; both trained teams
+  improved over the untrained model but trailed a scripted rule in the point estimates.
+  No prompted structural baseline was evaluated.
 - The audit's stand-in for correctness is agreement with the decision the receiver
   makes when given everything. It does not tell you what is true.
 
@@ -109,3 +119,11 @@ Run the method on real pipelines and check it against known outcomes; test wheth
 agents find the rule from feedback alone; more seeds and a less wasteful counterfactual
 scheme; longer exchanges and larger teams; dishonest or miscalibrated status labels; a
 stronger deciding model for the trainable study.
+
+## Presentation corrections, 2026-12-02
+
+The headline comparisons distinguish pre-specified validation-selected checkpoints
+from secondary final checkpoints. Guidance has five sentences, and its own effect is
+uncertain. No equivalence between prompting and training is claimed. The case counts
+and the one-round versus multi-turn study scopes are stated separately. Recorded
+results and historical protocols are unchanged.
