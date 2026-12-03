@@ -114,7 +114,7 @@ def build() -> dict:
     }
     labels = {
         "none": "No findings posted", "base": "Untrained model",
-        "guided": "Untrained model, told how to choose (six sentences)",
+        "guided": "Untrained model, told how to choose (five sentences)",
         "rule": "Simple rule: post what the reader notes say is decisive",
         "team": "Trained with a shared team reward", "cf": "Trained with counterfactual credit",
         "oracle": "Reference that knows the case plan",

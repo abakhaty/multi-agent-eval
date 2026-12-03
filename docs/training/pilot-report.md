@@ -1,5 +1,8 @@
 # Pilot report: team-reward training, one seed (2026-12-01)
 
+> **Correction, 2026-12-03:** the guidance text has five sentences. This report first
+> said six; the two mentions below are corrected. No number changed.
+
 > **Update 2026-12-02:** the counterfactual-credit run and the team adapter's held-out
 > structures are in [`comparison-report.md`](comparison-report.md).
 
@@ -13,7 +16,7 @@ which needs the counterfactual-credit arm.
 The training loop works end to end on the GPU: an adapter was trained, saved, reloaded
 in a new process and scored against the untrained model on 150 held-out cases. The
 trained adapter beat the untrained model by 5.7 points (0.3 to 11.0), a small effect
-whose interval barely excludes zero. It did not beat the untrained model given six
+whose interval barely excludes zero. It did not beat the untrained model given five
 sentences of instruction (+1.7 points, -4.0 to +7.3). Validation accuracy showed no
 upward trend over the run, and the checkpoint scored was the one from step 15 of 77.
 The honest reading is: the mechanics are verified, and there is weak evidence of a
@@ -56,7 +59,7 @@ evidence can eliminate every false cause.
 | No findings posted | 16.0% | 16.0% | 16.5% | 16.5% |
 | Untrained model | 34.0% | 36.0% | 37.1% | 40.2% |
 | Note rule (posts by the reader notes; cannot complete a pair) | 37.3% | 38.7% | 47.4% | 47.4% |
-| Untrained model with six sentences of guidance | 39.3% | 38.7% | 47.4% | 46.4% |
+| Untrained model with five sentences of guidance | 39.3% | 38.7% | 47.4% | 46.4% |
 | **Trained adapter (step 15)** | **40.7%** | **40.7%** | **51.5%** | **48.5%** |
 | Trained adapter with guidance | 40.0% | 43.3% | 49.5% | 52.6% |
 | One untrained model with all the evidence | 45.3% | | | |

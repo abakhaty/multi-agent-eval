@@ -108,6 +108,10 @@ parent research repository contains the source code, result files, episode recor
 case files and raw model-call logs under `../runs/`, along with the commit history
 and training records. Trained adapters are not included.
 
+## Licence
+
+MIT. See [`LICENSE`](../LICENSE).
+
 ## Next research steps
 
 Run the method on real pipelines and check it against known outcomes; test whether

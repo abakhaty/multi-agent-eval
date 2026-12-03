@@ -72,3 +72,7 @@ page without the outer document tags). Every number on the page is read from
 
 Links in the page's "Sources" list point at this branch. Update `REPO` near the top of
 the script in `site/template.html` after merging to the default branch.
+
+## Licence
+
+MIT. See [`LICENSE`](LICENSE).

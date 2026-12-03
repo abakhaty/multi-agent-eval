@@ -28,7 +28,9 @@ skill ships in (github.com/abakhaty/hunch-or-proof-multi-agent-framework).
 - Scoring a message by removing it and seeing what changes fails when two messages
   overlap: remove either and nothing changes, so both look worthless. Withholding
   random subsets does not have that flaw.
-- Fine-tuning the senders bought about what the prompt did.
+- Fine-tuning the senders showed no clear advantage over an untrained model given a
+  five-sentence prompt. The comparison was uncertain, so it does not show the two are
+  equivalent; it does mean prompt changes are the cheaper thing to try first.
 
 These are results on synthetic tasks with two model families. Treat the practices
 below as well-motivated defaults to test on the user's system, not as proven on it.
