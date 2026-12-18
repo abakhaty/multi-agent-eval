@@ -1,3 +1,11 @@
+# Agent memory and procedural learning
+
+[**Read the two studies**](agent-memory/) · [Memory results](agent-memory/sleep-lab/tables/summary.md) · [Transfer results](agent-memory/procedure-lab/tables/overall.csv) · [Research portfolio and blog](https://ahmed-bakhaty-research.abakhaty.chatgpt.site)
+
+This branch adds two CPU experiments on what language model agents learn from saved experience. All new experiments, logs and replication code are in [agent-memory](agent-memory/). The [default branch](https://github.com/abakhaty/multi-agent-eval/tree/main) contains the original communication study.
+
+---
+
 # Hunch or Proof — multi-agent evaluation and RL
 
 Research on what language-model agents should share when each holds part of the

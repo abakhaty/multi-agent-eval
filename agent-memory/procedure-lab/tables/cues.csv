@@ -1,0 +1,9 @@
+arm,mode,n,exact,first,first_goal,second_goal,pairs,both,blocks,all_four,same_response,copy,reverse,valid_permutation,mean_tokens
+base,familiar_cue,192,92,96,92,0,96,0,48,0,86,181,0,185,
+base,familiar_heading,192,75,80,75,0,96,0,48,0,81,161,0,171,
+sleep,familiar_cue,192,151,186,88,63,96,60,48,20,0,88,63,168,
+sleep,familiar_heading,192,68,86,52,16,96,4,48,1,52,108,30,166,
+base,familiar_both,192,82,87,82,0,96,0,48,0,78,166,0,178,10.83
+base,new_both,192,88,90,88,0,96,0,48,0,92,179,0,179,15.25
+sleep,familiar_both,192,155,189,93,62,96,59,48,25,0,93,62,170,10.83
+sleep,new_both,192,70,83,43,27,96,7,48,2,60,88,51,163,15.25
